@@ -1,0 +1,10 @@
+# Config paths that tools/gpc/git/send_configs.sh (the GPC Git "Send configs" button) commits.
+# One git pathspec per line; blank lines and lines starting with # are skipped.
+# Files written by SavedSettings / FxConfig (data/fx/*.cfg), their signed defaults
+# (data/fx/factory/), the named presets of FxPresets (data/fx/presets/<kind>/) and the
+# HUD layout of the debug kit (HudLayoutStore).
+:(glob)data/fx/*.cfg
+:(glob)data/fx/factory/*.cfg
+:(glob)data/fx/presets/**/*.cfg
+data/debug/hud_layout.cfg
+:(exclude)data/fx/presets/_test

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="UIVariant" format=3 uid="uid://rir2ijrp0fqp"]
+
+[ext_resource type="Script" uid="uid://dpn5n31gbgr3d" path="res://scripts/ui/ui_variant.gd" id="1_3i0wx"]
+
+[resource]
+script = ExtResource("1_3i0wx")
+kind = 1
+variant_name = "amarelo"
+border = Color(0, 0, 0, 1)

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="UISkinTokens" format=3]
+
+[ext_resource type="FontFile" path="res://assets/skins/hd/fonts/rubik/Rubik-Variable.ttf" id="1_mdxt3"]
+[ext_resource type="FontFile" path="res://assets/skins/hd/fonts/kanit/Kanit-ExtraBoldItalic.ttf" id="2_lpxt3"]
+[ext_resource type="Script" path="res://scripts/ui/skins/ui_skin_tokens.gd" id="3_4bmkw"]
+
+[resource]
+script = ExtResource("3_4bmkw")
+colors = Dictionary[StringName, Color]({
+&"ACCENT": Color(0.30980393, 0.13333334, 0.8392157, 1),
+&"BORDER": Color(0.8666667, 0.8862745, 0.9254902, 1),
+&"DANGER": Color(0.78431374, 0.11764706, 0.22745098, 1),
+&"DANGER_DARK": Color(0.5568628, 0.078431375, 0.15686275, 1),
+&"DEBUG_MARK": Color(1, 0.7882353, 0.23529412, 1),
+&"DEBUG_STRIP": Color(0.30980393, 0.13333334, 0.8392157, 1),
+&"FLOAT_SHADOW": Color(0.07058824, 0.101960786, 0.18039216, 0.2784314),
+&"INFO": Color(0.30980393, 0.13333334, 0.8392157, 1),
+&"ON_ACCENT": Color(1, 1, 1, 1),
+&"OUTLINE": Color(1, 1, 1, 1),
+&"SELECTED": Color(0.30980393, 0.13333334, 0.8392157, 1),
+&"SELECTION": Color(0.30980393, 0.13333334, 0.8392157, 0.3),
+&"SHADOW": Color(0.07058824, 0.101960786, 0.18039216, 0.2784314),
+&"SHOWCASE": Color(0.93333334, 0.94509804, 0.9647059, 1),
+&"SUCCESS": Color(0.49803922, 0.8117647, 0.2901961, 1),
+&"SUCCESS_DARK": Color(0.3529412, 0.64705884, 0.19607843, 1),
+&"SURFACE": Color(1, 1, 1, 1),
+&"SURFACE_LIGHT": Color(0.88235295, 0.8980392, 0.93333334, 1),
+&"SURFACE_RAISED": Color(0.93333334, 0.94509804, 0.9647059, 1),
+&"TEXT": Color(0.10588235, 0.12941177, 0.2509804, 1),
+&"TEXT_BODY": Color(0.10588235, 0.12941177, 0.2509804, 1),
+&"TEXT_CHANGED": Color(0.30980393, 0.13333334, 0.8392157, 1),
+&"TEXT_DISABLED": Color(0.56078434, 0.58431375, 0.6392157, 1),
+&"TEXT_MUTED": Color(0.44313726, 0.47058824, 0.5882353, 1),
+&"TEXT_ON_LIGHT": Color(0.10588235, 0.12941177, 0.2509804, 1)
+})
+font_title = ExtResource("2_lpxt3")
+size_title = 9
+font_label = ExtResource("1_mdxt3")
+weight_label = 500
+font_body = ExtResource("1_mdxt3")
+weight_body = 500
+font_body_bold = ExtResource("1_mdxt3")
+weight_body_bold = 700
+font_dialog = ExtResource("1_mdxt3")
+size_dialog = 9
+weight_dialog = 500
+shadow_color = Color(0.07058824, 0.101960786, 0.18039216, 0.2784314)
+focus_color = Color(0.30980393, 0.13333334, 0.8392157, 1)
+focus_width = 2
+focus_radius = 6
+toggle_off_color = Color(0.7882353, 0.80784315, 0.85882354, 1)
+toggle_on_color = Color(0.30980393, 0.13333334, 0.8392157, 1)
+primary_color = Color(0.8980392, 0.20784314, 0.16862746, 1)
+primary_bold = true
+theme_colors = Dictionary[String, Color]({
+"UIHoldAccept/colors/fill_text_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/font_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/font_focus_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/font_hover_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/font_hover_pressed_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/font_pressed_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/icon_normal_color": Color(1, 1, 1, 1),
+"UIButtonPrimary/colors/icon_pressed_color": Color(1, 1, 1, 1),
+"UIHoldDelete/colors/fill_text_color": Color(1, 1, 1, 1),
+"UISection/colors/font_color": Color(0.44313726, 0.47058824, 0.5882353, 1),
+"UITabLabel/colors/font_color": Color(0.10588235, 0.12941177, 0.2509804, 1),
+"UITitle/colors/font_shadow_color": Color(0.07058824, 0.101960786, 0.18039216, 0.2784314),
+"UIWindowHeader/colors/font_color": Color(0.2901961, 0.16862746, 0.72156864, 1),
+"UIWindowHeaderBlue/colors/font_color": Color(1, 1, 1, 1),
+"UIWindowHeaderDebug/colors/font_color": Color(0.2901961, 0.16862746, 0.72156864, 1),
+"UIWindowHeaderDebug/colors/icon_color": Color(0.30980393, 0.13333334, 0.8392157, 1),
+"UIWindowHeaderDebug/colors/tint_color": Color(0, 0, 0, 0),
+"UIWindowHeaderGreen/colors/font_color": Color(1, 1, 1, 1),
+"UIWindowHeaderPurple/colors/font_color": Color(1, 1, 1, 1),
+"UIWindowHeaderRed/colors/font_color": Color(1, 1, 1, 1)
+})
+theme_constants = Dictionary[String, int]({
+"UIFloatPanel/constants/bottom_gap": 3,
+"UIFloatPanel/constants/collapsible": 1,
+"UIFloatPanel/constants/header_gap": 6,
+"UIFxGrid/constants/align_end": 1,
+"UIFxGrid/constants/v_separation": 4,
+"UISaveBar/constants/hide_clean": 1,
+"UISection/constants/frameless": 1,
+"UISection/constants/legend_gap": 2,
+"UISection/constants/legend_inset": 2,
+"UISection/constants/padding": 4,
+"UITitle/constants/shadow_offset_x": 0,
+"UITitle/constants/shadow_offset_y": 0,
+"UIWindowHeader/constants/icon_gap": 6,
+"UIWindowHeader/constants/icon_offset_y": 0,
+"UIWindowHeader/constants/title_caps": 0,
+"UIWindowHeader/constants/title_shadow_y": 1
+})

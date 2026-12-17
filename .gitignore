@@ -1,0 +1,36 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Builds / exports
+/build/
+/builds/
+/export/
+/exports/
+*.pck
+*.exe
+*.zip
+export_credentials.cfg
+
+# Backups e temporários (feitos pelos chats ou à mão)
+*.bak
+*.bak*
+*.bak-*
+*.bak_*
+*.orig
+*.tmp
+*~
+/tools/backups/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Plugin GPC: o board NÃO vai no main. As tarefas Macro (.gpc/tasks) sincronizam sozinhas
+# no branch "gpc-tasks" (gpc_tasks_sync.gd); .gpc/internal e .gpc/sync.json são só locais.
+.gpc/
+
+
+# Debug renders made by the chats (regenerate with the render scripts)
+/planos/prints/

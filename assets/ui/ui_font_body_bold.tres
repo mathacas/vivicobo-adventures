@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" format=3 uid="uid://cldtqeakmiuck"]
+
+[ext_resource type="FontFile" uid="uid://bxlar7x5cy27f" path="res://assets/fonts/fusion_pixel_10.fnt" id="1_4jvbu"]
+
+[resource]
+base_font = ExtResource("1_4jvbu")
+spacing_top = -4
+spacing_bottom = -3

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UIVariant" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ui_variant.gd" id="1_wt0qx"]
+
+[resource]
+script = ExtResource("1_wt0qx")
+kind = 3
+variant_name = "verde"
+bg = Color(0.11764706, 0.7372549, 0.4509804, 1)
+text = Color(1, 1, 1, 1)

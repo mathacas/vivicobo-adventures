@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UIVariant" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ui_variant.gd" id="1_ixe4l"]
+
+[resource]
+script = ExtResource("1_ixe4l")
+kind = 3
+variant_name = "perigo"
+bg = Color(0.68235296, 0.13725491, 0.20392157, 1)
+text = Color(1, 1, 1, 1)

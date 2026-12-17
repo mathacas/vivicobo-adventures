@@ -1,0 +1,11 @@
+[gd_resource type="FontVariation" format=3 uid="uid://ceqsg5msr8ltk"]
+
+[ext_resource type="FontFile" uid="uid://slnpsnpv0oyy" path="res://assets/fonts/Tiny5.ttf" id="1_ks8v6"]
+
+[resource]
+base_font = ExtResource("1_ks8v6")
+variation_opentype = {
+2003265652: 700
+}
+spacing_top = -2
+spacing_bottom = -2

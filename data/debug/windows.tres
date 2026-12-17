@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DebugWindowCatalog" format=3]
+
+[ext_resource type="Script" path="res://addons/gpc_debug_kit/debug_window_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://addons/gpc_debug_kit/debug_window_entry.gd" id="2_entry"]
+[ext_resource type="PackedScene" path="res://addons/gpc_debug_kit/guides/guides_window.tscn" id="3_guides_window"]
+[ext_resource type="PackedScene" path="res://addons/gpc_debug_kit/layout/hud_layout_window.tscn" id="4_hud_layout_window"]
+
+[sub_resource type="Resource" id="Entry_guides"]
+script = ExtResource("2_entry")
+id = &"guides"
+category = "Guides"
+title = "Guides"
+scene = ExtResource("3_guides_window")
+order = 170
+
+[sub_resource type="Resource" id="Entry_hud_layout"]
+script = ExtResource("2_entry")
+id = &"hud_layout"
+category = "Guides"
+title = "HUD Layout"
+scene = ExtResource("4_hud_layout_window")
+order = 180
+
+[resource]
+script = ExtResource("1_catalog")
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_guides"), SubResource("Entry_hud_layout")])

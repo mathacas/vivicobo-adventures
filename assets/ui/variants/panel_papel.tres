@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UIVariant" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ui_variant.gd" id="1_23xwb"]
+
+[resource]
+script = ExtResource("1_23xwb")
+kind = 2
+variant_name = "papel"
+bg = Color(0.78039217, 0.8627451, 0.8156863, 1)
+text = Color(0, 0, 0, 1)
+border = Color(0, 0, 0, 1)

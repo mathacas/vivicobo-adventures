@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/gpc_debug_kit/bug_report/bug_report_dialog.gd" id="1_dialog"]
+[ext_resource type="Script" path="res://scripts/ui/components/ui_modal.gd" id="2_modal"]
+[ext_resource type="Script" path="res://scripts/ui/components/ui_float_panel.gd" id="3_float"]
+[ext_resource type="Script" path="res://scripts/ui/components/ui_fx_block.gd" id="4_fx_block"]
+[ext_resource type="Script" path="res://scripts/ui/components/ui_label.gd" id="5_label"]
+[ext_resource type="Script" path="res://scripts/ui/components/ui_sketch_pad.gd" id="6_pad"]
+[ext_resource type="Script" path="res://scripts/ui/components/ui_text_area.gd" id="8_text_area"]
+
+[node name="BugReportDialog" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_dialog")
+
+[node name="Modal" type="Container" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_modal")
+preview_open = false
+
+[node name="Window" type="PanelContainer" parent="Modal"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("3_float")
+title = "Report"
+
+[node name="Body" type="VBoxContainer" parent="Modal/Window"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Modal/Window/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Left" type="VBoxContainer" parent="Modal/Window/Body/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Tools" type="HBoxContainer" parent="Modal/Window/Body/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ViewHolder" type="Control" parent="Modal/Window/Body/Columns/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 180)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="View" type="ScrollContainer" parent="Modal/Window/Body/Columns/Left/ViewHolder"]
+unique_name_in_owner = true
+texture_filter = 1
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+follow_focus = false
+
+[node name="Pad" type="Control" parent="Modal/Window/Body/Columns/Left/ViewHolder/View"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 6
+size_flags_vertical = 6
+script = ExtResource("6_pad")
+
+[node name="ZoomBar" type="HBoxContainer" parent="Modal/Window/Body/Columns/Left/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NoShot" type="Label" parent="Modal/Window/Body/Columns/Left"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "No screenshot"
+horizontal_alignment = 1
+script = ExtResource("5_label")
+
+[node name="Side" type="VBoxContainer" parent="Modal/Window/Body/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+
+[node name="Form" type="PanelContainer" parent="Modal/Window/Body/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4_fx_block")
+has_switch = false
+has_eye = false
+has_mask = false
+params_per_row = 1
+
+[node name="Text" type="TextEdit" parent="Modal/Window/Body/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "What happened, what you expected, the steps…"
+script = ExtResource("8_text_area")
+lines = 5
+
+[node name="TagsTitle" type="Label" parent="Modal/Window/Body/Columns/Side"]
+layout_mode = 2
+text = "Tags"
+script = ExtResource("5_label")
+
+[node name="Tags" type="HFlowContainer" parent="Modal/Window/Body/Columns/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Error" type="Label" parent="Modal/Window/Body/Columns/Side"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+autowrap_mode = 2
+script = ExtResource("5_label")
+
+[node name="Footer" type="HBoxContainer" parent="Modal/Window/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 2
+
+[node name="Done" type="VBoxContainer" parent="Modal/Window/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DoneText" type="Label" parent="Modal/Window/Body/Done"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+script = ExtResource("5_label")
+
+[node name="DoneButtons" type="HBoxContainer" parent="Modal/Window/Body/Done"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 2
+
+[node name="FullLayer" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FullView" type="ScrollContainer" parent="FullLayer"]
+unique_name_in_owner = true
+texture_filter = 1
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+follow_focus = false
+
+[node name="FullPanel" type="PanelContainer" parent="FullLayer"]
+unique_name_in_owner = true
+layout_mode = 0
+script = ExtResource("3_float")
+title = "Report"
+show_close = false
+
+[node name="FullBody" type="VBoxContainer" parent="FullLayer/FullPanel"]
+unique_name_in_owner = true
+layout_mode = 2

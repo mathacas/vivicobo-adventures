@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/fusion_pixel_10.fnt" id="1_hbfp7"]
+
+[resource]
+base_font = ExtResource("1_hbfp7")
+spacing_top = -4
+spacing_bottom = -3

@@ -1,0 +1,2792 @@
+{
+	"base_height": 1080,
+	"commit": "a9b9cd7",
+	"files": [
+		{
+			"hash": "475ff6c511d19484048bda08d125b7928d41b3f2bb7dc42b5886530e85e44475",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/arquitetura.md"
+		},
+		{
+			"hash": "a6587861e281dd251148d299405dc4a7a6772df0c874d112b465f70ff330469a",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/arte.md"
+		},
+		{
+			"hash": "061ba8fd24664fb69560e3166bd78ab4da12160695aa3a182011b3812560f071",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/audio.md"
+		},
+		{
+			"hash": "ed16dc78c4ee149868db67a49b3db6b24860953f76ae6a73aaed67299400173c",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/backlog.md"
+		},
+		{
+			"hash": "730e1b1936087c2a711af5b15ae37cd30304adc2c315cf231bc8c9717425f021",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/codigo.md"
+		},
+		{
+			"hash": "ec50e68abfb5c33368afe0ffca810493ba1f5279f8bad1a94a37476f06181f98",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/level.md"
+		},
+		{
+			"hash": "4c0f3c22df164a6d49f36ae99c0d3bfc6c2ccfcd077cea6e5e9e612a15214f28",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/otimizacao.md"
+		},
+		{
+			"hash": "592a9a897b5759f17328e9af7100ef0baf10a0dd03d320e49584eb01d806935d",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/producer.md"
+		},
+		{
+			"hash": "b71f4506d9781a6163790bbb475585572f95d8dc98bd95ef7524726935e6cd92",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/qa.md"
+		},
+		{
+			"hash": "145cc429aceee3202e466f61d56379ac96ee69791459557b83704435e7b99c36",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/ui.md"
+		},
+		{
+			"hash": "d1aaaf5dc01f2daeeb54daceb2e8a40f3e41ce9a0c764d5821e851b54b73c878",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".claude/agents/vfx.md"
+		},
+		{
+			"hash": "550f3930d97f14b038c1a43389f1d0d0798fe38b324f8807785068a63f3857e9",
+			"mode": "template",
+			"package": "ai_team",
+			"path": ".gpc/internal/handoff/_modelo.md"
+		},
+		{
+			"hash": "0c688fce9d04af60aed487ae2c7556229755068f43eb70448239c0a0863dfee5",
+			"mode": "template",
+			"package": "ai_team",
+			"path": "CLAUDE.md"
+		},
+		{
+			"hash": "a62d31a8adee05ea9939cf8c83bb2166123a2b9982d419e516e4ace75bd0748f",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/README.md"
+		},
+		{
+			"hash": "f5cfbb40817ba6638ecc538ec154cc0186915b5b972975dfc74f131719c284a6",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_log_tail.gd"
+		},
+		{
+			"hash": "27fca382198f8a193de740af530659b5c0343582ec9707dec953cde74f71040e",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_log_tail.gd.uid"
+		},
+		{
+			"hash": "54c5aad64860cbd414ec834032dcc5f3c455fb52268be38a02dcb7f9b4390d46",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_report.gd"
+		},
+		{
+			"hash": "6d99648ad9034c13d19a7167e3805e02c48eb92ef3b32c9cfddc212bd0117cb3",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_report.gd.uid"
+		},
+		{
+			"hash": "8521d62de52feac579a6b7cbecaaa5e6e47a4d6a546860d4050a7354af6f6a12",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_report_dialog.gd"
+		},
+		{
+			"hash": "e466e1e18189ae0fa898ad10bd9646782dd5481002d2731ef4dd1bd4c757f0c7",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_report_dialog.gd.uid"
+		},
+		{
+			"hash": "accd561c8091421c5e5048eee97190912f1a8d9ced38ebd763e6b66633c2078f",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_report_dialog.tscn"
+		},
+		{
+			"hash": "2130b9200718d51ec6b4944c564d7c61ae4a81a562c97f0ac557e59647a68fd7",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_reporter.gd"
+		},
+		{
+			"hash": "30065a1f10648b8efbc0c67bcd6070be52691b71c0f72ff6538e96dcb24d3e47",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/bug_reporter.gd.uid"
+		},
+		{
+			"hash": "ac7ed986e6af6704ddf7cfd95cb40439e3ac1b3147bc09e65ed7f33cdf35885d",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/outbox_sink.gd"
+		},
+		{
+			"hash": "1b9d3af12bc29338927e2a47b4f0a1c8bdc09fedfec10f456e92d7d75d6e47a4",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/bug_report/outbox_sink.gd.uid"
+		},
+		{
+			"hash": "dcf0ba519bff67d35c5adfde05d24ce481288a6dabedc8d4f985cec4eb8afa92",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/debug_kit.gd"
+		},
+		{
+			"hash": "6b305c0b2a54f56878e813b28dee6a6793d73ea063369e94e42b4956e8e70438",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/debug_kit.gd.uid"
+		},
+		{
+			"hash": "40afb5eb34813904c985b18b08c7f782f0bbe83ddb14636d239f1985847e1913",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/debug_window_catalog.gd"
+		},
+		{
+			"hash": "825597f1db85e607ee116296782be6aa65167237a69b716873524e4c2758a8f0",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/debug_window_catalog.gd.uid"
+		},
+		{
+			"hash": "4b600b752db0bc23e8bcf21a234a2cbb91b6c26b9f2e160501ba6e8013ead0fb",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/debug_window_entry.gd"
+		},
+		{
+			"hash": "6a1c133ba7bec9128a1e0c448e770dc3d4aee694203b25db4194101e54a5e8d3",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/debug_window_entry.gd.uid"
+		},
+		{
+			"hash": "461b197f4d3d5ec119725c3f0e0145b74b77ccd2e2f90653dac0e723e4f3ae2d",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/guides/debug_guides.gd"
+		},
+		{
+			"hash": "9c3f42868b8954f12c1c4bfb732ca17e2ed6b12899766647651fcc2a61ade9bf",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/guides/debug_guides.gd.uid"
+		},
+		{
+			"hash": "ca725b75d30a04c23c1fd2838380cbff82fe2b74f8c24c647c989058b60b1afa",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/guides/guides_window.gd"
+		},
+		{
+			"hash": "80025ece76b5d3dc3efb9382c606cf431eb9e602457e222161707cd0f5fa3c96",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/guides/guides_window.gd.uid"
+		},
+		{
+			"hash": "2637c5d9adc28a23b8b530094d26f91f6acf39b7e754bb15ef5f93766b48d694",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/guides/guides_window.tscn"
+		},
+		{
+			"hash": "9a59dfe773615f7d98e6cb68b4815d3f30ce864d42e57bea91868c30109739f7",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/kit_nav.gd"
+		},
+		{
+			"hash": "3063f59ffbdaf018fe3d2eec1c0fd068a84c8ddb127a002d8a49d2cc71532d8f",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/kit_nav.gd.uid"
+		},
+		{
+			"hash": "2de21017a4a5594c55c73aea77efb6a92bd70ebc1cdc14275f42b820e5011a34",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/kit_ui_frame.gd"
+		},
+		{
+			"hash": "c50b21d4b15fbe92f42d2b32667703d8db798a45a84ae2234bc8d6527e518dca",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/kit_ui_frame.gd.uid"
+		},
+		{
+			"hash": "1caba46d3f0d6983a74377ef182db882c25d1be289635f924d0c7b0316dba46e",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/hud_layout_store.gd"
+		},
+		{
+			"hash": "274cb589f4865fbca58028d8ec1b8617be7bb8f5cb56375a5f61d7664c6c2d68",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/hud_layout_store.gd.uid"
+		},
+		{
+			"hash": "0cfffb26dd99cd7b0e8cbaddb9bb1c0164872da0a58cdae339435eec9687b25c",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/hud_layout_window.gd"
+		},
+		{
+			"hash": "01117c4cda1a237aca6b67bbb8556186e2095a128b990acf232b9ff23d69e5b1",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/hud_layout_window.gd.uid"
+		},
+		{
+			"hash": "984cfc1b22d48b3afabad261a69e6189db715cf09112393de6edb2b9a4b6b5a1",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/hud_layout_window.tscn"
+		},
+		{
+			"hash": "835ec0ae0115f95a01243f2eb994ed8a44f60b69fb67fae9c3d23f3055807420",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/layout_tunable.gd"
+		},
+		{
+			"hash": "6e66c08b0780bb8232269b7a94a9cdc155c452364679b43feaa6c9adefcb6564",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/layout/layout_tunable.gd.uid"
+		},
+		{
+			"hash": "753f40d84f559cba7cb876ecbad1909e9841ff1bc701dac18659b8188b8cc1dc",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/time/debug_time_bar.gd"
+		},
+		{
+			"hash": "a4673ce03fce46d4b619ea3c5f332cb748e74af953d167738acefd679e98b7cf",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/time/debug_time_bar.gd.uid"
+		},
+		{
+			"hash": "8f6079bc9d924d98148f7b37a8378ec91e19bd2c10d9f926af495d94ab305230",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/tools/kit_closure.gd"
+		},
+		{
+			"hash": "87a03804dc9e464a898c8e25461b99cb3f844fd6073e3beda8126f9b30c53432",
+			"mode": "managed",
+			"package": "debug_kit",
+			"path": "addons/gpc_debug_kit/tools/kit_closure.gd.uid"
+		},
+		{
+			"hash": "a02c2ef5486517509d6bd1530aa90d04a88899bb4d07e8ba6234e64ad3a3697a",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_avatars.gd"
+		},
+		{
+			"hash": "4152b7dd2bd5de4158b715e6ecdcd1de956696ac75500c756a7c38db1de6aa81",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_avatars.gd.uid"
+		},
+		{
+			"hash": "27a34ca07bbb7a8d182bd09fa7759e2a8497028e85ecca73da59add9abf167eb",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_bug.gd"
+		},
+		{
+			"hash": "0f3dfe4e07a1d74530e8fc160e1518e57d0b7378ef0f14d621ca1ec12b691d1f",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_bug.gd.uid"
+		},
+		{
+			"hash": "993a1c927234cacfb6ceec12d7d983f39ecf78782fcc4a2d5f1c163cf7d283f4",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_check.gd"
+		},
+		{
+			"hash": "037bf52dfcbee2456f8592870f8ddf94a87f421be6fb5dd5db008001ed185adf",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_check.gd.uid"
+		},
+		{
+			"hash": "94c219cd90a936b7a96c10c6dfd8fda28bd151a6d3ac542ee4d31e02f2db7f7d",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_dock.gd"
+		},
+		{
+			"hash": "df7f1bf14a4a638dd4d3991299b2ab2ede30752de1454d8afde56727370cba60",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_dock.gd.uid"
+		},
+		{
+			"hash": "b7b933194fc7c814abdcc548a19ea8e7df1075d1082da79a75fe2a01df9d5e39",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_git.gd"
+		},
+		{
+			"hash": "a464e3de659a14bfec039a8e15d46f5d55d85bf2763820684c47f6634325d7d3",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_git.gd.uid"
+		},
+		{
+			"hash": "c1fca3b5b09d2b77318db70ea28b800b1540470870c4be4102834134fef69ae6",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_hold_button.gd"
+		},
+		{
+			"hash": "f06fea2a96ab7875cf3fa5ccd5ac9ae669a21e276bc82061480be42a3c5593c1",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_hold_button.gd.uid"
+		},
+		{
+			"hash": "6799a20866121b21713863ce8ba597e265d18f8492666c7e46f704ed9cded584",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_qa.gd"
+		},
+		{
+			"hash": "6c535d0deb431b9146871baa26e5de0bf965b8924d3c439aa277df835dc403e6",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_qa.gd.uid"
+		},
+		{
+			"hash": "34905b31f010938966a5222065727477617d76c28b9579ad7ca96ab08e9062c7",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_status_header.gd"
+		},
+		{
+			"hash": "08cf70c767a95b4ae26f982362588b1ef638493a79b083b659e3921acfbe4420",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_status_header.gd.uid"
+		},
+		{
+			"hash": "ad4742922277d81778546d098e555f8eae2dd2bf4e28f886f71a00986a433c73",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_status_icon.gd"
+		},
+		{
+			"hash": "a79b6ea73229233ae14de5bc80e66dffdb6c7c8225adde106d07eb193f47d00c",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_status_icon.gd.uid"
+		},
+		{
+			"hash": "4143cbbbd2d0de021489f44b3aa582030bfddf96dc63f3ab67a44699765de1cb",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_style.gd"
+		},
+		{
+			"hash": "4d60cab70f38b7f775e836c5971a115ce99295fc781dd9610a921cdbae36d602",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_style.gd.uid"
+		},
+		{
+			"hash": "c613b4ec1a8ad2ce43c0785ff181b1718697b45493dfe3372dfef8071045444e",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_sweep_bar.gd"
+		},
+		{
+			"hash": "7564de1883b4fb5742c4cb6e92215fcddb990eb86a07a3a2a8ee05c2ea54e9f7",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_sweep_bar.gd.uid"
+		},
+		{
+			"hash": "0f0eef8c7f9b697c8d9dfec616302e8b8be3b2a8a454db58def03e4ca4a02afb",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_cli.gd"
+		},
+		{
+			"hash": "ff8bb34c898e8f0c8e5f29e2c3e71b106e79253127235b394bfb2b0fb36123b7",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_cli.gd.uid"
+		},
+		{
+			"hash": "c6ff3fe94eeaf1daa717ffb9ed7aff007e15a5ab1821c35d05c2a1be4c9739f2",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_dock.gd"
+		},
+		{
+			"hash": "bbad154e754553e5522eb3460faaaf4304e70d34c3cb2531447e47e4bfc447ef",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_dock.gd.uid"
+		},
+		{
+			"hash": "765e7d3348dc93331415c03bda24a5f6d1ee2cdd6085c390ce905b7933050428",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_store.gd"
+		},
+		{
+			"hash": "61dbadf8a67390eda9adb7b5469cc2842200fe415325669de3231f0ccd6e1629",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_store.gd.uid"
+		},
+		{
+			"hash": "1cee95ae57e09d7759a8df4274eca74d54ee5a396661a867229c44fd325c2284",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_sync.gd"
+		},
+		{
+			"hash": "002de16d6a0aa64d15d016b359c8f8c743206c9dd68f5730eb59a5cc9cbfb53d",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/gpc_tasks_sync.gd.uid"
+		},
+		{
+			"hash": "d2ccb19485507644c6ff8255601402294e51da53977e469d2ddfc0c7110d4f70",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/plugin.cfg"
+		},
+		{
+			"hash": "6ae6ebfbd78064a1bd62459252ebd4846e8d4d8edb4f61ccb51e4fef3edb1bf6",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/plugin.gd"
+		},
+		{
+			"hash": "013e1eeda5d2fd7782faf1aafc2af544e53b9924e46fa70edc104bcd677b69c5",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/plugin.gd.uid"
+		},
+		{
+			"hash": "1ee813c9d18f68399c36abbe1ea0e520c436a258ba3e2873bcd52e25ea94c569",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/toolkit_cli.gd"
+		},
+		{
+			"hash": "29c84d79d152e7f30ed9bf0710be85874d35f0625fb79e028549e1a7b9c6868f",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/toolkit_cli.gd.uid"
+		},
+		{
+			"hash": "f2ca8635fab10f597fb80832c1fe32c19f57862eb92d190560fcb3f20e700eef",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/toolkit_core.gd"
+		},
+		{
+			"hash": "98da396f15dbce77eaee18b530d207df833d4eda9e6a0138911ce76961f26b5a",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "addons/gpc_master_tool/toolkit_core.gd.uid"
+		},
+		{
+			"hash": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/FusionPixel-OFL.txt"
+		},
+		{
+			"hash": "690fda321d0ebce403249c8d61dadddcee09dc8813424cc5a8f982efcff9a9a3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/Tiny5-OFL.txt"
+		},
+		{
+			"hash": "588626f2c1b164f55927c0d8123f4bc134651aad7d257da68fc19b0824b0d8fa",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/Tiny5.ttf"
+		},
+		{
+			"hash": "adf527d77f35c358da62a48bacf136dbae327d554ab28396fe9f6699cfdb6122",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/Tiny5.ttf.import"
+		},
+		{
+			"hash": "061dfb7681d7fff942e04f5217c40e05d2fe5a3cea6001222039fea4b0432254",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/BitcountPropSingle-OFL.txt"
+		},
+		{
+			"hash": "1e44d5677919f55c040d67c2ed67f6cfe04ab0c46a2009918bffce212bbc55d4",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Bytesized-OFL.txt"
+		},
+		{
+			"hash": "b65e42750f3cb65437a97f4dfd781c58f199259949db2341012be60e32500e83",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/DepartureMono-OFL.txt"
+		},
+		{
+			"hash": "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/DepartureMono-Regular.otf"
+		},
+		{
+			"hash": "cbd63f08d8c0b4451ef2ba8c88db14f2744231cad915ea8f627dafeeebfdc226",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/DepartureMono-Regular.otf.import"
+		},
+		{
+			"hash": "c34527e3b645ce065a5f62d7b18c8cf91144352f6444d3ea776183a58da71ca2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/DotGothic16-OFL.txt"
+		},
+		{
+			"hash": "bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/FusionPixel-OFL.txt"
+		},
+		{
+			"hash": "934a45d3b43276e1f857301e9cb07e00b829cca3d0c13e8e6f8c6790dd6c8a2c",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Handjet-OFL.txt"
+		},
+		{
+			"hash": "436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Jersey10-OFL.txt"
+		},
+		{
+			"hash": "db9cbd091617048a145d249daa2b815fe7083be6ab66ac26626e21a4e01c3e82",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Jersey10-Regular.ttf"
+		},
+		{
+			"hash": "eb1cb112ab8ade1999d593c258c5223660664ae4dd37fc39415d4b2d51fb3c59",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Jersey10-Regular.ttf.import"
+		},
+		{
+			"hash": "436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Jersey15-OFL.txt"
+		},
+		{
+			"hash": "dbe00479d62bb3b9fcf0d28f88a021ffc4bd7b01d6ad5c6f74b5fa371bb210ed",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Jersey15-Regular.ttf"
+		},
+		{
+			"hash": "0299557633abd6569442a283833978ebe7479fb19618232a06ae2030a25898a7",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Jersey15-Regular.ttf.import"
+		},
+		{
+			"hash": "fcc9219969f63dfc3c97f152ef242ceb1cc31f7f2ac1948818a9be2d2a7dcc8c",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Kenney-License-CC0.txt"
+		},
+		{
+			"hash": "5432343406838b5d14bbefc1d3c0b8940696bb811be93fa04d67761090d006a3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/KenneyMini.ttf"
+		},
+		{
+			"hash": "9dafea709c5c0ece3ed3b84a0594d64cdd78c6ad44461b7ffba48f862165eaa5",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/KenneyMini.ttf.import"
+		},
+		{
+			"hash": "174093d8b71aa808d7ffff70529c9087274515493add48134528c9136f621e92",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/KenneyPixel.ttf"
+		},
+		{
+			"hash": "9aec42f51b367a0c6bdd9c5f95ae4cdc8a0515b33ac66c06da447fc270207f90",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/KenneyPixel.ttf.import"
+		},
+		{
+			"hash": "b4c75058634d557a621406c8eb5e243fe02d5ac9c49e0a4567eee8d65295fad8",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Micro5-OFL.txt"
+		},
+		{
+			"hash": "08a08c0d10129d2ecd869ff2f8914fcbf32487d3cbee3568b2a2957866dfdac8",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Micro5-Regular.ttf"
+		},
+		{
+			"hash": "0fa78848a7c8e3357ef968b92fc52c37cc8d71a64ae606a633e739ba7330db86",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Micro5-Regular.ttf.import"
+		},
+		{
+			"hash": "921ba087e40693958a9b2519d489b8872a894a6f5b1a9bfae37639146c1effe9",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/PixelifySans-OFL.txt"
+		},
+		{
+			"hash": "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/PixelifySans.ttf"
+		},
+		{
+			"hash": "779a1adeb1cbb093a682fbf8fd6dacb7b6b3c0a9635b4d31c7906a26b40d1ca4",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/PixelifySans.ttf.import"
+		},
+		{
+			"hash": "705960c3281a5765ecc0b59bd4ed7ca59eed165748076bc2fc3e8fdbfeb944b0",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/PressStart2P-OFL.txt"
+		},
+		{
+			"hash": "86c5e9c9382cdcc5948704fdfe60f2aa164a719746931219a42736ecd9cefbd3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Silkscreen-OFL.txt"
+		},
+		{
+			"hash": "c845473330b94c2079ce9af01c51ac8ba2d99c24f4d14c039843bbb8e642ebd8",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Silkscreen-Regular.ttf"
+		},
+		{
+			"hash": "b3ce792b2c729d8456e3c8a7dd262837ff593002b949dfd81ed77732c57d154e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/Silkscreen-Regular.ttf.import"
+		},
+		{
+			"hash": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/VT323-OFL.txt"
+		},
+		{
+			"hash": "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/VT323-Regular.ttf"
+		},
+		{
+			"hash": "092b295219650a729e97df45fe086d87f5969a829a8ff29b533c06bfc5253103",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/candidates/VT323-Regular.ttf.import"
+		},
+		{
+			"hash": "81429484ab62b4b32c021372e9d533baf2a259b8760d803e6be7d6b68ce5941e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_10.fnt"
+		},
+		{
+			"hash": "0a38cecbac694f10473afd7d6a0d235570fa5cbd988618c435040ec73f5957b6",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_10.fnt.import"
+		},
+		{
+			"hash": "502197ba18130c8a58b8d5107fd972a4a914cb7369ac206ebefbc4b9c238c467",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_10.png"
+		},
+		{
+			"hash": "9fa49bb6c437fa31a0ef77625cbcf7625431b87827631bce0b1b46661563960b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_10.png.import"
+		},
+		{
+			"hash": "ddbf48b0b6e4619803d2c69df01cb9181aa601a3ec04abc2218698640e64a316",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_12.fnt"
+		},
+		{
+			"hash": "69ad8473b651f8a51f4096c5c92207a0654a94e33fdfc4359d8ea9ec640d6c4c",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_12.fnt.import"
+		},
+		{
+			"hash": "c46289344d851b255db7eb98fbb7a7049dbe2ca3280e3d4fa294206230e648f7",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_12.png"
+		},
+		{
+			"hash": "9fa49bb6c437fa31a0ef77625cbcf7625431b87827631bce0b1b46661563960b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/fonts/fusion_pixel_12.png.import"
+		},
+		{
+			"hash": "d7ffc86ea5229c5b388e36e85c513a7dab915c678cb72c23c29f7abf67c75ba2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/shaders/ui/ui_silhouette.gdshader"
+		},
+		{
+			"hash": "71b48b1613b4d1260b34f1bdc85f0d6de4b80c6b455e633d01ffcae36b9a8fb2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/shaders/ui/ui_silhouette.gdshader.uid"
+		},
+		{
+			"hash": "e874a96de66b5340174ddf9c621593280a21e9adb8e07bb1587112de274acad5",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/fonts/kanit/Kanit-ExtraBoldItalic.ttf"
+		},
+		{
+			"hash": "f5cf4caea467f222a18178c9b784abc4876d47b2562acaef946cf469b4d9ba9c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/fonts/kanit/Kanit-ExtraBoldItalic.ttf.import"
+		},
+		{
+			"hash": "eb998cc5a685b240cdb46a0b5747e70334c8c57bbd7b1f6b044d75719358df67",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/fonts/kanit/OFL.txt"
+		},
+		{
+			"hash": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/fonts/rubik/OFL.txt"
+		},
+		{
+			"hash": "1b3a7437ba2af80e465e773ed60c5036d1ba6ace492d89046dbcf18fb31e4e88",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/fonts/rubik/Rubik-Variable.ttf"
+		},
+		{
+			"hash": "a2e053e73caa4d63d4133624613ef7c3f5aa6ef1784f9621fb5e0f5baad40ef5",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/fonts/rubik/Rubik-Variable.ttf.import"
+		},
+		{
+			"hash": "b5b1f1da112d18ea2147decfd48ddc1bf2b5aeb6c265381579340e95b15a2bb2",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/LICENSE-phosphor.txt"
+		},
+		{
+			"hash": "9d626e80ad8541bc1b800a57a91b980ee798b14bf03d425f8a4051e463c34447",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/anchor-simple.svg"
+		},
+		{
+			"hash": "6fe8716c7a2cf8e968b21b247f783318cd19a7029e7bbeeb35d62ca5caaa719d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/anchor-simple.svg.import"
+		},
+		{
+			"hash": "5552c2cf18ea83516ca65f3c335816d52b07d53fffd771be86eae28ddf249e3b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrow-clockwise.svg"
+		},
+		{
+			"hash": "9038b49b3e0bd2802677954a52badcddd12a192e511c7495844d26f6c35fd685",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrow-clockwise.svg.import"
+		},
+		{
+			"hash": "2c7b4da70ac6d2b979ecbc6e9b0f44a0b732c2eac039d188f2a36fcf77bae011",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrow-counter-clockwise.svg"
+		},
+		{
+			"hash": "e2cfa7dc6cf0f0469e67fd04edcab41150440789b2a01deb5649cc30c85f4e28",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrow-counter-clockwise.svg.import"
+		},
+		{
+			"hash": "409202f247331a24ccc4d2bd10dea38235a672e0743a48c4bedf133cffbefb2c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrows-in.svg"
+		},
+		{
+			"hash": "e6c9fff8af6807031152d491fca20f28cde636da0d40ad3b6cf9e64e5b7bdf4a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrows-in.svg.import"
+		},
+		{
+			"hash": "c78e319d94db8e96632a2e61e85e816b2c6eaf3be89da99a7bdcc720f7259989",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrows-out-cardinal.svg"
+		},
+		{
+			"hash": "f7db240bb22b04734d7e31295ab76eacccae0c8b6d71ccb76e2fb917ac37484d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrows-out-cardinal.svg.import"
+		},
+		{
+			"hash": "f56c855b852388b0288023e1cfd55676970935e8b9663a3131dd40047162fc6c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrows-out.svg"
+		},
+		{
+			"hash": "a71a7a9773b907281075b82bcd41f23bab839ee40bf84ad2cfd9f5e1b7c2028d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/arrows-out.svg.import"
+		},
+		{
+			"hash": "1e5f46c5f8eb083edf9491fe94a8373b334a0cd97f0464b74825ee3d94b9230b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/bounding-box.svg"
+		},
+		{
+			"hash": "8c8e9ce7d70888db12604c7ecf4e1e33935803ebb876deef9a5e3daa0456daf2",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/bounding-box.svg.import"
+		},
+		{
+			"hash": "55ef4d7a8079bfd7bc4aa0fcc5a3dc555040bf25833b34a553474817755deb2d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/bug.svg"
+		},
+		{
+			"hash": "38a6de9588981362696cdf4712f2ef05272230952a420637e9c03bfed5ca0bf0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/bug.svg.import"
+		},
+		{
+			"hash": "7feb08a6d054b61b49f3125b465d153a64cfc0bbf5cb4b6350032a66423e90c1",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/camera.svg"
+		},
+		{
+			"hash": "c0a628f89c21f98fb7025f591cfbdca0ea279c01a9726e95dbc3f40467cbb4a3",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/camera.svg.import"
+		},
+		{
+			"hash": "5c8a0a2fa0a7b30da556418186a6e214b3a42c6f8327e37e23c9764671f0bdb1",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-down.svg"
+		},
+		{
+			"hash": "2322211c845c0d8366d5673d5a3a131670b40c897824cdda2e4f11cb76371398",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-down.svg.import"
+		},
+		{
+			"hash": "62f6c7d09797214957bf4dcbbc7682106b0b6f21f43beba43f9bcee5e52055f9",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-left.svg"
+		},
+		{
+			"hash": "507325d7fa2a40ff4b4e7799922bb27a7d6a83fad6c2defe757cf4c7b46c53e3",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-left.svg.import"
+		},
+		{
+			"hash": "2afb7a350fe9e5e3aaa0c45b9ac2305d31416c65a1aa297d65392d18607c3ac9",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-right.svg"
+		},
+		{
+			"hash": "4df275d19905609c5b5cc86ddc2dd02cc2b89af1c2d0a6995d10de2c9977479c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-right.svg.import"
+		},
+		{
+			"hash": "0024c297d103161ccf515c29c528734546d4e75714016496541d4fe2af6ac9fd",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-up.svg"
+		},
+		{
+			"hash": "92415e3a9f5466b1d965bb70e7a35bce87e47579ecf6f8aef8311e57bd201961",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/caret-up.svg.import"
+		},
+		{
+			"hash": "971a643c2e5b9b5104327d915b6311da36f122df65c7049ffdb21bc4c9ab6a66",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/check.svg"
+		},
+		{
+			"hash": "29ae9cf95df01d7aa9cbe0100b98e1a47652fd4013e59624edfb7c81c538347e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/check.svg.import"
+		},
+		{
+			"hash": "4fee69983e3dd55070d1a67877a18587fd97e26b67a59b99bc89c38d10da834f",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/clock.svg"
+		},
+		{
+			"hash": "74b6b53e31da37c1b53f81fd907c326c351c44f0f1d677ea0530d68a026081b0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/clock.svg.import"
+		},
+		{
+			"hash": "a3ff68089d77ba90aa49dbe572270a6b1b9b62d68f15d5a3486738269bf7ce8d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/crosshair.svg"
+		},
+		{
+			"hash": "2122ea163de3b9f657e046b86720991c62ef32063a57c1074509bf1d7f69ee1a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/crosshair.svg.import"
+		},
+		{
+			"hash": "c456132135759d82ddcff6f785e2ab5a8ee6a415220198ad478fa0dc75f4624d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/cube.svg"
+		},
+		{
+			"hash": "f588bbb02689162ae3761b1da70be05f1d63193878858c5b68b04e7a469bb770",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/cube.svg.import"
+		},
+		{
+			"hash": "9b82469830676aebf33150e650de5b250446dfbf230349fb97df44a54a871224",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/eraser.svg"
+		},
+		{
+			"hash": "d6ae2f3fea5d7b892a39ce8a42aca35005b73f37b5025dece6fc910ff7bf0227",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/eraser.svg.import"
+		},
+		{
+			"hash": "151b65eca8658934145b1f645383fe3e5b2aea7fd29ce9e538c645bf9641a8d0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/eye.svg"
+		},
+		{
+			"hash": "ec200789403cd03ea149648590b38ef2ad1f1beae98ea6805223804b28d65858",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/eye.svg.import"
+		},
+		{
+			"hash": "7073d0174e7d412f0d9c7f61ba0b772bbcaa4441d09a6b0a877cf88ccaf97c81",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/floppy-disk.svg"
+		},
+		{
+			"hash": "57b0da9570194352ef30eb1542cdd94a4bc637a2272fc57aee7a6c4b05549f36",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/floppy-disk.svg.import"
+		},
+		{
+			"hash": "75800c1aa731d5ad00884e0c3180b863478c4eaa7f8c6e9675c7e8dbba3c2855",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/folder-open.svg"
+		},
+		{
+			"hash": "847b255592101dd8b16333c9d0959c0089518939273e43986573866ff5647340",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/folder-open.svg.import"
+		},
+		{
+			"hash": "3d0e928d1ddec28733c6bebd456a4c3b0cda5036cde980032cbce8469abcf76b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/frame-corners.svg"
+		},
+		{
+			"hash": "f70226b4531584cc685f33f496e34e973ae8e39c0d728dd0490e6f3c08f6a54b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/frame-corners.svg.import"
+		},
+		{
+			"hash": "3b02107af15a48dd68e7779af8f74f69f7fda2988efeee3f65b7a3c1bb133eed",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/gauge.svg"
+		},
+		{
+			"hash": "cbd02f6a54a9daa251d4db6340861cf9e18f62b79327cdc7517532eee8cb5600",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/gauge.svg.import"
+		},
+		{
+			"hash": "b09c5c3bc6c34f90df959135b00d4fb9630333dc8b7588cd14cdbd74247136f8",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/gear.svg"
+		},
+		{
+			"hash": "7520bc205e5b16a007da4a1fb856ca284eed5a59064e81d8886a9717663294b6",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/gear.svg.import"
+		},
+		{
+			"hash": "1e40925aa75475c0e15951f57abec7463290e138b80ef01934d87a5b30743fb5",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/grid-four.svg"
+		},
+		{
+			"hash": "7435db61cd87d2de6a67c70ea1d32e217003036621df5c1073c85565c925ba1f",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/grid-four.svg.import"
+		},
+		{
+			"hash": "1660c8e09eb25d6ac1572829a8edaa93b7bd9e69033d945600461179dfd68972",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/info.svg"
+		},
+		{
+			"hash": "61c3382a4f16bb94d78b769920eaeb59abc3fe3849500707916911d89556b725",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/info.svg.import"
+		},
+		{
+			"hash": "0c6cf65d585fdb1c3a7ff9e2f2278c782eaaba5ba54a18cedd2a11935ff9e596",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/lightbulb.svg"
+		},
+		{
+			"hash": "cde72977853f8a232f7e945a57c5cc9ef44cfb08a575acfe83085ca25725beaf",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/lightbulb.svg.import"
+		},
+		{
+			"hash": "0c80ec9ec11473302374b8a59161e240cefe6a46a693846aa42f7f1c0de8dc3b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/lock-open.svg"
+		},
+		{
+			"hash": "bf5bbc81276d50ecdf1605ba7ce66f9696daf7a8c6cd2323b9762f336df491d7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/lock-open.svg.import"
+		},
+		{
+			"hash": "684d7b92820e9721a73807254272465638dede0aa77aa306ceab0324599bb8e8",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/lock.svg"
+		},
+		{
+			"hash": "924d9eee3660e91fc40821e3cd297fa59119be052d3bbf801483a18fbab730a7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/lock.svg.import"
+		},
+		{
+			"hash": "9d07d1fb033cb12473020a5ad94dbc5d014b13fa06b72a224bb9dae2145a6f12",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/magnifying-glass.svg"
+		},
+		{
+			"hash": "2b758d360bb0c89a6c54b183eaf935919eb4423edf497b827201fd460cb5e2aa",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/magnifying-glass.svg.import"
+		},
+		{
+			"hash": "783c939295bc480b84ab3200c0d81e7f808960115f46966151a08c394ec19755",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/minus.svg"
+		},
+		{
+			"hash": "80d4a122a02ffd0ba4267e75b2553aa126b0d41e388d9d759ff90edb172981a7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/minus.svg.import"
+		},
+		{
+			"hash": "1881597b09b82cc1bebc10bb0550c155ece1a865f67715e7c77b800aa7e2bd07",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/number-circle-one.svg"
+		},
+		{
+			"hash": "e5b48dfe1c0da68520ef80ccd6211917547c783eba4c77156661060e491cab93",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/number-circle-one.svg.import"
+		},
+		{
+			"hash": "b7c1438e35c111aae4758901b4ca3d2b1ea4a0c13f1fbbf0d87ae8419bfc0982",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/paint-brush.svg"
+		},
+		{
+			"hash": "d1b1ada7cdee5ae4ed45332958f2880ed14b0e2fdbd0dbac358820cea31979db",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/paint-brush.svg.import"
+		},
+		{
+			"hash": "060f8cd8fd4589f53d97e41136a046d8b1a65cf78818dc720cb2c88114003546",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/palette.svg"
+		},
+		{
+			"hash": "564171d6a0fb4de1a88505166f8c03edc400bc57eff7598bf8c54112c83cd764",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/palette.svg.import"
+		},
+		{
+			"hash": "731d4793df16341ab9db5248c175aa60cd2df1df7f18fc4476e3b64bd6ad2dc8",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/paper-plane-right.svg"
+		},
+		{
+			"hash": "24838222fd48e17450b6c699c3cea7eda4045b6b3ad063e962be75ec37501c03",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/paper-plane-right.svg.import"
+		},
+		{
+			"hash": "a3062469fa9bf9ccbab7e950d1d24b1b1b1e86850c8a8bf8007eea9047b9b8d9",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/pause.svg"
+		},
+		{
+			"hash": "c395fbfcc0eeee50d5405923e29a9f38504dcb592d1fb1c9689b6dbf16c705c7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/pause.svg.import"
+		},
+		{
+			"hash": "9732000cc0b4db3ef8fbdbdae5190cea53d94e5fd2c22228921b903969d182df",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/play.svg"
+		},
+		{
+			"hash": "f874097184e95a10a00e88758af74a59148f0347ccc116c2d7648ce272be841a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/play.svg.import"
+		},
+		{
+			"hash": "f5348e1e18dd36ce11b181695691804278f8f8611ea766cc7e10d4bc71d931e3",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/plus.svg"
+		},
+		{
+			"hash": "b3a61e0ba11c2371fa843fe06e3606497fbaf58345a807e9964b96e81eb0fe85",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/plus.svg.import"
+		},
+		{
+			"hash": "f0a83f3c2e6b1e0991f184aff546d45b34b6190a9aee59e6ff877a677d804dc4",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/skip-forward.svg"
+		},
+		{
+			"hash": "1ac2473d2e575417e576439e44ca16191bc47b595acbf610ff4cdb9861bf4dc0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/skip-forward.svg.import"
+		},
+		{
+			"hash": "79f1957d3904e69b71c32045a91446acd687cef854741ef4421ffb7814f51785",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/sliders-horizontal.svg"
+		},
+		{
+			"hash": "6e8d865c15180cc3ec734c4c3e12334051aa70cae0f983ca565fc55fbf03ff4d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/sliders-horizontal.svg.import"
+		},
+		{
+			"hash": "edd4b4630c0c8b3b01c2961e11bc72a7a3cfbe6682f2b4424c6e050a13cbe7d9",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/stack.svg"
+		},
+		{
+			"hash": "bf0d7a69e112d4bc023454920df30b4410cfa4fc11f0903e6b6fceeb024c190e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/stack.svg.import"
+		},
+		{
+			"hash": "55a1c7682a2046af53d8577e79810a2704860f49e5edc442d540068e48b70237",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/stop.svg"
+		},
+		{
+			"hash": "2d0e9fc0e2093dab06fbe70397147921ef41dc5eba4390119127a307bde32a9e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/stop.svg.import"
+		},
+		{
+			"hash": "6a26878c25d3ba170c70992c0c8b21dd709aa65452592b7ac5fd54c2d4e22d60",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/tag.svg"
+		},
+		{
+			"hash": "9c1bafe7ffc20a79618d159a0553b8e0851c730926e635e9c89b0b2e25443503",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/tag.svg.import"
+		},
+		{
+			"hash": "38fd44e08ae7558aabad37d09277f18860b8949ac169ce3a27c2e2b260bd831e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/trash.svg"
+		},
+		{
+			"hash": "2ebfd03c27c0c99185ca6e1b5821bcf4be0e5bbe80ee0cfb0b690171b82de16e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/trash.svg.import"
+		},
+		{
+			"hash": "c5236e8df6c8d945f73d3672b72cc41c24a956290f31e228d7526c6e89165307",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/user.svg"
+		},
+		{
+			"hash": "7d022df13f1e83fa0a582b991597a8aee748c35f76687dcb479d15e9b08b737e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/user.svg.import"
+		},
+		{
+			"hash": "b08d3556b60de51e5b0df9bea5325a4639ceb52ebaacb2eae0b4d139fdb380a4",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/waveform.svg"
+		},
+		{
+			"hash": "6f1768d8ae7c20701a8f1c6035622162d4d2e21c391e153fd99ce4f9f2b7f2bf",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/waveform.svg.import"
+		},
+		{
+			"hash": "cab98c30df11991ebe926079ac5ced112af979589d743bc353156ce8781b2b62",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/x.svg"
+		},
+		{
+			"hash": "e3283c9a5945ec1889ceeaaac9f53edf8d4193efb4d64162dae6a4114b343f05",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/icons/x.svg.import"
+		},
+		{
+			"hash": "12e0cc92d3d4da782dfd5e9079cd0f141b0ef4102ba03482255ac5d5320a5184",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/License.txt"
+		},
+		{
+			"hash": "0c6866acb090fb6e7e160ac284c6cf281bffa377d66755b6a559f9328d3e07dd",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_arrows_all.svg"
+		},
+		{
+			"hash": "345ca3ce819a0813d729d22c8b189a4b43baaf6b6d484db715e78519ecad9e26",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_arrows_all.svg.import"
+		},
+		{
+			"hash": "ae064a3f532facc4061a2ee71cc1f9c02a03f7f681106f44c7167f49dfa1c477",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_arrows_horizontal.svg"
+		},
+		{
+			"hash": "d0fee369957da006ccc69bf029955617f8ac33bae38d9dd938b2fce2fca6aeea",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_arrows_horizontal.svg.import"
+		},
+		{
+			"hash": "8b9ceaa6123dea2719da54176129a2bf62a1d284cbc25f575712d0dc707009d9",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_arrows_vertical.svg"
+		},
+		{
+			"hash": "3f1e72a0a202f6264663ee4460fe567a9cf97db653737fd112d19a30de904924",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_arrows_vertical.svg.import"
+		},
+		{
+			"hash": "a253fad3be47ae401a08b932caf60344505317e0d0f7fc4fab6ba0c7f3f4b1b7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_b.svg"
+		},
+		{
+			"hash": "9c08703b91235ccd497fdcdbcd105b28a813adea54e28e14681fd9541cae316c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_b.svg.import"
+		},
+		{
+			"hash": "822abacef97c5bb74e5942e357c202fbec6abd9a6a3960f6be713f39ebc2a267",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_ctrl.svg"
+		},
+		{
+			"hash": "c90a4fac0d5f196d8ad2a15f00211d7077f4c23ed95f01d83645091dd47b36cf",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_ctrl.svg.import"
+		},
+		{
+			"hash": "58fc78c36761512b44fc92cb601de27776b228907a205002367da862049d7edb",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_e.svg"
+		},
+		{
+			"hash": "5603a4b04219c3f6405afda74110b4d0e7d46101a3f0be77cce59cad1e2cd54a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_e.svg.import"
+		},
+		{
+			"hash": "e592001ec1dd482e9f44ff9118e2e674a6d6cbce50f63ee2e42a15490a475880",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_enter.svg"
+		},
+		{
+			"hash": "3bea08a81d5306e84d05602927aab724c7723e96892732e775947a0421b3e567",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_enter.svg.import"
+		},
+		{
+			"hash": "877ed5d62b78a468a2206dd18530802a851e7f25efca2be99b90fac46c7ce02a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_escape.svg"
+		},
+		{
+			"hash": "30ffe4c4ae4bd8cf929436dfb779c21e13f2094c98e64a71f6862d2bffc800f7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_escape.svg.import"
+		},
+		{
+			"hash": "d0be5aaaeebd3f65e6e4c32aa8cb421505b18890e83da3630fddfa4d646cd2b0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_g.svg"
+		},
+		{
+			"hash": "a6dd8da80674dc798f1f3d36f81dad4775172518fc9240e19aca2d6bac907e15",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_g.svg.import"
+		},
+		{
+			"hash": "398d9030c366f56e39ae92457d748e5bf159f6672342c3e376a3ee1eb0bab99a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_p.svg"
+		},
+		{
+			"hash": "015f491345e2f059ac44a7476463f9308a6dff173c6772478f949372d16f3e85",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_p.svg.import"
+		},
+		{
+			"hash": "9750741f7b168e3106635b71682fa49a9d9db9d0f9cbc38cd158561f55755be9",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_period.svg"
+		},
+		{
+			"hash": "aed0d3f0253b51923062beb8aa214aabe95e3a2577faa72e58ee6d3e685bd6c0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_period.svg.import"
+		},
+		{
+			"hash": "1b99f67c6d1f638569829490b3661bfdea91a8b0583e4dba2bff9e17be12565b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_q.svg"
+		},
+		{
+			"hash": "1930cc150e8fecd63f7fbed37d25ef0d228b0e5ff2920a7586976f754a8421c0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_q.svg.import"
+		},
+		{
+			"hash": "d6f3c37cf0ca5f516ed7f4ea03ac256f39cce0e532c167f28a338a0fd652aa72",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_tab.svg"
+		},
+		{
+			"hash": "26a70e9e83ed9b3c6eb3b0c8a7ddbf357facefbd7b37ad81157be9ade113abae",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/keyboard_tab.svg.import"
+		},
+		{
+			"hash": "65094eb243e10344f58427b26b40d7558ede0430b94fee81ab948fbf91d46130",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/mouse_left.svg"
+		},
+		{
+			"hash": "e0eb1e772c27cfcfbe0a5f0c30e589c638a7a7425e230ebbc2d8ee34cd87e5ca",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/mouse_left.svg.import"
+		},
+		{
+			"hash": "26a4c10409c101f817313a0814e1e2b8a54aa0e351d351825a4dce90efad3753",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/mouse_right.svg"
+		},
+		{
+			"hash": "026884d3b37cd207266539d85e9dc19ae2cabdbe5c1077751bec33ca7a725e4b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/mouse_right.svg.import"
+		},
+		{
+			"hash": "6dc4100175c2fe2c41637ff6503c6e4092d91e77bd13bf2ab118ae73e4a0c3eb",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/mouse_scroll.svg"
+		},
+		{
+			"hash": "99f283be2fa1f79f191865899f25008885671f699bb1440a46c9fa272ac0b16c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/kbm/mouse_scroll.svg.import"
+		},
+		{
+			"hash": "4ec964bb271ba0d396ae601e3175b9832928057bfd08a4adb1c0298d7619a7f0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation5_button_create.svg"
+		},
+		{
+			"hash": "5975647189225e3286c5d267632fc95ba4dd3910a1e11cfcdd7039385ae1256c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation5_button_create.svg.import"
+		},
+		{
+			"hash": "25b96587a67842bf059eebe653ce0945d81715655adf92be0326eb800e166f99",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_circle.svg"
+		},
+		{
+			"hash": "77fa4f452a307c87c8d9f8dd83d020c04d6c37103460ccd312b50553e6f3643c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_circle.svg.import"
+		},
+		{
+			"hash": "99f10d52721ec97a5ddef748c72a3fadaa6a0085071c2c7200b246b51819924f",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_cross.svg"
+		},
+		{
+			"hash": "b3a10b805d12923e6a8ef500ca3b8c8973a36cdd361d470a8471ef47bd363886",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_cross.svg.import"
+		},
+		{
+			"hash": "f6aef0bdc5017a6be18fbae5e5aee89ec678574277aaf7d8f9876fac4238434c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_square.svg"
+		},
+		{
+			"hash": "07954abbf5c385d1ff4447e7a03847b2fd097b8c1fcc54b50cf6b82483892d12",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_square.svg.import"
+		},
+		{
+			"hash": "1a5aea5d68026f51dff5940efc13ce1fb725a6fba66c953de73ac7a5049bc238",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_triangle.svg"
+		},
+		{
+			"hash": "6339ebe70d26e838af6ec7f7b788a64dd930ea2a0c60a7f2bb99b3e4633198b2",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_button_triangle.svg.import"
+		},
+		{
+			"hash": "adf2481a5f530ad905a552f13f58a5f001774b0caa97c1469c8af0475c1c24f6",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_dpad.svg"
+		},
+		{
+			"hash": "be7a241391abb9962a61ee006a42c0ed4c44ec6ea5849d2695f136282716560f",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_dpad.svg.import"
+		},
+		{
+			"hash": "8c1aa78f9f5331f9d1801c7beb787b1f55b033b8690762f9ab3b094e3d0124f4",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_dpad_horizontal.svg"
+		},
+		{
+			"hash": "ec3aff9c2821a5c17bbf2030760e48a72ed08744e2ddc53ce850be61913e53f8",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_dpad_horizontal.svg.import"
+		},
+		{
+			"hash": "ae55eaefcd14121da490887b75928077b412fc4444ab08a37e2a511f0ed53660",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_dpad_vertical.svg"
+		},
+		{
+			"hash": "46ff33666498df87d51774ea458bb3b0c64e6081498abc79bbdd74c90ca4aadc",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_dpad_vertical.svg.import"
+		},
+		{
+			"hash": "ae444563986badefcdc417b3d744be0676670fffd36783d91c1592d14f21b93a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_trigger_l1.svg"
+		},
+		{
+			"hash": "72ef48dd116ba22fdfac84d71a11e06004de3227e9a770a19ccbcfcfe8ee96aa",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_trigger_l1.svg.import"
+		},
+		{
+			"hash": "387a37176b86facb7629b0020c56f5cb780f14d30d62e54baa394ecd2ee8229b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_trigger_r1.svg"
+		},
+		{
+			"hash": "14b1ec92cbb8434eacb4ad24c2f5f8d2ecaf740125f557330a08f3936a7ca7da",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/ps/playstation_trigger_r1.svg.import"
+		},
+		{
+			"hash": "64c7e4560c68bbbdc824627aca50464eee2dab31323e06df5b4d8f8b33a7d453",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_a.svg"
+		},
+		{
+			"hash": "91d2ad8747deaf644ee0c6007640753abe9f1bc3e2a86e97c38207b2a9e149c7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_a.svg.import"
+		},
+		{
+			"hash": "12061d33eb6596dc94ad551296502a9e15bd26c9199210db4728fa2a666f3ca0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_b.svg"
+		},
+		{
+			"hash": "541a8d8bf7912e16947587e6c42d892fbff6953ab0d725d7426f5bde531ceaaf",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_b.svg.import"
+		},
+		{
+			"hash": "d9f3bd3869469d006b3c2786ef7598f4470483371764390dbe2cb557873dde9c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_view.svg"
+		},
+		{
+			"hash": "8157560fbef44d0c78e198d03cf1ca02825f7df1e1a7ec81f5c44ae4ca869aa6",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_view.svg.import"
+		},
+		{
+			"hash": "505b595feca94a6dbb3b4bfb1f8213e108fab2d3419f265d7f42c7c1c1f3c711",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_x.svg"
+		},
+		{
+			"hash": "846138b31a693d826a7d3be2755cc3dde5c6ca84fc53b4da1d5f2b6264801b70",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_x.svg.import"
+		},
+		{
+			"hash": "c509a5a985e6c6ba9bbe6caa593571488ea4307d4d134632564742cc4f98dc03",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_y.svg"
+		},
+		{
+			"hash": "cc8053cc41476fac4484c470785e28f95fb925de0a57f6ef10aa4f38cb79a97f",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_button_y.svg.import"
+		},
+		{
+			"hash": "1d3528fa6ae21e2356484744c78754b455d9fce97974b5508ec424cce675f495",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_dpad.svg"
+		},
+		{
+			"hash": "6f963d2e737823bab822a3b4b7a757207e26348a181248c0672dfce459919031",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_dpad.svg.import"
+		},
+		{
+			"hash": "7dfc37399407392f40eb8b0e048b14cdc603f8c3612183bce7dc8b9f3dd5df9e",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_dpad_horizontal.svg"
+		},
+		{
+			"hash": "bfafa904e8c1b769e63254b3e502982bcea5ac697734451615363c9f03e0ad1a",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_dpad_horizontal.svg.import"
+		},
+		{
+			"hash": "c880bf479bb69bd2aa126220f9c9b0967780ac558eb59080618d7e2b8bb15565",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_dpad_vertical.svg"
+		},
+		{
+			"hash": "f4a25ce589b1d32e8c469417acccd16859bd8c59ca97d285e906b9fab755d117",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_dpad_vertical.svg.import"
+		},
+		{
+			"hash": "6463d4c86715f1445838dd502e2060cc1719bcc66af705a15efb69fa9949c36c",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_lb.svg"
+		},
+		{
+			"hash": "400097fadfb9c733b177b2ed2cf9ce0a8f15450b5b9ea5cc7167b92fb6e86f7d",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_lb.svg.import"
+		},
+		{
+			"hash": "066ac893d3baa92d4ba9e3b7e12b1829cce3cdf7d0676fbab4eb56d4cf17e63b",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_rb.svg"
+		},
+		{
+			"hash": "a810c7c80a4c799caa23e11bc4a610823c4cefb735cc6036b993fac2f4a47a76",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/prompts/xbox/xbox_rb.svg.import"
+		},
+		{
+			"hash": "bbff753b97dfab748f823305b7b1df9db000e505ca9170fd21268ae1538576e0",
+			"mode": "seed",
+			"package": "ds_hd",
+			"path": "assets/skins/hd/ui_skin_hd.tres"
+		},
+		{
+			"hash": "2f911e8d5560bc630753c6a3dab66ddff906de5d9e5f3cfc6f9e51846d9762a7",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/sprites/ui/icons/icon_atlas.png"
+		},
+		{
+			"hash": "9590892da2a0d64480cd4799f9ddf768043670ffc0b244503e97612c426dd59f",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/sprites/ui/icons/icon_atlas.png.import"
+		},
+		{
+			"hash": "8e804c278a995ba2f4777e5e844f9dd056152a38aa6fae9503663f577fdf8012",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/sprites/ui/ui_skin_atlas.png"
+		},
+		{
+			"hash": "55ccf9ec7003abfe0cc99f8ed7062e3369c61be1c2c7fe6831f72927aa7e77ce",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/sprites/ui/ui_skin_atlas.png.import"
+		},
+		{
+			"hash": "1c551f6cbc6ff881bf30387ff9f4c5b442273a19cb2e5dbe4ffe6cbea2bc2842",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/motion/motion_drop.tres"
+		},
+		{
+			"hash": "e49d2871164e083ddeff96035ffdbdfccfa6079d5e0628f249fe1634d51105c8",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/motion/motion_rise.tres"
+		},
+		{
+			"hash": "3960885108838ed56907f723659eb859ddc1493150a7f160232c257b117fd126",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_font.tres"
+		},
+		{
+			"hash": "3fd521ab00894edee4c43707359b540d770738d406178425f6ca0db240e96ebd",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_font_body.tres"
+		},
+		{
+			"hash": "d5c8462e44b36ddbeb24ded4212cccfbc29f150a1674f269ff10e9aa4da1fd3e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_font_body_bold.tres"
+		},
+		{
+			"hash": "43957157b8beba4e9330ccd8ded54b9b22eaf383da6be6467d0c0410b55e9650",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_font_dialog.tres"
+		},
+		{
+			"hash": "eac1f26532b07eedfbd9b794002b5cf9e94f72947a9ed7c4531173fa1413e96b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_font_label.tres"
+		},
+		{
+			"hash": "6d1a2983c933e9657f60c1a7b12e07e86a62876872e1a80bc5556c5fcec718fc",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_settings.tres"
+		},
+		{
+			"hash": "4949b600bbb0902b2a909b32ac64a880f89b1e1f8378fbb2ccd541cab1e9ff95",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/ui_theme.tres"
+		},
+		{
+			"hash": "097e9cf809201829132a67c988ca8a23153d3d840f716e56a9191a12aa40c1e3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/variants/banner_amarelo.tres"
+		},
+		{
+			"hash": "17de931194da2a35abb7ac1d61b176e697da0d311699b4eb32f4156d22026a81",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/variants/button_azul.tres"
+		},
+		{
+			"hash": "75d05f619269a02c881d5356a54f02f3748c9cb1945889a9d7da7b8368420194",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/variants/button_perigo.tres"
+		},
+		{
+			"hash": "6a5e87243bc57bdf998ffcc1558e8a4e1470fb69c6376af2ac2ea7f8a15316be",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/variants/button_verde.tres"
+		},
+		{
+			"hash": "9b0dba17ed2f7b8a3aa39554726705eb36b2b45131aa10538e08d7bc778398e1",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "assets/ui/variants/panel_papel.tres"
+		},
+		{
+			"hash": "d260b7a76d14cf784c15d2acbcdecf65e25f23d306b90cf64923e21a17e4dd28",
+			"mode": "seed",
+			"package": "debug_kit",
+			"path": "data/debug/windows.tres"
+		},
+		{
+			"hash": "d1df23b1bff37687f07c3fa0907a4184dc7405fac6dffc9451399c59a942af07",
+			"mode": "template",
+			"package": "ai_team",
+			"path": "docs/fluxo-economia.md"
+		},
+		{
+			"hash": "3593c1c21dc9633021913570238751b5d2b670064623cff77f26336dd7790d17",
+			"mode": "template",
+			"package": "ai_team",
+			"path": "docs/gpc-team/LEIA-ME.md"
+		},
+		{
+			"hash": "37bde5914bae785387418e55acc45c9301cbdeb622dc1aff1b69f00929ac44ce",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/core/palette.gd"
+		},
+		{
+			"hash": "264cbb684e0cd2b94167a280eb01548d790c7a8d4d130288c83960a6355ae4cd",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/core/palette.gd.uid"
+		},
+		{
+			"hash": "f3304252112f5a62a2d2420446e21442d2982781f6a787c16c5f69214eaea676",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/core/saved_settings.gd"
+		},
+		{
+			"hash": "dc1ba0755ea82fc0c2ea103253fa08f722f5b2df82f47e979665e13a04d3c6fb",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/core/saved_settings.gd.uid"
+		},
+		{
+			"hash": "81921c074d7fe4ae051be5a6a6532ee11050ae8b3b50e7ec242f35cbf608e742",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/core/time_flow.gd"
+		},
+		{
+			"hash": "b048d90a804702440dcaaac62401b365fd12aeb963bfd6384b5b6dff79c17bbd",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/core/time_flow.gd.uid"
+		},
+		{
+			"hash": "76f61b6e71f0a552fb2a6a0b33f93440d8ec5f3e1d883b2b8553418dc5517930",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/blocks/ui_block_dialog.gd"
+		},
+		{
+			"hash": "8759b0d584831ff06809032776debdb90fbf916a9952e5d7115a092ebe5124fc",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/blocks/ui_block_dialog.gd.uid"
+		},
+		{
+			"hash": "b14aaa36d2bf383b77f2da9631d1b839704ed4b48887a96608ceaf45ef75f58d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_anchor_picker.gd"
+		},
+		{
+			"hash": "8e7fc82a13c741e37a6f945a182187f1699945f68f1a59c5243562d05362bb43",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_anchor_picker.gd.uid"
+		},
+		{
+			"hash": "9e3ef5fa36b420875132bc32719caa246467046a03c3cd27754f39477e6049a1",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_choice_row.gd"
+		},
+		{
+			"hash": "892d64ea5d3c701cd3efabc2821514a743e5915228d90baba1b08543c785438c",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_choice_row.gd.uid"
+		},
+		{
+			"hash": "1d94880cb8d7f66aa0e0e9f7f1f97e25908372debde55c057c6813d74c945147",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_color_choice.gd"
+		},
+		{
+			"hash": "23d0eb03488733c6d0feb3e49134a57ccf18325cea02b44fc1071474e326f771",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_color_choice.gd.uid"
+		},
+		{
+			"hash": "289185c2ef1cee082d7825966424a20b564734efae57ea0c404db788331b1d06",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_color_picker.gd"
+		},
+		{
+			"hash": "84bb5275d7e6c7cb7f5e3ff09cdc8d596e0a961ff431ed6b89a998d21f48260d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_color_picker.gd.uid"
+		},
+		{
+			"hash": "42d0003778a67ba01e0e6dfc63b5f6b5b95894b3c17ea2917bc229d75d705ad2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_destructive_button.gd"
+		},
+		{
+			"hash": "05727e7ef704cca62b4240600057af24e9e57919fe617558553df309f147f849",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_destructive_button.gd.uid"
+		},
+		{
+			"hash": "d07b9e2a9cf2b096e91e8edec26c844f350c41e41bb61b624d2206db64bd565d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_divider.gd"
+		},
+		{
+			"hash": "f74a5d50e49d99c4a8e32ff2cd3e2b50782fd8faab961a8593a17cff7beab048",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_divider.gd.uid"
+		},
+		{
+			"hash": "cb17fc4622b853f36baca1a3fcf3a4a81f014391823199fac4e1479835a24476",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_dropdown.gd"
+		},
+		{
+			"hash": "ca5a72e7af72649158b6d823b6fdf1d28c87a807e8cd98bf18f3dc4cd197ba01",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_dropdown.gd.uid"
+		},
+		{
+			"hash": "9b8d5ed80381172c9af0ce54fd96c3d1703dd7ccdec700afc98ff09dabd14041",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_float_panel.gd"
+		},
+		{
+			"hash": "9d330c85bde94f2158ae3be7de9ca43c59e93a16c4f994fc567b9a2cee82f751",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_float_panel.gd.uid"
+		},
+		{
+			"hash": "d9c34e87b1e75dab1067d35097f1d358683b068c696d72c5fd3c35a8bb53a028",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_float_shadow.gd"
+		},
+		{
+			"hash": "3f13fa0aac38ddcbe004cdba1ffb63dad63023fc791b969587a8296a4c119ada",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_float_shadow.gd.uid"
+		},
+		{
+			"hash": "71680a0c72bb7dd00201e9d37426914a674f9a2ff9c9ad90934307c5f7699eca",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_focus_cursor.gd"
+		},
+		{
+			"hash": "7fa44801e200c560d35c8ad2f27326dfbaecba06f86595a7bb7a4315a29f7a2b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_focus_cursor.gd.uid"
+		},
+		{
+			"hash": "7e8c5ee9442528348ebde5c2a60f77115f4c2b33422d5646698142c68de1250b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_focus_scroll.gd"
+		},
+		{
+			"hash": "d36973513b86281654bb5f0c2ee727ad73cf3765bed6837b7c684055071c9c52",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_focus_scroll.gd.uid"
+		},
+		{
+			"hash": "b8f5b8f7592ffbc33b0ff75ae7d684046631a41c31a7747af74f1f41a0e7e1e5",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_fx_block.gd"
+		},
+		{
+			"hash": "f16b3bbecb5bf6a0d3194042e08dc55d141f8deb3d30349e85a2460fb74cfe42",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_fx_block.gd.uid"
+		},
+		{
+			"hash": "08fd26197962349e936cda2197ec1c6425398d35e7af2b88b347bad455f8a278",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_fx_grid.gd"
+		},
+		{
+			"hash": "dd7ce89a1dda368ca57d1323222a01c2f191772a6e10faee40c3b01ac84f52ed",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_fx_grid.gd.uid"
+		},
+		{
+			"hash": "b340419ddc6254038fcad1b58ce6691b09b426d3533fed65bde0aee5436d117c",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_fx_panel_top.gd"
+		},
+		{
+			"hash": "bf0c1181eb9275bd900ff77a281ce890e90bf4127da100ceb5df471052d6eeae",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_fx_panel_top.gd.uid"
+		},
+		{
+			"hash": "4dce4c34915bfeb5eb6bad8b6e840284784d3e371dd2535da3581ee68823c511",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_group_panel.gd"
+		},
+		{
+			"hash": "523c403e82dc4e3a2fbc0cb86de777d768651420e4797fe903a8b4664cfe0d3d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_group_panel.gd.uid"
+		},
+		{
+			"hash": "efdbe109bc379086af2976cd90e66a05380a95f84ea8f4f7cca1432e1222d354",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_group_tab.gd"
+		},
+		{
+			"hash": "14c3bd9610cb51412045919dab9189104c5c81c5355eee8ddd6614ece4d829b2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_group_tab.gd.uid"
+		},
+		{
+			"hash": "283eb5b7e4e56f5579a4e4c45169eece71d6182487237c3e22e1e241d189edff",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_hold_confirm.gd"
+		},
+		{
+			"hash": "af11a0bf581468bdec644e23ee1fe1d349fc448ea4d25c5b9dfc077a639625b5",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_hold_confirm.gd.uid"
+		},
+		{
+			"hash": "a5017ab147fe3f53778084f81b1796c4a5c104c3787bfc78542da210c5f5289f",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_icon.gd"
+		},
+		{
+			"hash": "51777d43918086806b29aca3349ed4da1ca103694309345f8bc80d0eeb03a0aa",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_icon.gd.uid"
+		},
+		{
+			"hash": "6ef2e3248d20dcb6e305fa7915546c0521ee4b3b0bd27700bffbca932a0297e3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_icon_toggle.gd"
+		},
+		{
+			"hash": "6678be4991b50b2c317f4b5a329d32c3280ae9df620e6f0603d517d0c369b12d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_icon_toggle.gd.uid"
+		},
+		{
+			"hash": "f32bd99c66b6177b2449767e6eeffc927f165d31be0c0429099260be2c406d3b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_key_grid.gd"
+		},
+		{
+			"hash": "d361096fadd61c29e932bf6fdae527c35e146afc6538005e36560e0a5efb025e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_key_grid.gd.uid"
+		},
+		{
+			"hash": "587c30167dc36795808aad2c97ad6dc1f5d3d1e4188d5dbaf2c1d09b7de823ef",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_key_layout.gd"
+		},
+		{
+			"hash": "a9efd86cf3281f59b458f1f17c9be9e447746aec5f7f088b261137a5398b86d2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_key_layout.gd.uid"
+		},
+		{
+			"hash": "106b11bb70970c2002b4fc70887e26f75057484f743370ad90bf024ae3b3cc68",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_keyboard.gd"
+		},
+		{
+			"hash": "24bc8729f094cba1550a2fbd025dc6444fc880822cca7316c890d81000682a68",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_keyboard.gd.uid"
+		},
+		{
+			"hash": "954407a52658e49d4f99c6bfe96c20fac659d78ad2bce179087e3ec52623db9b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_keypad.gd"
+		},
+		{
+			"hash": "dc9f6050322838b18ec22489db565335e97bba82efda6f9e3c628aa807aba34e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_keypad.gd.uid"
+		},
+		{
+			"hash": "33e184a707dd08985fa6e2df339d3d38d3f854f7fd19fa742f018cbe2b65dcb6",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_label.gd"
+		},
+		{
+			"hash": "88d8de10558c6cf9b71664755b1387ade3c8733f0e0a0e1d177b34fe5798f599",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_label.gd.uid"
+		},
+		{
+			"hash": "8bfaf1e870a1e9a519f89c8498f53c40c3afbf15b838870b9797bebe3666d16c",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_mini_icon_button.gd"
+		},
+		{
+			"hash": "bab063181a6f54c6af005af5c77dda9f9bf5edaef35c693fcf805afa9ea4e491",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_mini_icon_button.gd.uid"
+		},
+		{
+			"hash": "1d2819ef98d018971b02634cdd00f33293cb63023cd501d6b50ad628cef27bc9",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_modal.gd"
+		},
+		{
+			"hash": "058565641e7177d824f3c992d7487068e5edb4cb9a27c5ee693bf0bb3f2ff53e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_modal.gd.uid"
+		},
+		{
+			"hash": "e0f8e2812dcd67f4b6c4ab6bdb08b0527ed75979e4b796b9dcb7d8e08fd79475",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_motion.gd"
+		},
+		{
+			"hash": "a5dbc272083185a774de5640604cb42507c2de9c8627842ca50f87ac9240abe6",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_motion.gd.uid"
+		},
+		{
+			"hash": "406bf1283929561adafcfea6ff9d0e2d3b0a5fcff6792ea05e4db28bdcaaa2ee",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_nav_repeat.gd"
+		},
+		{
+			"hash": "fd5417ae912eb5a48afc0e00735b097664bdf910314604610b6a3906f637f6bf",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_nav_repeat.gd.uid"
+		},
+		{
+			"hash": "277bf8262b2197c4e9820bfd1d4a4d2417094adb5692a279334fca809322bdb2",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_preset_bar.gd"
+		},
+		{
+			"hash": "0856f819efb3192cc946a051e4b1b12b619d4b049832eba5062c329bc5239c06",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_preset_bar.gd.uid"
+		},
+		{
+			"hash": "993276cb5e3af46fd04a16f35719df65ce31bf44d076a24946307616ba01cc08",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_reveal.gd"
+		},
+		{
+			"hash": "587b6f4629b7b172d62346f848db5cf2bdf9192175745a7bd029c5252e9ce893",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_reveal.gd.uid"
+		},
+		{
+			"hash": "8935c364b9b2ea3551b3b3f97f885d6b1bfea24ef7ad34c5bdfaf9ffaf30b69e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_save_bar.gd"
+		},
+		{
+			"hash": "288f7e1e5ec2b541481e9f0de6f2737f0f7e967b60b61aa6bfbeb56ca3d96783",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_save_bar.gd.uid"
+		},
+		{
+			"hash": "3a0b0fde12c483abae84fd4aab1a1956e75bdd8c0fd644f91328a45f37687d4a",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_sketch_pad.gd"
+		},
+		{
+			"hash": "e6910bb77fd6249b98dfd5f23ee0532bb28812f07b4be214b350f9d54c77e6d3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_sketch_pad.gd.uid"
+		},
+		{
+			"hash": "ac15ba514c2171325839c560a90d6c1f125c3ef19116e4dc8528113641982749",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_slider.gd"
+		},
+		{
+			"hash": "073cde5eb7e8d36335de81dda0b6962bb6480c1992bb91bfe09725b16af023b9",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_slider.gd.uid"
+		},
+		{
+			"hash": "e3c05d96662cfe762aec5f9baec9ddb27811d9b9d16c437d00303a48413363d6",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_snackbar.gd"
+		},
+		{
+			"hash": "366f4904eb06a3287f13eeea2bbedf3f99572a336cfeb38974f57eab55252b38",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_snackbar.gd.uid"
+		},
+		{
+			"hash": "ff72a03f2d122f9a61453fb1730cbe10037bd5e20d012f86c69848a2385d053d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_step_buttons.gd"
+		},
+		{
+			"hash": "1a3ce2aaba96fff4c748765e9376e13b7bb9c691ad53fe378473a2a59b6f08cf",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_step_buttons.gd.uid"
+		},
+		{
+			"hash": "d257741bba44dab96e4dca6be644f18992af05734616c8c3276fbb8a7eac0596",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_stepper.gd"
+		},
+		{
+			"hash": "d6b0731ce07bc6da32919960be1dc71c84be773cb05102962a2705f231df6c83",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_stepper.gd.uid"
+		},
+		{
+			"hash": "69819fea7923214d76df7740c9af0663d970131f87a18644fc95d5ed008a84ae",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_text_area.gd"
+		},
+		{
+			"hash": "bdfd3e3e28b79dea476df7da13d614e63401024e145adfc9771add04b7bcc1a8",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_text_area.gd.uid"
+		},
+		{
+			"hash": "7987351cd2811f4cd7d2cef0a5e8f827eee42c3bfbf2f2fd19552a09dc690a89",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_text_button.gd"
+		},
+		{
+			"hash": "eefe30111707a66e101cbc9cd7dc8aa40103a3e04a86f25c4d16b64e8909e6c4",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_text_button.gd.uid"
+		},
+		{
+			"hash": "5602b66b9dfcc9928f08948277ccb7110f827d5b756c2d9bda18ca168adb6737",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_text_field.gd"
+		},
+		{
+			"hash": "af7e1cb63325ab68ce43c8acde4f93342c0c3b81b4ebaac825a71644814af37d",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_text_field.gd.uid"
+		},
+		{
+			"hash": "4c8b16e3405721d72f0d5c437f95a04d1e602c5c3b876a4df4cb3e84984818eb",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_toggle_switch.gd"
+		},
+		{
+			"hash": "57d66e046d8ba71d44f6ed1379289f016574fe5ca7f0c2d89156c88d2bb2148e",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_toggle_switch.gd.uid"
+		},
+		{
+			"hash": "6869ee7dbc3004dcee352bef2eb7b99f31b539455e6586f57f3760d72ec5a0c3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_value_tag.gd"
+		},
+		{
+			"hash": "9c0aebe462814859e684e7ef258fae11e7189620c1719cf5f28bf4fb7cf26222",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_value_tag.gd.uid"
+		},
+		{
+			"hash": "ca17f613577ec561f90e16874c4a21d16764da27ed4fa9f8e924668c1cfb36ed",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_variant_button.gd"
+		},
+		{
+			"hash": "8bf7ba9d5cb88818d8544bfeeb40933f60397d85ae8d259e26f55c2e03fffd48",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_variant_button.gd.uid"
+		},
+		{
+			"hash": "08fc749bc359b1f174230101ad2adafeb8b1df27a774b6167a6e8b72be0d3f66",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_variant_panel.gd"
+		},
+		{
+			"hash": "ea78f78dd2cd27457bfbcee735c34883981c233778b83086ed917603480f933b",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_variant_panel.gd.uid"
+		},
+		{
+			"hash": "723e30f1631161e6fbd88a86bc52df734f8ca5800a97f6ceee1087488845e762",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_window_header.gd"
+		},
+		{
+			"hash": "a5ee83c7b639678b6cc663fe1aade212ed7859ce6e2f2cb91fd61a5632292d8a",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/components/ui_window_header.gd.uid"
+		},
+		{
+			"hash": "d435b640d4f1dfc76ca95300962f37bdb35976d8cb07f778b3d9e9076f07e707",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/saved_group.gd"
+		},
+		{
+			"hash": "2b1239221b33f5ee80d2b20a89b7a42df8a62b0bf2e6ed4664549bf4b3e8aea4",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/saved_group.gd.uid"
+		},
+		{
+			"hash": "ac46346a9a153a4e878f861bb618fd191f17b7c3ae910ab06f064f38e94fddf4",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "scripts/ui/skins/ui_skin_flat.gd"
+		},
+		{
+			"hash": "c6b6f46d5708126f32a9cfe8410914ffd98911381eb51bc7780e469d34788601",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "scripts/ui/skins/ui_skin_flat.gd.uid"
+		},
+		{
+			"hash": "b134025610916a4f3b869b37e2dc03fa663232b78debbd05310c6242cba766c0",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "scripts/ui/skins/ui_skin_flat_icon.gd"
+		},
+		{
+			"hash": "e211d38d7818570a887f20023df1b0eff4aab2b70c548775184090cc2cd66f52",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "scripts/ui/skins/ui_skin_flat_icon.gd.uid"
+		},
+		{
+			"hash": "027696561e404f7244c52a523ee31c8f9bd9482afb8e9a7d3b202934ba1bb0c7",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "scripts/ui/skins/ui_skin_tokens.gd"
+		},
+		{
+			"hash": "51e7f2ebebacf8909711101a78109ecb0066bbd1a3a12d982e9752b09c3204ec",
+			"mode": "managed",
+			"package": "ds_hd",
+			"path": "scripts/ui/skins/ui_skin_tokens.gd.uid"
+		},
+		{
+			"hash": "dc1db0d0de54bddc9db6801255d4c14a0aa29e97054aaddd8a5f7c492ce3ffd9",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_fonts.gd"
+		},
+		{
+			"hash": "f98c3f6c1f54a7bbfd5a2afced17d98f4bab0358a4ff8fbf6bc381ecea3957ef",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_fonts.gd.uid"
+		},
+		{
+			"hash": "2ecca3fe3ea0cc7b6ae7221ac1fde81ecc874644221640e2ea385af2d946b2b3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_palette.gd"
+		},
+		{
+			"hash": "de45116f5b8ce15c3daa4e1704af88cd6e4ffe0ad81990da284a542b84952ee7",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_palette.gd.uid"
+		},
+		{
+			"hash": "e217c6b49296b81c8a9428884a36a41ca7847dbe6024cd76f2684a25d9f60fe5",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_settings.gd"
+		},
+		{
+			"hash": "002220354428b76b51e4cdacacb465c7789b4b714d864b1baacc12d74e41f518",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_settings.gd.uid"
+		},
+		{
+			"hash": "d29f673a3f72c5d1e1e37741c96604f90ef7a62babb3ed3affcf553caf85c777",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_sizes.gd"
+		},
+		{
+			"hash": "53479523ac82aaab06ad3fc222b04963c77f4d36a0cc1d492f095457c154e8a3",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_sizes.gd.uid"
+		},
+		{
+			"hash": "33788897500fbc217306ee26e4b4f91b6a74601928609d2b49c4e2b154fe36b6",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_skin.gd"
+		},
+		{
+			"hash": "3cb02c65cb7ed76ecbc214b5a4d0a8fb6c820a30d31112553d7456d6bb8c7fb0",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_skin.gd.uid"
+		},
+		{
+			"hash": "3762ce41fdd07bff303a3961fa2435a816ae6f5f98f8b911ef3af656ae5c4e74",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_skin_style_box.gd"
+		},
+		{
+			"hash": "bfc645e9843fc74d9132b45c6d2f50e552f73c5e0ee4fc6954a5d98c60d85eed",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_skin_style_box.gd.uid"
+		},
+		{
+			"hash": "b8cb6a0e629c6507c88f6367d254882357f1cd10f5cacbf1db3cd8be41a05080",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_skin_texture.gd"
+		},
+		{
+			"hash": "11c55e4196669e47d4f677c72af0b4fd3aabfd0c245b6f2520054d1b96383ad9",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_skin_texture.gd.uid"
+		},
+		{
+			"hash": "b839a29f5adc0be5b12b11945983875d7e158ade96c188f2060baca706410ebe",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_tooltip.gd"
+		},
+		{
+			"hash": "9f6eb0d23cfb1bf1382a73e69c4747d704f03fd061b78b1e0286b52c9842b9fc",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_tooltip.gd.uid"
+		},
+		{
+			"hash": "8d6bec4c778d04bd46e5fb90d59c03bd15fc1a41dadab92e10f0a0706f9f9db0",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_variant.gd"
+		},
+		{
+			"hash": "b0604897d780c1a1a632f54c029faf11b118ff44d9e034b0b57fc680b38b4473",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_variant.gd.uid"
+		},
+		{
+			"hash": "3b5033ddf58e87d0194c7d9ef02a336e65edc16629e611136c0be81eb715ce34",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_variant_style_box.gd"
+		},
+		{
+			"hash": "477e6af3787839eaa546f485b962405516f12187fe6390f612b9935e35409c29",
+			"mode": "seed",
+			"package": "ds_pixel",
+			"path": "scripts/ui/ui_variant_style_box.gd.uid"
+		},
+		{
+			"hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"mode": "seed",
+			"package": "qa",
+			"path": "tools/.gdignore"
+		},
+		{
+			"hash": "7c2fc59d552baa2490d718db21e39bc0fc0f58c2ddc5b694e202067bdd18c669",
+			"mode": "seed",
+			"package": "qa",
+			"path": "tools/git/config_paths.txt"
+		},
+		{
+			"hash": "a2dd5118dd58528c9085d7da5607c01cfca22cc6fe211d697113b30f3d69cb70",
+			"mode": "managed",
+			"package": "qa",
+			"path": "tools/gpc/git/send_configs.sh"
+		},
+		{
+			"hash": "e719804002dc8604ca3b74aa852d4f1271aee507c9bda4b8743d294899bad0f3",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "tools/gpc/gpc_tasks.sh"
+		},
+		{
+			"hash": "ef085a539520578f1f13f1b319910a86c44068a63fce204e50432f9ad13f4395",
+			"mode": "managed",
+			"package": "qa",
+			"path": "tools/gpc/qa/godot.sh"
+		},
+		{
+			"hash": "6a555dd6b31819c35640e9f69a10936c9f914ef6f3c6d628d31cc0c0a6a797ca",
+			"mode": "managed",
+			"package": "qa",
+			"path": "tools/gpc/qa/hidden_desktop.cs"
+		},
+		{
+			"hash": "9aae839907f2d8acb8258764071e9b1cf01b74bb658b73b412ac6410f2e144ac",
+			"mode": "managed",
+			"package": "qa",
+			"path": "tools/gpc/qa/qa_lib.sh"
+		},
+		{
+			"hash": "aec666c8cf9b36ec2a5012b6f13f67592a07fa969bab7a011c8b8019ba9739f3",
+			"mode": "managed",
+			"package": "master_tool",
+			"path": "tools/gpc/toolkit.sh"
+		}
+	],
+	"format": 1,
+	"origin": [],
+	"packages": {
+		"ai_team": "0.1.0",
+		"debug_kit": "1.0.0",
+		"ds_hd": "1.0.0",
+		"ds_pixel": "1.0.0",
+		"master_tool": "1.0.0",
+		"qa": "1.0.0"
+	},
+	"pixel_art": false,
+	"release": "1.8.1",
+	"source": "https://github.com/GPC-Guild/gpc-tools.git",
+	"version": "dev+a9b9cd7"
+}
