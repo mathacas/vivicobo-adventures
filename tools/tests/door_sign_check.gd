@@ -4,7 +4,7 @@ extends SceneTree
 ## as the next zone starts may overlap for a few frames).
 ## Prints "RESULTADO: ok" or "FALHA <what>" lines.
 
-const OVERLAP_FRAMES := 8  # a pair leaving fast (0.18 s) while the next one pops
+const OVERLAP_FRAMES := 12  # a pair leaving fast (0.18 s) while the next one pops
 
 var _fails := PackedStringArray()
 var room: Node3D
@@ -38,7 +38,7 @@ func _initialize() -> void:
 				overlap += 1
 			elif lit.size() == 1:
 				seen[lit[0]] = true
-	_check(overlap <= OVERLAP_FRAMES * 2, "no máximo um par aceso por vez (%d quadros com mais)" % overlap)
+	_check(overlap <= OVERLAP_FRAMES, "no máximo um par aceso por vez (%d quadros com mais)" % overlap)
 	for want: String in ["Corredor + Cozinha", "Corredor + Sala"]:
 		_check(seen.has(want), "par visto: %s (vistos %s)" % [want, seen.keys()])
 	_check(seen.size() == 2, "só os pares do caminho (%s)" % [seen.keys()])

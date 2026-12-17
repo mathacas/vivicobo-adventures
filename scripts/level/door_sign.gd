@@ -220,6 +220,14 @@ func _process(_dt: float) -> void:
 		_on = true
 		for s in 2:
 			_show(s)
+		# a pair still holding from the last crossing goes now: one pair on screen
+		for n: Node in get_tree().get_nodes_in_group(&"door_sign"):
+			var other := n as DoorSign
+			if other != self and not other._on:
+				for s in 2:
+					var l: Label3D = other._labels[s]
+					if l and l.visible:
+						other._hide(s, 0.0, 0.18)
 	elif not active and _on:
 		_on = false
 		# into another crossing: this pair goes at once; out of every zone: hold, then fade

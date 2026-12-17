@@ -70,3 +70,7 @@ Refs: `planos/refs/vivicobo_render.webp`, `planos/refs/vivico_render.webp`.
 - **Ideia (a fazer):** espanador, que limpa em arco na frente e alcança embaixo das cadeiras. Se entrar, a sujeira nesses lugares volta só para quem tem o espanador.
 - **Menu radial (a fazer):** escolher entre pano d'água, enceradeira e espanador. Precisa da arquitetura de ferramentas antes da UI.
 - **Controles pedidos na chamada (a fazer):** correr no R1, limpar na bolinha, radar (cone) no L1, pulso na setinha para cima.
+
+## Próxima sessão (18/12/2026): brainstorm de features
+- **A fazer amanhã (pedido do Matheus):** sessão de brainstorm para listar as features essenciais do jogo. Pontos já citados: menu principal com continuar, saves, skins para o robozinho, acessórios para ele e trocar o rastro (trail).
+- **Pendentes da Fase 1** (detalhes em `.gpc/internal/handoff/fase1.md`): tela cinza ao trocar de fase pelo menu de pausa (não reproduzida), marcas de pneu com largura e caminho de carro de verdade, revisão para cada sujeira ter uma origem que faça sentido, metade escura da garagem.
