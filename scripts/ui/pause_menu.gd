@@ -16,6 +16,14 @@ var _sel := 0
 var _open := false
 var _anim: Tween
 var _hints: MenuHints
+var _col: VBoxContainer       ## the card's column: the page (main / "Selecionar fase") swaps inside it
+var _page := &"main"
+var _scroll: ScrollContainer  ## the stage list (fixed height, scrolls)
+var _pair: HBoxContainer
+var _in_card := false  ## the focus is on the contract card (right from the menu; left comes back)
+var _contract_card: ContractCard  ## the ACTIVE CONTRACT beside the pause card (none when no contract)
+const CARD_W := 520.0
+const CARD_H := 640.0  ## fixed: the card never resizes between pages
 
 
 ## The menu controls in the HUD hint bar style (HintBar: device-aware Kenney prompt icons).
@@ -30,6 +38,7 @@ class MenuHints extends HintBar:
 
 func _ready() -> void:
 	layer = 50  # over the HUD
+	CoinCounter.shared()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_veil = ColorRect.new()
 	_veil.color = Color(HudStyle.NIGHT, 0.6)
@@ -49,25 +58,111 @@ func _ready() -> void:
 		_hints.use_pad(Input.get_connected_joypads()[0])
 	add_child(center)
 	add_child(_hints)
+	_pair = HBoxContainer.new()
+	_pair.add_theme_constant_override(&"separation", int(HudStyle.PANEL_GAP))
+	_pair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(_pair)
 	_card = HudStyle.panel(HudStyle.paper(36, 40, 32))
-	_card.custom_minimum_size.x = 520
-	center.add_child(_card)
+	_card.custom_minimum_size = Vector2(CARD_W, CARD_H)
+	_pair.add_child(_card)
 	_card.resized.connect(func() -> void: _card.pivot_offset = _card.size * 0.5)
 	var col := HudStyle.stack(true, 6)
+	_col = col
 	_card.add_child(col)
-	var title := HudStyle.title("Pausa", 64, HudStyle.PURPLE)
+	var title := HudStyle.title(_title_text(), 64, HudStyle.PURPLE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
+	_fill_rows(col)
+	visible = false
+
+
+## Overridable by menus built on this one (TerminalMenu: the hub's contracts list).
+func _title_text() -> String:
+	return "Pausa"
+
+
+func _reason() -> StringName:
+	return REASON
+
+
+## Esc / Start opens this menu (a menu opened some other way only closes with it).
+func _opens_on_pause() -> bool:
+	return true
+
+
+func _fill_rows(col: Control) -> void:
 	_add_row(col, "Continuar", close)
-	col.add_child(_caption("FASE"))
+	_add_row(col, "Selecionar fase", _show_stages)
+	_add_row(col, "Reiniciar fase", _restart)
+	_add_row(col, "Sair do jogo", func() -> void: get_tree().quit())
+
+
+## Back to the main page (what the pause card shows first).
+func _show_main() -> void:
+	_clear_page()
+	_page = &"main"
+	_fill_rows(_col)
+	_sel = 1  # on "Selecionar fase", where we came from
+	_paint_rows(true)
+
+
+func _clear_page() -> void:
+	for c in _col.get_children().slice(1):  # keep the title
+		_col.remove_child(c)
+		c.queue_free()
+	_rows.clear()
+	_scroll = null
+
+
+## "Selecionar fase": the test levels in a fixed-height scrolling list (the card keeps its size).
+func _show_stages() -> void:
+	UiSfx.play(&"confirm")
+	_clear_page()
+	_page = &"stages"
+	_add_row(_col, "Voltar", _show_main)
+	_col.add_child(_caption("FASE"))
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size.y = 0.0  # takes whatever the fixed card leaves
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_col.add_child(_scroll)
+	var pad := MarginContainer.new()  # room for the selected row's swell (the scroll box clips)
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 14)
+	_scroll.add_child(pad)
+	var lst := HudStyle.stack(true, 6)
+	pad.add_child(lst)
 	var cur := Levels.index_of(_current_scene())
 	for i in Levels.LIST.size():
 		var lv: Dictionary = Levels.LIST[i]
-		_add_row(col, lv.name, _go.bind(lv.scene), i == cur)
-	col.add_child(_caption(""))
-	_add_row(col, "Reiniciar fase", _restart)
-	_add_row(col, "Sair do jogo", func() -> void: get_tree().quit())
-	visible = false
+		_add_row(lst, lv.name, _go.bind(lv.scene), i == cur)
+	_sel = 1 + maxi(cur, 0)
+	_paint_rows(true)
+	_scroll_to_sel.call_deferred()
+
+
+func _scroll_to_sel() -> void:
+	if _scroll and _sel < _rows.size():
+		_scroll.ensure_control_visible(_rows[_sel].box)
+
+
+## The active contract beside the card: title, tags, client, the room tasks with their progress (done / not done), the rules.
+func _build_contract_card() -> void:
+	if _contract_card:
+		_pair.remove_child(_contract_card)
+		_contract_card.queue_free()
+		_contract_card = null
+	_in_card = false
+	var eco := get_node_or_null(^"/root/Economy")
+	var c: Dictionary = eco.active_contract if eco else {}
+	if c.is_empty() or _reason() != REASON:  # only the pause menu shows it (not the dock / terminal)
+		return
+	var cc := ContractCard.new()
+	cc.setup(c, ContractCard.room_progress(get_tree()), CARD_W, CARD_H)  # the same card as the L3 overlay
+	_contract_card = cc
+	_pair.add_child(_contract_card)
 
 
 func _caption(text: String) -> Control:
@@ -103,8 +198,13 @@ func open() -> void:
 		return
 	_open = true
 	visible = true
-	TimeFlow.hold(REASON)
+	TimeFlow.hold(_reason())
 	_show_hud_hints(false)
+	if _page != &"main":
+		_clear_page()
+		_page = &"main"
+		_fill_rows(_col)
+	_build_contract_card()
 	_sel = 0
 	_paint_rows(true)
 	if _anim:
@@ -113,6 +213,10 @@ func open() -> void:
 	_hints.modulate.a = 0.0
 	_card.modulate.a = 0.0
 	_card.scale = Vector2(0.55, 0.55)
+	if _contract_card:  # appears with the pause card, same motion, no delay
+		_contract_card.modulate.a = 0.0
+		_contract_card.scale = Vector2(0.55, 0.55)
+		_contract_card.pivot_offset = _contract_card.custom_minimum_size * 0.5
 	_anim = create_tween()
 	# veil first (the room dims a beat before the card arrives: anticipation)
 	_anim.tween_property(_veil, ^"modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -123,6 +227,12 @@ func open() -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_anim.tween_property(_card, ^"scale", Vector2(1.05, 0.96), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_anim.tween_property(_card, ^"scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _contract_card:
+		var ct := _contract_card.create_tween()  # the very same timeline as the pause card
+		ct.tween_property(_contract_card, ^"modulate:a", 1.0, 0.12).set_delay(0.05)
+		ct.parallel().tween_property(_contract_card, ^"scale", Vector2(0.94, 1.08), 0.13).set_delay(0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		ct.tween_property(_contract_card, ^"scale", Vector2(1.05, 0.96), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		ct.tween_property(_contract_card, ^"scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func close() -> void:
@@ -139,13 +249,13 @@ func close() -> void:
 	_anim.parallel().tween_property(_veil, ^"modulate:a", 0.0, 0.16)
 	_anim.parallel().tween_property(_hints, ^"modulate:a", 0.0, 0.12)
 	_anim.tween_callback(func() -> void: visible = false)
-	TimeFlow.release(REASON)  # the game runs again at once (the card leaves over it)
+	TimeFlow.release(_reason())  # the game runs again at once (the card leaves over it)
 	_show_hud_hints(true)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Start / Esc are buttons: their events are clean presses
-	if event.is_action_pressed(GameInput.PAUSE):
+	if event.is_action_pressed(GameInput.PAUSE) and (_open or _opens_on_pause()):
 		if _open:
 			close()
 		else:
@@ -182,15 +292,52 @@ func _process(delta: float) -> void:
 		if _repeat_t <= 0.0:
 			_move(dir)
 			_repeat_t = REPEAT_EVERY
-	if Input.is_action_just_pressed(GameInput.MENU_ACCEPT):
+	if Input.is_action_just_pressed(GameInput.MENU_LEFT):
+		_side(-1)
+	elif Input.is_action_just_pressed(GameInput.MENU_RIGHT):
+		_side(1)
+	if Input.is_action_just_pressed(GameInput.MENU_ACCEPT) and not _in_card:
 		_press()
+	elif Input.is_action_just_pressed(GameInput.MENU_BACK) and _in_card:
+		_focus_card(false)
 	elif Input.is_action_just_pressed(GameInput.MENU_BACK):
-		close()
+		if _page != &"main":
+			UiSfx.play(&"back")
+			_show_main()
+		else:
+			close()
+
+
+## Right: menu -> the contract card (its tags, then the tasks scroll); left: back to the menu (same pattern as Contratos).
+func _side(d: int) -> void:
+	if _contract_card == null:
+		return
+	if not _in_card:
+		if d > 0:
+			_focus_card(true)
+	elif d < 0:
+		if _contract_card.tag_sel <= 0:
+			_focus_card(false)
+		else:
+			_contract_card.set_focus(_contract_card.tag_sel - 1)
+	else:
+		_contract_card.set_focus(_contract_card.tag_sel + 1)
+
+
+func _focus_card(on: bool) -> void:
+	_in_card = on
+	UiSfx.play(&"nav")
+	_contract_card.set_focus(0 if on else -1)
 
 
 func _move(d: int) -> void:
+	if _in_card:  # up / down scroll the task list while the card has the focus
+		_contract_card.scroll_by(float(d))
+		return
 	_sel = wrapi(_sel + d, 0, _rows.size())
 	_paint_rows(false)
+	if _scroll:
+		_scroll.ensure_control_visible.call_deferred(_rows[_sel].box)
 
 
 ## Selected row: lavender pill, purple text, swells with overshoot; the others ease back.
@@ -227,16 +374,20 @@ func _press() -> void:
 
 
 func _go(scene: String) -> void:
-	TimeFlow.release(REASON)
+	TimeFlow.release(_reason())
 	get_tree().change_scene_to_file.call_deferred(scene)
 
 
 func _restart() -> void:
-	TimeFlow.release(REASON)
+	TimeFlow.release(_reason())
 	get_tree().reload_current_scene.call_deferred()
 
 
 func _current_scene() -> String:
+	# a wrapper level (Fase 1 escura holds Fase 1 inside) is the one listed: the tree's current scene wins
+	var top := get_tree().current_scene
+	if top and Levels.index_of(top.scene_file_path) >= 0:
+		return top.scene_file_path
 	# the menu is a child of the level (TestRoom._spawn_player)
 	var s := get_parent()
 	return s.scene_file_path if s else ""

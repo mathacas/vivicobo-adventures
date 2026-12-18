@@ -55,7 +55,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, int(HudStyle.SAFE))
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, int(HudStyle.SAFE))  # bottom right (human)
 
 
 func _process(delta: float) -> void:
@@ -66,7 +67,7 @@ func _process(delta: float) -> void:
 			_radio.changed.connect(show_track)
 			var n := _radio.now()
 			show_track(n.station, n.title, n.artist, n.off)
-	pivot_offset = Vector2(size.x, 0.0)  # grows out of the top-right corner
+	pivot_offset = Vector2(size.x, size.y)  # grows out of the bottom-right corner
 	_marquee(delta)
 	if _shown:
 		_stay -= delta

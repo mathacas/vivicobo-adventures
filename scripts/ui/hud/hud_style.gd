@@ -17,7 +17,15 @@ const TRACK := Color("#e7e2f2")
 const INK := Color("#353246")
 const INK_SOFT := Color("#7d7893")
 const NIGHT := Color("#1d1535")
+## Rarity (gacha boxes): comum grey, raro blue, épico purple, lendário gold.
+const RARITY := {&"comum": Color("#b3aec8"), &"raro": Color("#45b4f5"), &"epico": Color("#9b6cff"), &"lendario": Color("#ffc414")}
 const SAFE := 32.0
+## Layout tokens (one place for every screen; no per-screen magic numbers):
+const MENU_INSET := 56.0   ## SAFE + 24: a menu card's distance from the screen edge (main menu)
+const TAB_TOP := 40.0      ## SAFE + 8: the tab strip's distance from the top edge
+const PANEL_GAP := 28.0    ## between two cards side by side (pause + contract)
+const ROW_GAP := 6.0       ## between list rows inside a card
+const LOCKED_ALPHA := 0.38  ## a locked thing keeps its own colours at this opacity (+ a small padlock): readable on idle and focus backgrounds
 
 const TITLE_FONT: FontFile = preload("res://assets/skins/hd/fonts/kanit/Kanit-ExtraBoldItalic.ttf")
 const BODY_FONT: FontFile = preload("res://assets/skins/hd/fonts/rubik/Rubik-Variable.ttf")
@@ -107,6 +115,12 @@ class Squircle extends StyleBox:
 		if shadow.a > 0.0:
 			_fill(item, Transform2D(0.0, SHADOW_OFFSET) * points, rect, shadow, shadow)
 		_fill(item, points, rect, top, bottom)
+
+	## Any outline (e.g. a wobbly speech bubble): shadow, then the gradient fill.
+	func paint_points(item: RID, points: PackedVector2Array, bounds: Rect2) -> void:
+		if shadow.a > 0.0:
+			_fill(item, Transform2D(0.0, SHADOW_OFFSET) * points, bounds, shadow, shadow)
+		_fill(item, points, bounds, top, bottom)
 
 	## Clockwise on screen, starting at the top-left corner.
 	func outline(rect: Rect2, tip: Variant = null, tail_half := 28.0) -> PackedVector2Array:

@@ -79,6 +79,8 @@ func present(result: Dictionary) -> void:
 		_needs.add_child(_wrapped(HudStyle.body("Nada a limpar aqui ✨", 21, HudStyle.INK, 600), TEXT_WIDTH))
 	for n: Dictionary in needs:
 		_needs.add_child(_item_row(n))
+	if str(result.get("scrub", "")) != "":
+		_needs.add_child(_scrub_row(str(result.scrub), StringName(str(result.get("scrub_item", "")))))  # needs a SQUARE action (rug: Esfregar, wax: Polir)
 	_point = result.get("point")
 	_radius = float(result.get("radius", DEFAULT_RADIUS))
 	_active = true
@@ -210,3 +212,36 @@ func _wrapped(l: Label, width: float) -> Label:
 	l.custom_minimum_size.x = width
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+## The SQUARE prompt + the action it needs (each tool has its own second action; human).
+func _scrub_row(action: String, item: StringName = &"") -> Control:
+	var row := HudStyle.stack(false, 14)
+	var icon := TextureRect.new()
+	var pad := not Input.get_connected_joypads().is_empty()
+	var path := ICON_PATH % item
+	if item != &"" and ResourceLoader.exists(path):  # the product's icon + a small SQUARE badge (soap = circle, scrub = square)
+		icon.texture = load(path)
+		icon.modulate = HudStyle.INK
+		var badge := Control.new()
+		badge.set_anchors_preset(Control.PRESET_FULL_RECT)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.draw.connect(func() -> void:
+			var s := badge.size
+			var r := Rect2(s.x - 17.0, s.y - 17.0, 15.0, 15.0)
+			badge.draw_rect(r.grow(3.0), Color.WHITE)
+			badge.draw_rect(r, HudStyle.PURPLE_DEEP))
+		icon.add_child(badge)
+	else:
+		icon.texture = load("res://assets/ui/prompts/%s.svg" % ("playstation_button_square" if pad else "keyboard_x"))
+		icon.modulate = HudStyle.INK  # white prompt art, inked to read on the white card
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	icon.custom_minimum_size = Vector2(ICON, ICON)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var label := _wrapped(HudStyle.body(action, 23, HudStyle.INK, 600), TEXT_WIDTH - ICON - 14.0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(label)
+	return row
