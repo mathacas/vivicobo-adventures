@@ -36,7 +36,7 @@ static func attach(level: Node, main_cam: Camera3D, robot: Node3D) -> FloorMirro
 	mp.fade = true
 	level.add_child(mp)
 	for g: GeometryInstance3D in robot.find_children("*", "GeometryInstance3D", true, false):
-		if not (g is SoapBubbles or g is GrassClippings):  # foam and clippings stay out of the mirror
+		if not (g is SoapBubbles or g is GrassClippings or g.get_parent() is BlowerFX or g.get_parent() is SuctionFX):  # foam, clippings and wind stay out of the mirror
 			g.set_layer_mask_value(MIRROR_LAYER, true)
 	# everything that stands on the floor shows too (furniture, toys, walls; human: "reflexo da cadeira,
 	# da mesa... um reflexo que vai dando um fade"): any mesh whose bottom is at floor level, not the
@@ -54,7 +54,7 @@ static func _stands_on_floor(g: GeometryInstance3D) -> bool:
 		return false
 	var n: Node = g
 	while n:
-		if n is FloorPatch or n is GrassField or n is SoapBubbles or n is GrassClippings:
+		if n is FloorPatch or n is GrassField or n is SoapBubbles or n is GrassClippings or n is GardenLeaves or n is PetMess:
 			return false
 		n = n.get_parent()
 	var box := g.global_transform * g.get_aabb()
