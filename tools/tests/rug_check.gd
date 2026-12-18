@@ -631,7 +631,7 @@ func _initialize() -> void:
 ## washed, thinner ruin, and the 4.5 m rug's cost.
 func _collection_checks() -> void:
 	var space := root.get_world_3d().direct_space_state
-	var shapes := [&"retangular", &"quadrado", &"redondo", &"oval", &"s", &"nuvem", &"estrela"]
+	var shapes := [&"retangular", &"quadrado", &"redondo", &"oval", &"s", &"nuvem", &"estrela", &"serpentina", &"zigzag", &"coracao", &"bolha", &"quebra_cabeca", &"zigue_zague"]
 	var made: Array[Rug] = []
 	for i in shapes.size():
 		var spec := {"id": StringName("t%d" % i), "kind": &"kilim", "name": "kilim", "shape": shapes[i], "pile": &"fino", "size": 1.2}
@@ -656,8 +656,22 @@ func _collection_checks() -> void:
 		var c := r.global_position
 		var fill := float(r._n_inside) / float(r._res.x * r._res.y)
 		_check(r.contains(c) and fill > 0.3 and fill < 1.0, "%s: área dentro do formato (%.2f)" % [shapes[i], fill])
+		# footprint() is the bounding box (house-gen tiles the room as an even mosaic): the outline fits it
+		# and nearly fills it on both axes
+		var lo := Vector2.INF
+		var hi := -Vector2.INF
+		for q: Vector2 in r._outline(0.0):
+			lo = lo.min(q)
+			hi = hi.max(q)
+		var ext := hi - lo
+		_check(lo.x >= -r.size.x * 0.5 - 0.005 and hi.x <= r.size.x * 0.5 + 0.005 and lo.y >= -r.size.y * 0.5 - 0.005 and hi.y <= r.size.y * 0.5 + 0.005 \
+			and ext.x > r.size.x * 0.85 and ext.y > r.size.y * 0.75, "%s: cabe na caixa do footprint (%s em %s)" % [shapes[i], ext, r.size])
 		_check(hit.call(c), "%s: a borda física existe no meio" % shapes[i])
-		_check(not hit.call(c + Vector3(r.size.x * 0.5 - 0.01, 0, r.size.y * 0.5 - 0.01)), "%s: canto da caixa fora da borda física" % shapes[i])
+		if r._shape == 3:  # band rugs: square ends may reach a box corner; past the cut there is no rug
+			var e0: Vector2 = r._s_pts[0] - (r._s_pts[1] - r._s_pts[0]).normalized() * 0.05
+			_check(not hit.call(r.to_global(Vector3(e0.x, 0, e0.y))) and hit.call(r.to_global(Vector3(r._s_pts[1].x, 0, r._s_pts[1].y))), "%s: ponta reta cortada no lugar" % shapes[i])
+		else:
+			_check(not hit.call(c + Vector3(r.size.x * 0.5 - 0.01, 0, r.size.y * 0.5 - 0.01)), "%s: canto da caixa fora da borda física" % shapes[i])
 	# concave shapes: the notch is off the rug (mask, slab, contains agree)
 	var s_rug := made[4]
 	var xe := s_rug.size.x * 0.5 - s_rug._s_hw
@@ -672,7 +686,7 @@ func _collection_checks() -> void:
 	made[0].fill_state(Color(0, 0, 0, 0))
 	made[0]._try_complete()
 	_check(got == [&"t0"], "washed avisa com o task_id (%s)" % str(got))
-	var fofo := Rug.make({"id": &"f", "kind": &"patinho", "name": "de patinho", "shape": &"redondo", "pile": &"fofo", "size": 0.8})
+	var fofo := Rug.make({"id": &"f", "kind": &"banheiro", "name": "de banheiro", "shape": &"redondo", "pile": &"fofo", "size": 0.8})
 	fofo.position = Vector3(60, 0, 64)
 	root.add_child(fofo)
 	_check(fofo.thickness() > made[1].thickness() + 0.015, "fofo é mais alto que fino (%.3f vs %.3f)" % [fofo.thickness(), made[1].thickness()])
@@ -718,6 +732,52 @@ func _collection_checks() -> void:
 	var t_brush := (Time.get_ticks_usec() - t0) / 1000.0 / 60.0
 	print("PERF tapete 4.5 m: monta %.0f ms, pincel+upload %.2f ms/frame, máscara %s" % [t_build, t_brush, g._res])
 	_check(t_build < 400.0 and t_brush < 4.0, "tapete gigante cabe no orçamento (%.0f ms, %.2f ms/frame)" % [t_build, t_brush])
+	# the 14 m serpente ("exotica"): size = its length along the curve, built and brushed within budget
+	var sspec := {"id": &"serp", "kind": &"ondas", "name": "ondas", "shape": &"serpente", "pile": &"fino", "size": 14.0}
+	var spts := Rug.serpente_path(sspec)
+	var slen := 0.0
+	for k in spts.size() - 1:
+		slen += spts[k].distance_to(spts[k + 1])
+	_check(absf(slen - 14.0) < 0.4, "serpente: comprimento ao longo da curva = size (%.2f m)" % slen)
+	t0 = Time.get_ticks_usec()
+	var sg := Rug.make(sspec)
+	sg.position = Vector3(100, 0, 60)
+	root.add_child(sg)
+	var s_build := (Time.get_ticks_usec() - t0) / 1000.0
+	t0 = Time.get_ticks_usec()
+	for k in 60:
+		sg.rinse(sg.to_global(Vector3(spts[k % spts.size()].x, 0, spts[k % spts.size()].y)), 0.2, 0.05)
+		sg._process(0.016)
+	var s_brush := (Time.get_ticks_usec() - t0) / 1000.0 / 60.0
+	print("PERF serpente 14 m: caixa %s, monta %.0f ms, pincel+upload %.2f ms/frame, máscara %s" % [sg.size, s_build, s_brush, sg._res])
+	_check(s_build < 600.0 and s_brush < 4.0, "serpente de 14 m cabe no orçamento (%.0f ms, %.2f ms/frame)" % [s_build, s_brush])
+	var on_mid := sg.to_global(Vector3(spts[32].x, 0, spts[32].y))
+	_check(Rug.at(self, on_mid) == sg, "serpente: o meio da curva é tapete")
+	var mid_n := (spts[33] - spts[31]).normalized().orthogonal()
+	var off_mid := spts[32] + mid_n * (Rug.serpente_width(sspec) * 0.5 + 0.12)
+	_check(sg._edge_dist(off_mid) < 0.0, "serpente: ao lado da curva não é tapete")
+	# house-gen's route: spec.path (world xz control points) -> placed rug following it
+	var route: Array = [Vector2(110, 50), Vector2(113, 50), Vector2(113, 53), Vector2(117, 53)]
+	var rp := Rug.make({"id": &"rota", "kind": &"ondas", "shape": &"serpente", "size": 10.0, "width": 0.6, "path": route})
+	root.add_child(rp)
+	await process_frame
+	var on_route := true
+	for q: Vector2 in [route[1], route[2], (route[0] + route[1]) * 0.5, (route[2] + route[3]) * 0.5]:  # square ends: the end points are the cut
+		on_route = on_route and Rug.at(self, Vector3(q.x, 0, q.y)) == rp
+	var fp2 := Rug.footprint({"shape": &"serpente", "size": 10.0, "width": 0.6, "path": route})
+	_check(on_route and fp2.x > 7.0 and fp2.y > 3.5, "serpente segue a rota da casa (caixa %s)" % fp2)
+	# doll-size rugs (0.18-0.3 m): a sane mask, and they wash to done
+	for dsz in [0.18, 0.3]:
+		var doll := Rug.make({"id": &"boneca", "kind": &"banheiro", "shape": &"redondo", "size": dsz})
+		doll.position = Vector3(120, 0, 60 + dsz * 10.0)
+		root.add_child(doll)
+		await process_frame
+		var c3 := doll.global_position
+		await _wash_cycle(doll, [c3] as Array[Vector3])
+		_check(doll._res.x >= 8 and doll.done and Rug.at(self, c3) == doll, "tapete de boneca %.2f m: máscara %s, lava até o fim" % [dsz, doll._res])
+		doll.queue_free()
+	sg.queue_free()
+	rp.queue_free()
 	for r in made:
 		r.queue_free()
 	fofo.queue_free()

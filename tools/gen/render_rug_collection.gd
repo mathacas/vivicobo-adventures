@@ -3,9 +3,9 @@ extends SceneTree
 ## patch, clean (top-down orthographic) and one dirty row.
 ##   bash tools/gpc/qa/godot.sh --fixed-fps 60 --resolution 1600x900 -s res://tools/gen/render_rug_collection.gd -- dir=<abs folder>
 
-const SHAPES := [&"retangular", &"quadrado", &"redondo", &"oval", &"s", &"nuvem", &"estrela", &"retangular"]
-const KINDS := [&"persa", &"indiano", &"ingles", &"patinho", &"banheiro", &"felpudo", &"pano", &"kilim"]
-const PILES := {&"persa": &"fino", &"indiano": &"fino", &"ingles": &"fino", &"patinho": &"fofo", &"banheiro": &"fofo", &"felpudo": &"alto", &"pano": &"fino", &"kilim": &"fino"}
+
+
+
 
 
 func _initialize() -> void:
@@ -37,46 +37,59 @@ func _initialize() -> void:
 	fmat.albedo_color = Color(0.82, 0.72, 0.6)
 	floor_m.material_override = fmat
 	w.add_child(floor_m)
-	# two rows of the 8 kinds over the 7 shapes; row 2 dirty, one with a thinner patch
+	# row 1: the classic kinds; row 2: the new designs (gingham, checker, geometric, organic, memphis,
+	# waves); row 3: other colourways of the same designs (Rug.make spec.palette)
 	var rugs: Array[Rug] = []
-	for row in 2:
-		for i in 8:
-			var k: StringName = KINDS[i]
-			var spec := {"id": StringName("tapete_%d_%d" % [row, i]), "kind": k, "name": String(k), "shape": SHAPES[(i + row * 3) % 8], "pile": PILES[k], "size": 1.4}
-			var r := Rug.make(spec)
-			r.start_dirt = 0.55
-			r.position = Vector3(-6.3 + i * 1.8, 0, -1.0 + row * 2.0)
-			w.add_child(r)
-			rugs.append(r)
+	var layout := [
+		[&"persa", &"retangular", 0], [&"indiano", &"retangular", 0], [&"ingles", &"quadrado", 0], [&"banheiro", &"oval", 1], [&"banheiro", &"redondo", 0], [&"felpudo", &"retangular", 0], [&"pano", &"retangular", 1],
+		[&"kilim", &"retangular", 0], [&"quadriculado", &"coracao", 0], [&"xadrez", &"quadrado", 0], [&"geometrico", &"retangular", 0], [&"organico", &"redondo", 0], [&"memphis", &"bolha", 0], [&"ondas", &"oval", 0],
+		[&"estrela_cruz", &"quadrado", 0], [&"greca", &"retangular", 0], [&"persa", &"oval", 1], [&"banheiro", &"nuvem", 2], [&"felpudo", &"retangular", 2], [&"memphis", &"quadrado", 2], [&"kilim", &"retangular", 1],
+	]
+	for i in layout.size():
+		var e: Array = layout[i]
+		var k: StringName = e[0]
+		var pile: StringName = &"fofo" if k in [&"banheiro", &"felpudo"] else &"fino"
+		var spec := {"id": StringName("tapete_%d" % i), "kind": k, "name": String(k), "shape": e[1], "pile": pile, "size": 1.5, "palette": e[2]}
+		var r := Rug.make(spec)
+		r.position = Vector3(-5.4 + (i % 7) * 1.8, 0, -2.6 + (i / 7) * 1.8)
+		w.add_child(r)
+		rugs.append(r)
 	await process_frame
-	for i in 8:
-		rugs[i].fill_state(Color(0, -1, -1, -1))  # top row clean
-	var ruined := rugs[9]
-	for i in 20:
-		ruined.ruin(ruined.global_position + Vector3(0.15 + i * 0.01, 0, 0.1), 0.17, 0.2)
-	print("ruined_fraction ", ruined.ruined_fraction())
+	for r in rugs:
+		r.fill_state(Color(0, -1, -1, -1))  # clean: the designs
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = 9.5
-	cam.position = Vector3(0, 8, 2.2)
+	cam.size = 7.4
+	cam.position = Vector3(0, 8, 1.75)
 	cam.rotation_degrees = Vector3(-72, 0, 0)
 	w.add_child(cam)
 	cam.make_current()
 	for i in 30:
 		await process_frame
 	root.get_texture().get_image().save_png(dir + "/tapetes_colecao.png")
-	# the giant one (4.5 m) with its timing
+	# the hallway serpente (size = its length along the curve) with wave stripes that follow it, and a
+	# zigue-zague runner
 	for r in rugs:
 		r.queue_free()
 	var t0 := Time.get_ticks_usec()
-	var g := Rug.make({"id": &"gigante", "kind": &"persa", "name": "persa", "shape": &"retangular", "pile": &"fino", "size": 4.5})
+	var g := Rug.make({"id": &"serpente", "kind": &"ondas", "name": "ondas", "shape": &"serpente", "pile": &"fino", "size": 11.0, "bends": 4})
+	g.position = Vector3(0, 0, -0.4)
 	w.add_child(g)
 	var t1 := Time.get_ticks_usec()
-	print("PERF gigante ready %.1f ms res %s" % [(t1 - t0) / 1000.0, str(g._res)])
-	cam.size = 5.2
-	cam.position = Vector3(0, 8, 2.6)
+	print("PERF serpente ready %.1f ms box %s res %s" % [(t1 - t0) / 1000.0, str(g.size), str(g._res)])
+	var z := Rug.make({"id": &"zz", "kind": &"greca", "name": "greca", "shape": &"zigue_zague", "pile": &"fino", "size": 4.2, "palette": 0})
+	z.position = Vector3(-2.6, 0, 2.6)
+	w.add_child(z)
+	var s2 := Rug.make({"id": &"s2", "kind": &"memphis", "name": "memphis", "shape": &"serpentina", "pile": &"fino", "size": 4.2, "palette": 2})
+	s2.position = Vector3(2.6, 0, 2.6)
+	w.add_child(s2)
+	await process_frame
+	for r: Rug in [g, z, s2]:
+		r.fill_state(Color(0, -1, -1, -1))
+	cam.size = 7.4
+	cam.position = Vector3(0, 8, 2.9)
 	for i in 30:
 		await process_frame
-	root.get_texture().get_image().save_png(dir + "/tapete_gigante.png")
+	root.get_texture().get_image().save_png(dir + "/tapete_serpente.png")
 	print("shot")
 	quit()
