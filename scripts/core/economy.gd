@@ -10,10 +10,12 @@ extends Node
 
 signal coins_changed(coins: int)
 signal earned(amount: int, reason: StringName, world_pos: Vector3)
+## A contract piece cleaned: shown as a "+N" preview, NOT in the wallet (human: money moves only on delivery,
+## through the ledger in ContractFlow.settle). CleanRewards emits it; the coin counter pops it.
+signal previewed(amount: int, reason: StringName, world_pos: Vector3)
 signal unlocked(item_key: StringName)
 signal upgraded(id: StringName, level: int)
 signal changed  ## anything in the save changed (wallet, unlocks, upgrades, ledger, slot)
-signal equipped(slot: StringName, id: StringName)  ## a loadout slot changed (equip): the robot follows
 
 const SLOTS := 3
 const SLOT_PATH := "user://slot_%d/progress.cfg"
@@ -27,24 +29,39 @@ const BUYABLE_TOOLS: Array[StringName] = [&"thinner"]
 
 ## Oficina, fixed prices (planos/economia_desbloqueio.md "Tabela de preços"). id -> prices per level,
 ## the tool it needs, and what it turns on. The shop UI only lists this.
+## Every tool has two upgrades (human): a one-time PLUS (quality; price band 3, 400-600) and a second axis
+## in 2-3 levels (capacity = the tanks, or reach; bands 1-2, 150 then ~300). Plus ids write a flag on
+## Robot.items; "lv" ids write their level on Robot.levels; tanks write Robot.tank_cap. Numbers and the
+## why: planos/economia_desbloqueio.md "Melhorias por ferramenta".
 const SHOP := {
 	&"tool_thinner": {"name": "Thinner", "prices": [300], "grants": &"tool:thinner"},
+	# Água: tank + nozzle reach (the always-on vacuum: ~7 % past the body, then 11 %, 15 %)
 	&"tank_agua": {"name": "Tanque de Água +250 ml", "prices": [150, 300, 500], "tank": &"agua"},
+	&"alcance_agua": {"name": "Bocal mais largo", "prices": [150, 300], "lv": true},
+	&"agua_plus": {"name": "Água Plus", "prices": [400], "flag": &"agua_plus"},
+	# Sabão: Plus (the antiallergic one: spends less, oil in one pass) + tank. The scrub has no upgrade.
 	&"tank_desengordurante": {"name": "Tanque de Sabão +250 ml", "prices": [150, 300, 500], "tank": &"desengordurante"},
+	&"sabao_plus": {"name": "Sabão Plus (antialérgico)", "prices": [450], "flag": &"sabao_plus"},
+	# Cera: ONE Plus (spends less) + tank; the Politriz pad grows in levels
 	&"tank_cera": {"name": "Tanque de Cera +250 g", "prices": [120, 250], "tank": &"cera"},
+	&"cera_plus": {"name": "Cera Plus", "prices": [400], "flag": &"cera_plus"},
+	&"politriz": {"name": "Politriz maior", "prices": [150, 300], "lv": true},
+	# Cortador: Plus (a clean cut, no tufts under the robot) + reach (blades and the Soprar wind)
+	&"cortador_plus": {"name": "Cortador Plus", "prices": [400], "flag": &"lamina_plus"},
+	&"alcance_cortador": {"name": "Lâminas e sopro mais longe", "prices": [150, 300], "lv": true},
+	# Secador: Plus (dries faster, the warm area spreads faster) + reach (the still-standing area grows wider)
+	&"secador_turbo": {"name": "Secador Plus", "prices": [450], "flag": &"secador_turbo"},
+	&"alcance_secador": {"name": "Secador mais largo", "prices": [150, 300], "lv": true},
+	# Thinner: tank + Plus (dried paint in one pass, the better spatula: much less scraping)
 	&"tank_thinner": {"name": "Tanque de Thinner +250 ml", "prices": [150, 300], "tank": &"thinner", "needs": &"tool:thinner"},
-	&"agua_plus": {"name": "Água plus", "prices": [350], "flag": &"agua_plus"},
-	&"sabao_plus": {"name": "Sabão plus", "prices": [400], "flag": &"sabao_plus"},
-	&"cortador_plus": {"name": "Cortador plus", "prices": [350], "flag": &"lamina_plus"},
-	&"thinner_plus": {"name": "Thinner plus", "prices": [350], "flag": &"thinner_plus", "needs": &"tool:thinner"},
-	&"secador_turbo": {"name": "Secador turbo", "prices": [400], "flag": &"secador_turbo"},
-	&"politriz": {"name": "Politriz maior", "prices": [150, 250, 400]},  # level only: RobotPolishSkirt reads it later
-	# the antiallergic soap (human): the "alergico" client accepts only it; equipped in the Sabão slot (equip)
-	&"sabao_antialergico": {"name": "Sabão antialérgico", "prices": [350], "grants": &"soap:antialergico"},
+	&"thinner_plus": {"name": "Thinner Plus", "prices": [500], "flag": &"thinner_plus", "needs": &"tool:thinner"},
+	# Lanterna (RobotLights): Plus = the better lamp, second axis = the bigger battery
+	&"lanterna_plus": {"name": "Lanterna melhor", "prices": [450], "flag": &"lanterna_plus"},
+	&"bateria_plus": {"name": "Bateria maior", "prices": [250], "flag": &"bateria_plus"},
 }
 const TANK_STEP := 250.0  ## ml (g) per tank level
 ## Soaps the Sabão slot can carry (the robot's product "desengordurante"): id -> [name (pt-BR), owned key ("" = always)].
-const SOAPS := {&"comum": ["Sabão comum", ""], &"antialergico": ["Sabão antialérgico", "soap:antialergico"]}
+const SOAPS := {&"comum": ["Sabão comum", ""], &"plus": ["Sabão Plus (antialérgico)", "sabao_plus"]}  ## owned key = the SHOP id bought ("" = always)
 const RETURN_CHANCE := 0.5  ## a board brings back a past client this often (once the book has one)
 const DEBT_RATE := 0.15     ## share of each later payout that goes to a vase debt (human: 10-20 %)
 
@@ -57,7 +74,6 @@ var paid := {}      ## level scene path -> {unit key: true}
 var needed := {}    ## tool key -> true: the scanner met dirt that needs it (gate safety rule)
 var clients := {}   ## client name -> ContractCatalog.past_from(...) of their last delivered contract (the client book)
 var debts := {}     ## client name -> Vivico Tokens owed (broken vases only, ContractCatalog "Dívida")
-var soap := &"comum"  ## the soap the Sabão slot carries (equip / equipped_soap)
 var active_contract := {}  ## the contract being played (a ContractCatalog dictionary); {} = none. Set by ContractFlow.accept, cleared by settle
 var slot := 1
 var path := SLOT_PATH % 1  ## tests point it elsewhere
@@ -206,8 +222,13 @@ func apply_to(robot: Node) -> void:
 		var e: Dictionary = SHOP[id]
 		if e.has("tank"):
 			cap[e.tank] = float(Robot.TANK_BASE.get(e.tank, 500.0)) + TANK_STEP * level_of(id)
+	if &"levels" in robot:  # second-axis levels (reach, pad size)
+		var lv: Dictionary = robot.get(&"levels")
+		for id: StringName in SHOP:
+			if SHOP[id].get("lv", false):
+				lv[id] = level_of(id)
 	if &"soap_kind" in robot:
-		robot.set(&"soap_kind", equipped_soap())
+		robot.set(&"soap_kind", best_soap())
 
 
 # --- save -----------------------------------------------------------------------------------------
@@ -230,7 +251,6 @@ func save_progress() -> Error:
 	cf.set_value("contract", "active", active_contract)
 	cf.set_value("clients", "book", clients)
 	cf.set_value("clients", "debts", debts)
-	cf.set_value("loadout", "soap", soap)
 	cf.set_value("unlocks", "owned", owned.keys())
 	cf.set_value("unlocks", "unseen", unseen.keys())
 	cf.set_value("unlocks", "needed", needed.keys())
@@ -253,7 +273,6 @@ func load_progress() -> void:
 	active_contract = {}
 	clients = {}
 	debts = {}
-	soap = &"comum"
 	var cf := ConfigFile.new()
 	if cf.load(path) != OK:
 		_keep_worn_look()
@@ -263,7 +282,6 @@ func load_progress() -> void:
 	active_contract = cf.get_value("contract", "active", {})
 	clients = cf.get_value("clients", "book", {})
 	debts = cf.get_value("clients", "debts", {})
-	soap = StringName(cf.get_value("loadout", "soap", &"comum"))
 	for k: Variant in cf.get_value("unlocks", "owned", []):
 		owned[StringName(k)] = true
 	for k: Variant in cf.get_value("unlocks", "unseen", []):
@@ -294,40 +312,29 @@ func reset() -> void:
 	coins_changed.emit(coins)
 
 
-# --- loadout: the soap in the Sabão slot (base menu, pre-contract loadout, mid-job at the base) ------
+# --- soaps: the robot always uses its best owned soap (human: no consumables, no equip choice) -----
 
 ## Soaps the player has, in SOAPS order (the regular one is always there).
 func owned_soaps() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: StringName in SOAPS:
 		var key: String = SOAPS[id][1]
-		if key == "" or owns(StringName(key)):
+		if key == "" or level_of(StringName(key)) > 0:
 			out.append(id)
 	return out
 
 
-## The soap the robot carries (falls back to the regular one if the equipped one is not owned).
-func equipped_soap() -> StringName:
-	return soap if soap in owned_soaps() else &"comum"
+## The soap the robot uses: its best owned one (Sabão Plus once bought; it is the antiallergic one).
+func best_soap() -> StringName:
+	return owned_soaps().back()
 
 
-## Equips an owned soap (or another loadout item later: "soap:<id>" or a bare soap id). False if not owned.
-func equip(id: StringName) -> bool:
-	var s := StringName(str(id).trim_prefix("soap:"))
-	if not s in owned_soaps():
-		return false
-	if s != soap:
-		soap = s
-		_changed()
-		equipped.emit(&"soap", s)
-	return true
-
-
-## What a contract needs in the loadout: {"soap": id} for the allergic client ({} = nothing special).
-## The ui offers to equip it before the job (and the ledger penalizes the regular soap there).
+## What a contract needs: {"upgrade": shop id, "label": pt-BR, "owned": bool} for the allergic client,
+## {} for the rest. Without it the job still runs; soap used there is the "Sabão comum (cliente alérgico)"
+## loss on the ledger. The ui shows it on the contract card ("Precisa do Sabão Plus", padlock if not owned).
 func contract_requires(c: Dictionary) -> Dictionary:
 	if &"alergico" in c.get("modifiers", []):
-		return {"soap": &"antialergico"}
+		return {"upgrade": &"sabao_plus", "label": "Precisa do Sabão Plus", "owned": level_of(&"sabao_plus") > 0}
 	return {}
 
 

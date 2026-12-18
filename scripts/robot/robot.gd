@@ -42,8 +42,8 @@ var _slow := 0.0  ## 0..1 eased slow gear
 ## Blade reach as a share of the body radius: the blade tips poke out past the body, so one pass cuts a
 ## swath a bit wider than the robot (no tall fringe). Upgrades raise it (mow_reach()).
 @export var mow_radius_mult := 1.15     ## level 1 (base blade; human: this size is good)
-@export var lamina_plus_radius := 1.6   ## items.lamina_plus: the wider blade ring (economy upgrade, "lâmina plus"); tune here
-@export var lamina_plus_rate := 1.5     ## and it cuts harder
+@export var lamina_plus_radius := 1.15  ## (unused: the Cortador Plus no longer widens the blade; reach is alcance_cortador, MOW_REACH)
+@export var lamina_plus_rate := 2.5     ## and a cleaner cut: one pass takes the grass down, no patchy leftovers
 
 ## One tank per product (human: each has its own amount); `water` is the tank of the current product.
 var tanks := {&"agua": 100.0, &"desengordurante": 100.0, &"thinner": 100.0, &"cera": 100.0}
@@ -110,6 +110,18 @@ const SOAP_CARRY_M := 0.35    ## m of bare floor the carried soap lasts
 var _carry_last := Vector3.ZERO
 const WAX_CARRY_M := 1.25     ## m of bare wood the carried wax lasts (human: fades over ~1-1.5 m)
 const SCRUB_POWER := 1.0       ## stain scrub per second (x mop_rate) at each disc
+const PLUS_SAVE := 0.6         ## Sabão Plus / Cera Plus: that product spends this share of the tank
+const SABAO_PLUS_POWER := 3.0  ## Sabão Plus: mop and scrub power on stains (oil, soap-stubborn stains go in one pass)
+## Second-axis levels (Economy "lv" ids, written on `levels`): x RADIUS or x the base reach, per level 0..2.
+const VACUUM_REACH := [1.07, 1.11, 1.15]  ## alcance_agua: the always-on vacuum, a little past the body
+const MOW_REACH := [1.15, 1.27, 1.4]      ## alcance_cortador: the blade ring (x RADIUS)
+const BLOW_REACH := [1.0, 1.25, 1.5]      ## alcance_cortador: the Soprar wind (x BlowerFX.REACH)
+const POLISH_REACH := [1.0, 1.1, 1.2]     ## politriz: the polish pad
+const DRY_REACH := [1.0, 1.25, 1.5]       ## alcance_secador: the still-standing warm area (x DRY_GROW_MAX)
+const DRYER_PLUS := 1.8        ## Secador Plus (secador_turbo): dries this much faster, the warm area spreads 2x faster
+const THINNER_PLUS_POWER := 3.0  ## Thinner Plus: dried paint dissolves in one pass
+const THINNER_PLUS_SCRAPE := 2.5 ## Thinner Plus: the better spatula scrapes gum / tape / paint this much faster
+var levels := {}  ## Economy.apply_to: second-axis upgrade levels (alcance_agua, alcance_cortador, politriz, alcance_secador)
 const SCRUB_SOAP_USE := 1.5    ## with Sabão: soap tank spent x the mop rate (more than plain applying)
 const DRY_RATE := 40.0         ## s of floor drying per second (a soaked spot under the robot dries in ~0.3 s)
 var _dry_phase := 0
@@ -177,7 +189,7 @@ var forced_mop := false
 var items := {&"aspirador": true, &"pano": true, &"agua": true, &"cortador": true, &"desengordurante": true, &"thinner": true, &"cera": true, &"secador": true, &"suspensao": true}
 ## What the mop carries (DirtKinds.PRODUCTS), picked on the L1 wheel (ToolWheel).
 var product := &"agua"
-var soap_kind := &"comum"  ## which soap the Sabão slot (product "desengordurante") carries: Economy.equip (comum / antialergico)
+var soap_kind := &"comum"  ## the soap in the Sabão tank: Economy.best_soap() (comum / plus = antiallergic)
 ## The L1 wheel is open: the left stick picks a product, the robot stands still.
 var wheel_open := false
 ## While the wheel is open: the pointed product, shown on the top screen (&"" = none).
@@ -364,7 +376,10 @@ func _physics_process(delta: float) -> void:
 		if rug_here or _airborne():  # in the air the brushes do not touch: the hop is traversal, not cleaning
 			continue  # on a rug: the floor under it is covered (its own cleaning is the rug cycle)
 		var ek := _empty_fade()  # tank running dry: the wet path fades out at full width (human: not thinner), no round cap
-		p.clean(global_position, RADIUS, vacuum_rate * delta, mopping, mop_rate * ek * delta, now, 0.0, product, ek)
+		# the vacuum nozzle reaches a little past the body (vacuum_reach, "Bocal mais largo"); the mop stays the body
+		if mopping:
+			p.clean(global_position, RADIUS, 0.0, true, mop_rate * mop_power_k() * ek * delta, now, 0.0, product, ek)
+		p.clean(global_position, vacuum_reach(), vacuum_rate * delta, false, 0.0, now, 0.0, product)
 		if mopping and product == &"thinner" and p.is_carpet():
 			p.ruin(global_position, RADIUS, RUG_RUIN_RATE * delta)  # thinner ruins carpet for good (human)
 		if not mopping and move_k > 0.05:
@@ -407,7 +422,7 @@ func _scrub_and_dry(delta: float, now: float, move_k: float) -> void:
 	blades.tick(mowing, mow_reach(), items.get(&"lamina_plus", false), delta)
 	dryer_fx.feed(drying, delta)
 	if drying and move_k < 0.05:
-		_dry_r = move_toward(_dry_r, RADIUS * DRY_GROW_MAX, RADIUS * DRY_GROW_SPEED * delta)
+		_dry_r = move_toward(_dry_r, RADIUS * DRY_GROW_MAX * float(DRY_REACH[upgrade_lv(&"alcance_secador")]), RADIUS * DRY_GROW_SPEED * dryer_k() * delta)
 	else:
 		_dry_r = RADIUS * 1.05
 	blower_fx.feed(blowing, delta)
@@ -446,10 +461,10 @@ func _scrub_and_dry(delta: float, now: float, move_k: float) -> void:
 			if p.wants_wax():
 				# wax step 2: the spinning pad under the robot polishes the milky wax into a mirror
 				# (only where there is wax)
-				p.polish(global_position, RobotPolishSkirt.RADIUS * skirt.amount())
+				p.polish(global_position, polish_reach())
 				for e: Vector3 in _touch_reach():  # pressed against a wall: as far as the waxer reached
 					p.polish(global_position + e * RADIUS * 0.75, RADIUS * 0.62)
-		_carry_wax(patches, RobotPolishSkirt.RADIUS * skirt.amount(), delta)
+		_carry_wax(patches, polish_reach(), delta)
 	else:
 		wax_carry = maxf(wax_carry - delta * 0.5, 0.0)
 		wax_dragging = false
@@ -460,9 +475,9 @@ func _scrub_and_dry(delta: float, now: float, move_k: float) -> void:
 		for p: FloorPatch in patches:
 			for q: Vector3 in pts:
 				if Rug.at(tree, q) == null:
-					p.scrub(q, RobotSideBrushes.DISC_R * 1.25, vacuum_rate * delta, mop_rate * SCRUB_POWER * sk * delta, now, product, soap)
+					p.scrub(q, RobotSideBrushes.DISC_R * 1.25, vacuum_rate * delta, mop_rate * SCRUB_POWER * mop_power_k() * sk * delta, now, product, soap)
 			if rug_here == null:
-				p.scrub(front, RADIUS * 0.6, vacuum_rate * delta, mop_rate * SCRUB_POWER * sk * delta, now, product, soap)
+				p.scrub(front, RADIUS * 0.6, vacuum_rate * delta, mop_rate * SCRUB_POWER * mop_power_k() * sk * delta, now, product, soap)
 			if soap and rug_here == null:
 				# soapy brushes leave a trail of suds on any floor (human: the scrub must show); Água rinses it
 				for q: Vector3 in pts:
@@ -520,11 +535,11 @@ func _scrub_and_dry(delta: float, now: float, move_k: float) -> void:
 	var dk := dryer_fx.amount()
 	if drying and dk > 0.05:
 		_dry_phase = (_dry_phase + 1) % 4
-		var rim := lerpf(0.82, 0.5, inverse_lerp(RADIUS * 1.05, RADIUS * DRY_GROW_MAX, _dry_r))
+		var rim := lerpf(0.82, 0.5, inverse_lerp(RADIUS * 1.05, RADIUS * DRY_GROW_MAX * float(DRY_REACH[upgrade_lv(&"alcance_secador")]), _dry_r))
 		for p: FloorPatch in patches:
-			p.dry(global_position, _dry_r, DRY_RATE * 4.0 * dk * delta, now, _dry_phase, rim)
+			p.dry(global_position, _dry_r, DRY_RATE * 4.0 * dryer_k() * dk * delta, now, _dry_phase, rim)
 		for rug: Rug in tree.get_nodes_in_group(Rug.GROUP):
-			rug.dry(global_position, _dry_r, RUG_DRY_RATE * dk * delta, rim)
+			rug.dry(global_position, _dry_r, RUG_DRY_RATE * dryer_k() * dk * delta, rim)
 	_wet_tracks()
 
 
@@ -1521,12 +1536,56 @@ func precision_save() -> float:
 
 ## Every tank spend: the precision saving and the tank size (a 750 ml tank lasts 1.5x a 500 ml one).
 func tank_use() -> float:
-	return precision_save() * float(TANK_BASE.get(product, 1.0)) / maxf(float(tank_cap.get(product, TANK_BASE.get(product, 1.0))), 1.0)
+	return precision_save() * float(TANK_BASE.get(product, 1.0)) / maxf(float(tank_cap.get(product, TANK_BASE.get(product, 1.0))), 1.0) * plus_save()
+
+
+## Sabão Plus / Cera Plus: their product spends less (PLUS_SAVE).
+func plus_save() -> float:
+	if (product == &"desengordurante" and items.get(&"sabao_plus", false)) or (product == &"cera" and items.get(&"cera_plus", false)):
+		return PLUS_SAVE
+	return 1.0
+
+
+## Sabão Plus: soap lifts stains harder (one pass for oil and the stains soap needed twice for).
+func mop_power_k() -> float:
+	if product == &"thinner" and items.get(&"thinner_plus", false):
+		return THINNER_PLUS_POWER
+	return SABAO_PLUS_POWER if product == &"desengordurante" and items.get(&"sabao_plus", false) else 1.0
+
+
+## The polish pad radius (m): the pad as it grows in, wider with each "Politriz maior" level.
+func polish_reach() -> float:
+	return RobotPolishSkirt.RADIUS * skirt.amount() * float(POLISH_REACH[upgrade_lv(&"politriz")])
 
 
 ## Mower blade radius (m): a little past the body; "lâmina plus" (items.lamina_plus) widens it.
 func mow_reach() -> float:
-	return RADIUS * (lamina_plus_radius if items.get(&"lamina_plus", false) else mow_radius_mult)
+	return RADIUS * (mow_radius_mult if upgrade_lv(&"alcance_cortador") == 0 else float(MOW_REACH[upgrade_lv(&"alcance_cortador")]))
+
+
+## A second-axis upgrade level (0 = not bought), clamped to the table.
+func upgrade_lv(id: StringName) -> int:
+	return clampi(int(levels.get(id, 0)), 0, 2)
+
+
+## The always-on vacuum radius (m): a little past the body, wider with "Bocal mais largo".
+func vacuum_reach() -> float:
+	return RADIUS * float(VACUUM_REACH[upgrade_lv(&"alcance_agua")])
+
+
+## The Soprar wind reach (m), farther with alcance_cortador.
+func blow_reach() -> float:
+	return BlowerFX.REACH * float(BLOW_REACH[upgrade_lv(&"alcance_cortador")])
+
+
+## Thinner Plus: the spatula scrapes faster (RobotScraper).
+func scrape_k() -> float:
+	return THINNER_PLUS_SCRAPE if items.get(&"thinner_plus", false) else 1.0
+
+
+## Secador Plus: faster drying and spreading.
+func dryer_k() -> float:
+	return DRYER_PLUS if items.get(&"secador_turbo", false) else 1.0
 
 
 ## Grass height cut per second (mow_rate, harder with "lâmina plus").

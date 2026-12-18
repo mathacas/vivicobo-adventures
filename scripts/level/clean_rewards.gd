@@ -31,7 +31,8 @@ var contract := {}
 var _tally := {}            ## reason -> {"count", "tokens"}
 var _penalties: Array[String] = []
 var _vases: Array = []      ## [{label, amount}] broken vases (add_vase_broken)
-var soap_wrong := false     ## the regular soap was used at a client who accepts only the antiallergic one
+var _previewed := {}        ## contract piece keys already shown as "+N" this visit (they pay nothing: settle does)
+var soap_wrong := false     ## soap was used at an allergic client without the Sabão Plus (the antiallergic one)
 var _soap_last := -1.0      ## the robot's soap tank at the last poll (it drops = soap was used)
 var _eco: Node
 var _best := {}            ## FloorPatch -> highest step paid/seen (0..3)
@@ -76,12 +77,11 @@ func _ready() -> void:
 		tidy.room_completed.connect(_on_room)
 	var robot := _robot()
 	if robot:
-		_eco.apply_to(robot)
+		_reapply()
 		if robot.scanner:
 			robot.scanner.scanned.connect(_on_scanned)
 	_eco.unlocked.connect(_reapply.unbind(1))
 	_eco.upgraded.connect(_reapply.unbind(2))
-	_eco.equipped.connect(_reapply.unbind(2))  # the soap swapped at the base (loadout)
 	if not (contract.get("lost", {}) as Dictionary).is_empty():
 		LostCarry.attach.call_deferred(level)  # achados: vacuumed items stick to the robot, the pad by the dock takes them
 	for pm: Node in get_tree().get_nodes_in_group(PetMess.GROUP):
@@ -133,7 +133,8 @@ func _robot() -> Robot:
 
 
 func _reapply() -> void:
-	_eco.apply_to(_robot())
+	var robot := _robot()
+	_eco.apply_to(robot)
 
 
 ## A unit key that survives reloads: what it is, its room name, and where it stands (cm).
@@ -148,7 +149,13 @@ func _where(n: Node3D) -> String:
 func _pay(key: String, amount: int, reason: StringName, pos: Vector3) -> int:
 	if level_key == "":
 		return 0
-	var got: int = _eco.earn(level_key, StringName(key), amount, reason, pos)
+	var got := 0
+	if contract.is_empty():
+		got = _eco.earn(level_key, StringName(key), amount, reason, pos)
+	elif not _previewed.has(key):  # a contract: nothing reaches the wallet before delivery (human), only a preview
+		_previewed[key] = true
+		got = amount
+		_eco.previewed.emit(amount, reason, pos)
 	var t: Dictionary = _tally.get_or_add(reason, {"count": 0, "tokens": 0})
 	t.count += 1  # counted even when the ledger pays 0: the results screen lists what was cleaned
 	t.tokens += got
@@ -351,7 +358,7 @@ func result(extras_done: Array = [], time_left := -1.0) -> Dictionary:
 	var earned := 0
 	for t: Dictionary in _tally.values():
 		earned += int(t.tokens)
-	out.earned_cleaning = earned
+	out.earned_cleaning = earned  # free play: what was paid live; a contract: only the "+N" previews (never paid: the total is)
 	if not contract.is_empty():
 		var drop := get_tree().get_first_node_in_group(LostDrop.GROUP) as LostDrop
 		var dropped: Array = drop.items() if drop else []
@@ -376,15 +383,15 @@ func result(extras_done: Array = [], time_left := -1.0) -> Dictionary:
 	return out
 
 
-## The allergic client (Economy.contract_requires): soap leaving the robot's Sabão tank while the slot
-## carries any other soap than the one required is a loss line on the ledger (once per job).
+## The allergic client (Economy.contract_requires): soap leaving the robot's Sabão tank without the Sabão
+## Plus (the antiallergic one) is a loss line on the ledger (once per job).
 func _check_soap() -> void:
-	var need: StringName = _eco.contract_requires(contract).get("soap", &"") if _eco and not contract.is_empty() else &""
+	var need: Dictionary = _eco.contract_requires(contract) if _eco and not contract.is_empty() else {}
 	var robot := _robot()
-	if need == &"" or robot == null or soap_wrong:
+	if need.is_empty() or robot == null or soap_wrong:
 		return
 	var tank := float(robot.tanks.get(&"desengordurante", 0.0))
-	if _soap_last >= 0.0 and tank < _soap_last - 0.01 and robot.soap_kind != need:
+	if _soap_last >= 0.0 and tank < _soap_last - 0.01 and robot.soap_kind != &"plus":
 		soap_wrong = true
-		RobotSpeech.say("Ih! Esse cliente é alérgico a esse sabão...")
+		RobotSpeech.say("Ih! Esse cliente é alérgico... precisa do Sabão Plus.")
 	_soap_last = tank

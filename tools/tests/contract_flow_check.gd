@@ -71,6 +71,16 @@ func _run() -> void:
 	var at_once := rw.result([], 30.0)  # delivered at once, time still left (human: paid 23 and 1 star)
 	_check(dirty < 0.005 and int(at_once.total) == 0 and int(at_once.stars) == 0,
 		"entregar sem limpar paga 0 e 0 estrelas (serviço %.0f%%, %d, %d estrelas)" % [dirty * 100.0, at_once.total, at_once.stars])
+	# money moves only on delivery (human): cleaning half the contract shows "+N" previews, the wallet waits
+	var wallet0: int = E.tokens
+	var previews := [0]
+	E.previewed.connect(func(a: int, _r: StringName, _p: Vector3) -> void: previews[0] += a)
+	var all_p := get_nodes_in_group(FloorPatch.GROUP)
+	for i in all_p.size() / 2:
+		if not (all_p[i] as FloorPatch).done:
+			(all_p[i] as FloorPatch)._complete()
+	await _frames(20)
+	_check(E.tokens == wallet0 and previews[0] > 0, "limpar metade do contrato não mexe na carteira (%d -> %d, prévia +%d)" % [wallet0, E.tokens, previews[0]])
 	# force the level clean
 	for p: FloorPatch in get_nodes_in_group(FloorPatch.GROUP):
 		if not p.done:
@@ -126,7 +136,7 @@ func _run() -> void:
 		"fase limpa paga o serviço inteiro e dá estrelas (serviço %d de %d, total %d, %d estrelas)" % [full_line, res.contract.base_pay, total, res.result.stars])
 	res._accept()
 	await _frames(4)
-	_check(E.tokens == coins_before + total, "os Tokens aumentaram em %d (de %d para %d)" % [total, coins_before, E.tokens])
+	_check(E.tokens == coins_before + total and coins_before == wallet0, "os Tokens aumentaram só na entrega, pelo total do extrato: %d (de %d para %d)" % [total, wallet0, E.tokens])
 	_check(E.active_contract.is_empty(), "o contrato ativo foi limpo")
 	_check(went == [Levels.HUB_MENU], "voltou ao menu da Base: %s" % str(went))
 	_check(not TimeFlow.is_held(&"station_ui"), "a fase volta a rodar")

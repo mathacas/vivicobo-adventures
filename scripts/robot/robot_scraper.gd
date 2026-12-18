@@ -264,7 +264,7 @@ func _scrape(robot: Node3D, now: float, delta: float) -> void:
 		# in front of the bar line, or caught under it: it keeps gripping as the robot crawls on, so the
 		# thing comes off before the body rolls over it
 		if d - _r < DEPTH + s.radius and _r - d < BEHIND + s.radius and absf(a) < HALF + s.radius / maxf(_r, 0.01):
-			s.scrape(STUCK_RATE * delta)
+			s.scrape(STUCK_RATE * float(robot.call(&"scrape_k")) * delta)  # Thinner Plus: the better spatula
 			_grip_want = 1.0
 			if _anchor == null and s.is_in_group(StuckSpot.GROUP):
 				_anchor = s  # sticky: held under the bar until it comes off (hold())
@@ -277,4 +277,4 @@ func _scrape(robot: Node3D, now: float, delta: float) -> void:
 			if fp.contains(p):
 				# mop = false: FloorPatch.clean only scrubs the stain where the floor is still wet,
 				# i.e. where the thinner already softened it (the combo); dry crust does not budge
-				fp.clean(p, PAINT_R, 0.0, false, PAINT_RATE * delta, now, 0.0, &"thinner")
+				fp.clean(p, PAINT_R, 0.0, false, PAINT_RATE * float(robot.call(&"scrape_k")) * delta, now, 0.0, &"thinner")

@@ -64,38 +64,93 @@ func _run() -> void:
 	var none := ContractCatalog.payout(lc, 1.0, [], -1.0, 0, [], [])
 	_check(int(all.total) > int(part.total) and int(part.total) > int(none.total) and int(wrong.total) < int(none.total),
 		"achados: tudo > parcial > nada > item errado (%d, %d, %d, %d)" % [all.total, part.total, none.total, wrong.total])
-	# --- 5) soap loadout (the allergic client)
-	_check(E.owned_soaps() == [&"comum"] and E.equipped_soap() == &"comum", "sabão comum já vem e está equipado")
-	_check(not E.equip(&"antialergico"), "sem comprar, não equipa o antialérgico")
-	E.coins += 1000
-	_check(E.buy(&"sabao_antialergico") and &"antialergico" in E.owned_soaps(), "a Loja vende o sabão antialérgico")
-	_check(E.price_of(&"sabao_antialergico") == -1, "comprado uma vez, sai da Loja")
-	_check(E.equip(&"antialergico") and E.equipped_soap() == &"antialergico", "equipar o antialérgico")
-	var rbt := Node3D.new()
-	var rs := GDScript.new()
-	rs.source_code = "extends Node3D\nvar items := {}\nvar tank_cap := {}\nvar soap_kind := &\"comum\"\n"
-	rs.reload()
-	rbt.set_script(rs)
-	E.apply_to(rbt)
-	_check(rbt.get(&"soap_kind") == &"antialergico", "o robô leva o sabão equipado")
-	rbt.free()
-	E.save_progress()
-	E.soap = &"comum"
-	E.load_progress()
-	_check(E.equipped_soap() == &"antialergico", "o sabão equipado sobrevive ao salvar e carregar")
+	# --- 5) Plus tools: Sabão Plus is the antiallergic soap (used by itself once owned), the rest are flags
 	var alerg := {}
 	for s in 300:
 		var g := ContractCatalog.generate(s, {"size": "P"})
 		if &"alergico" in g.modifiers:
 			alerg = g
 			break
-	_check(not alerg.is_empty() and E.contract_requires(alerg) == {"soap": &"antialergico"} and E.contract_requires(c).is_empty(),
-		"o cliente alérgico pede o antialérgico; os outros não pedem nada")
-	if not alerg.is_empty():
-		var ok_p := ContractCatalog.payout(alerg, 1.0, [], -1.0, 0)
-		var bad_p := ContractCatalog.payout(alerg, 1.0, [], -1.0, 0, [], [], [{"label": "Sabão comum (cliente alérgico)", "amount": int(round(alerg.base_pay * ContractCatalog.SOAP_WRONG))}])
-		_check(int(bad_p.total) < int(ok_p.total) and int(bad_p.stars) < int(ok_p.stars) and (bad_p.rows as Array).any(func(r: Dictionary) -> bool: return r.kind == "loss" and str(r.label).begins_with("Sabão comum")),
-			"sabão comum no alérgico: linha de perda e menos estrelas (%d < %d)" % [bad_p.total, ok_p.total])
+	_check(not E.SHOP.has(&"sabao_antialergico"), "não existe mais um sabão antialérgico separado")
+	var req: Dictionary = E.contract_requires(alerg)
+	_check(not alerg.is_empty() and req.get("upgrade") == &"sabao_plus" and req.get("label") == "Precisa do Sabão Plus" and not req.owned and E.contract_requires(c).is_empty(),
+		"o alérgico precisa do Sabão Plus (%s)" % str(req))
+	_check(E.best_soap() == &"comum", "sem o Plus, o robô usa o sabão comum")
+	E.coins += 5000
+	E.buy(&"tool_thinner")  # the Thinner Plus needs the Thinner
+	for id: StringName in [&"sabao_plus", &"cera_plus", &"cortador_plus", &"thinner_plus", &"secador_turbo"]:
+		_check(E.buy(id) and E.price_of(id) == -1, "%s: compra única e permanente" % id)
+	_check(E.best_soap() == &"plus" and bool(E.contract_requires(alerg).owned), "com o Plus, o robô usa ele sozinho (antialérgico)")
+	var rbt := Node3D.new()
+	var rs := GDScript.new()
+	rs.source_code = "extends Node3D\nvar items := {}\nvar tank_cap := {}\nvar soap_kind := &\"comum\"\n"
+	rs.reload()
+	rbt.set_script(rs)
+	E.apply_to(rbt)
+	var it: Dictionary = rbt.get(&"items")
+	_check(rbt.get(&"soap_kind") == &"plus" and it.get(&"sabao_plus") and it.get(&"cera_plus") and it.get(&"lamina_plus"),
+		"o robô recebe o Sabão Plus e as flags Plus")
+	rbt.free()
+	# second axis: levels (2 each), bought one at a time, then gone from the shop
+	for id: StringName in [&"alcance_agua", &"alcance_cortador", &"politriz", &"alcance_secador"]:
+		_check(E.buy(id) and E.buy(id) and E.price_of(id) == -1 and E.level_of(id) == 2, "%s: 2 níveis" % id)
+	var R := Robot.new()
+	R.skirt = RobotPolishSkirt.new()
+	var base := {}
+	for p: StringName in [&"desengordurante", &"cera", &"thinner"]:
+		R.product = p
+		base[p] = [R.tank_use(), R.mop_power_k()]
+	var vac0 := R.vacuum_reach()
+	var reach0 := R.mow_reach()
+	var blow0 := R.blow_reach()
+	var cut0 := R.mow_power()
+	var pol0 := R.polish_reach()
+	_check(vac0 > Robot.RADIUS * 1.04 and vac0 < Robot.RADIUS * 1.1, "o aspirador começa só um pouco além do corpo (%.3f m)" % vac0)
+	for k: StringName in [&"sabao_plus", &"cera_plus", &"lamina_plus", &"thinner_plus", &"secador_turbo"]:
+		R.items[k] = true
+	_check(is_equal_approx(R.mow_reach(), reach0), "Cortador Plus não aumenta o alcance (é o outro eixo)")
+	E.apply_to(R)
+	R.product = &"desengordurante"
+	_check(R.tank_use() < base[&"desengordurante"][0] * 0.7 and R.mop_power_k() > 2.0, "Sabão Plus gasta menos e tira mais forte")
+	R.product = &"cera"
+	_check(R.tank_use() < base[&"cera"][0] * 0.7, "Cera Plus gasta menos")
+	R.product = &"thinner"
+	_check(R.mop_power_k() > 2.0 and R.scrape_k() > 2.0, "Thinner Plus: tinta seca em 1 passada e espátula mais rápida")
+	_check(R.dryer_k() > 1.5, "Secador Plus seca mais rápido")
+	_check(is_equal_approx(R.vacuum_reach() / Robot.RADIUS, 1.15), "Bocal nível 2: 15%% além do corpo (%.2f)" % (R.vacuum_reach() / Robot.RADIUS))
+	_check(R.mow_reach() > reach0 * 1.15 and R.blow_reach() > blow0 * 1.4 and R.mow_power() > cut0 * 1.5,
+		"Cortador: lâmina e sopro mais longe (%.2f / %.2f), corte mais limpo" % [R.mow_reach() / reach0, R.blow_reach() / blow0])
+	_check(pol0 <= 0.0 or is_equal_approx(R.polish_reach() / pol0, 1.2), "Politriz nível 2: +20%%")
+	_check(int(R.levels.get(&"alcance_secador", 0)) == 2, "o robô recebe os níveis do Secador")
+	R.skirt.free()
+	R.free()
+	# one pass of the Sabão over an oil stain: the regular soap leaves some, the Plus lifts it
+	var room: TestRoom = load("res://scenes/levels/test_room.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	await physics_frame
+	var oil: FloorPatch = null
+	for p: FloorPatch in get_nodes_in_group(FloorPatch.GROUP):
+		if p.stain_kind == &"oleo" and _find_stain(p) != Vector3.INF:
+			oil = p
+			break
+	_check(oil != null, "a galeria tem uma mancha de óleo")
+	if oil:
+		var q := _find_stain(oil)
+		var q2 := _find_stain(oil, q)  # a second stain, away from the first: the Plus gets a fresh one
+		var g0 := oil.sample(q, 0.0).y
+		var h0 := oil.sample(q2, 0.0).y if q2 != Vector3.INF else 0.0
+		var dwell := 2.0 * Robot.RADIUS / 1.1  # one pass at full speed: how long a point stays under the mop
+		var n := int(dwell * 60.0)
+		for i in n:
+			oil.clean(q, Robot.RADIUS, 0.0, true, 1.2 * (1.0 / 60.0), 1000.0, 0.0, &"desengordurante")
+		var g1 := oil.sample(q, 1000.0).y
+		for i in n:
+			oil.clean(q2, Robot.RADIUS, 0.0, true, 1.2 * Robot.SABAO_PLUS_POWER * (1.0 / 60.0), 1000.0, 0.0, &"desengordurante")
+		var g2 := oil.sample(q2, 1000.0).y
+		_check(q2 != Vector3.INF and g1 > g0 * 0.15 and g2 < h0 * 0.05, "uma passada: sabão comum deixa óleo (%.2f -> %.2f), o Plus tira (%.2f -> %.2f)" % [g0, g1, h0, g2])
+	room.queue_free()
+	await process_frame
 	# --- 4) carry and drop
 	var level := Node3D.new()
 	root.add_child(level)
@@ -147,3 +202,18 @@ func _run() -> void:
 func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_fails.append(what)
+
+
+func _find_stain(patch: FloorPatch, away := Vector3.INF) -> Vector3:
+	var best := Vector3.INF
+	var top := 0.5
+	for y in 40:
+		for x in 40:
+			var q := patch.global_position + Vector3((x / 39.0 - 0.5) * 1.6, 0, (y / 39.0 - 0.5) * 1.6)
+			if away != Vector3.INF and q.distance_to(away) < 0.45:
+				continue
+			var g := patch.sample(q, 0.0).y
+			if g > top:
+				top = g
+				best = q
+	return best

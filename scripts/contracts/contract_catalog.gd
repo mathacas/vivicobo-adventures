@@ -7,7 +7,7 @@ extends RefCounted
 ## and the house generator (HouseGen) builds the level from the same dictionary. Same seed = same contract.
 ##
 ## Contract dictionary:
-##   seed, size ("P"/"M"/"G"), household (id), type (id), modifiers (Array[StringName]), style (id),
+##   seed, size ("PP" kitnet / "P" / "M" / "G" / "GG" huge), household (id), type (id), modifiers (Array[StringName]), style (id),
 ##   client (name), title, email (pt-BR paragraph), dirt (Array[StringName] tags for the generator),
 ##   tasks (Array of {id, text, tool, required, pay}), base_pay, time_limit (s, 0 = none), dark (bool),
 ##   rooms (Dictionary: bedrooms, kids (Array of {age, gender}), open_kitchen, office)
@@ -94,7 +94,7 @@ const TYPES := {
 ## Twists, each with the chance it rolls and its pay multiplier.
 const MODIFIERS := {
 	&"noite": {"label": "Sem luz", "hint": "A luz caiu: leve a lanterna.", "chance": 0.12, "pay": 1.25},   # the dark variant: visor, flashlight, LED
-	&"alergico": {"label": "Alérgico", "hint": "Só aceita o sabão antialérgico (premium). O sabão comum dá alergia.", "chance": 0.1, "pay": 1.1},
+	&"alergico": {"label": "Alérgico", "hint": "Precisa do Sabão Plus (antialérgico). O sabão comum dá alergia.", "chance": 0.1, "pay": 1.1},
 	&"frageis": {"label": "Frágil", "hint": "Não derrube nada.", "chance": 0.12, "pay": 1.15},
 	&"capricho": {"label": "Exigente", "hint": "5 estrelas pagam 30% a mais (em vez de 20%).", "chance": 0.1, "pay": 1.0},
 	# lost and found (human): the client lost things; look-alike decoys lie around the house. Suck the right ones up
@@ -147,7 +147,11 @@ const EXTRAS := [
 	["Bônus: aparar a grama", &"cortador", 0.15],
 ]
 
-const SIZE_PAY := {"P": 120, "M": 220, "G": 360}  ## base Vivico Tokens before multipliers
+const SIZE_PAY := {"PP": 70, "P": 120, "M": 220, "G": 360, "GG": 520}  ## base Vivico Tokens before multipliers (~by floor area: kitnet ~23 m², GG 128-166 m²)
+const SIZE_TIME := {"PP": 0.6, "P": 1.0, "M": 1.5, "G": 2.2, "GG": 3.0}  ## time limit multiplier (timed jobs)
+const SIZE_MORE := {"PP": 0, "P": 0, "M": 2, "G": 4, "GG": 6}  ## extra rugs / vase tables by size
+const SIZE_ROLL := {"PP": 3, "P": 4, "M": 4, "G": 2, "GG": 1}  ## roll weights; GG only once progress >= GG_FROM (opts "progress")
+const GG_FROM := 0.4
 
 ## Email pieces: [opening], {household: situation}, {type: request}, [closing]. {name} = signature.
 const OPEN := ["Oi! Vi seu anúncio no jornal.", "Olá, um vizinho indicou o seu robozinho.", "Boa tarde! Achei seu cartão na padaria.",
@@ -188,6 +192,8 @@ const EPISODE_TEXT := {
 	&"mais": "Lembra de mim? Os tapetes sujaram de novo... e eu comprei mais alguns. Pode vir?",
 	&"nova_colecao": "Comprei uma coleção nova: um monte de tapetinhos pequenininhos! Estão espalhados pela sala toda.",
 	&"gigante": "Fiz a compra da minha vida: um tapete GIGANTE. Ocupa a sala inteira. Preciso dele limpinho!",
+	# comedy (human): a collection of absurd rugs: a runner so long it snakes through the room, and some minuscule ones
+	&"exotica": "Arrematei uma coleção EXÓTICA num leilão. Um dos tapetes é tão comprido que dá a volta na sala. Os outros... bom, você vai ver. Traz uma lupa.",
 }
 ## The crime-scene minigame (human): one of these was the weapon. It lies out in the open at the scene, with clues
 ## near it; cleaning the room puts every object back home (drawer, knife block, rack), so a player who cleans
@@ -224,17 +230,19 @@ const RUG_KINDS := [
 ]
 ## Rug shapes (HouseGen / the rug system draw them): rect, square, round, oval, s (an S curve), cloud, star.
 const RUG_SHAPES := [&"retangular", &"quadrado", &"redondo", &"oval", &"s", &"nuvem", &"estrela"]
-const SHAPE_WORD := {&"s": "em S", &"nuvem": "de nuvem", &"estrela": "de estrela"}
+const SHAPE_WORD := {&"s": "em S", &"nuvem": "de nuvem", &"estrela": "de estrela", &"serpente": "quilométrico", &"zigue_zague": "em zigue-zague"}
+## Organic runners (human): "serpente" = a long spline runner (size = length along the curve), "zigue_zague". Not in
+## RUG_SHAPES yet: rolled only by episodes until the tapete session ships Rug support for them.
 const CLOSE := ["Obrigado desde já!", "Conto com você!", "Pago bem pelo capricho.", "Abraço!"]
 
 
-## A contract from `seed`. opts: size ("P" default), type (force one), owned_tools (Array: marks the
+## A contract from `seed`. opts: size (rolled by _roll_size: progress 0..1 makes GG possible), progress, type (force one), owned_tools (Array: marks the
 ## tasks you can do now; the card shows a padlock on the rest), past_client (Dictionary from an earlier
 ## contract: makes a "retorno").
 static func generate(seed: int, opts := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
-	var size: String = opts.get("size", ["P", "P", "M", "M", "G"][rng.randi() % 5])
+	var size: String = opts.get("size", _roll_size(rng, float(opts.get("progress", 0.0))))
 	var past: Dictionary = opts.get("past_client", {})
 	var hh_id: StringName = past.get("household", _pick_weighted(rng, _uniform(HOUSEHOLDS.keys())))
 	var hh: Dictionary = HOUSEHOLDS[hh_id]
@@ -246,13 +254,13 @@ static func generate(seed: int, opts := {}) -> Dictionary:
 	var client: String = past.get("client", hh.names[rng.randi() % hh.names.size()])
 	# rooms
 	var bedrooms := rng.randi_range(hh.bedrooms[0], hh.bedrooms[1])
-	if size == "P":
+	if size in ["PP", "P"]:
 		bedrooms = mini(bedrooms, 1 if hh.kids[1] == 0 else 2)
 	var kids: Array = []
 	for i in rng.randi_range(hh.kids[0], hh.kids[1]):
 		kids.append({"age": 1 if hh.get("baby", false) else rng.randi_range(4, 15), "gender": [&"menino", &"menina"][rng.randi() % 2]})
 	var rooms := {"bedrooms": bedrooms, "kids": kids, "open_kitchen": style in [&"moderna", &"hippie", &"praia"] or rng.randf() < 0.3,
-		"office": hh_id in [&"casal", &"solteiro"] and size != "P" and rng.randf() < 0.5, "pet": hh.get("pet", &""),
+		"office": hh_id in [&"casal", &"solteiro"] and not size in ["PP", "P"] and rng.randf() < 0.5, "pet": hh.get("pet", &""),
 		"pets": 0 if hh.get("pet", &"") == &"" else 1 + int(rng.randf() < 0.45)}
 	# modifiers
 	var mods: Array[StringName] = []
@@ -295,7 +303,7 @@ static func generate(seed: int, opts := {}) -> Dictionary:
 	if type_id == &"cena_crime":
 		mystery = _mystery(rng)
 	if type_id == &"colecao_tapetes":
-		episode = &"primeira" if past.is_empty() else [&"nova_colecao", &"gigante", &"mais"][rng.randi() % 3]
+		episode = &"primeira" if past.is_empty() else [&"nova_colecao", &"gigante", &"mais", &"exotica"][rng.randi() % 4]
 		rugs = _rug_set(rng, size, episode)
 	var tasks: Array = _rug_tasks(rugs, owned) if not rugs.is_empty() else _room_tasks(type_id, dirt, rooms, hh_id, owned)
 	if tp.get("evidence", false):  # only the evidence counts: one task per kind, the rest of the mess is noise
@@ -312,10 +320,10 @@ static func generate(seed: int, opts := {}) -> Dictionary:
 	if not tables.is_empty():
 		tasks.append({"id": &"sem_quebrar", "text": "Não quebrar nenhum vaso", "tool": &"", "required": true, "pay": 0.0, "locked": false, "penalty": true})
 	if &"alergico" in mods:
-		tasks.append({"id": &"sem_sabao", "text": "Só sabão antialérgico", "tool": &"", "required": true, "pay": 0.0, "locked": false, "penalty": true})
+		tasks.append({"id": &"sem_sabao", "text": "Precisa do Sabão Plus", "tool": &"", "required": true, "pay": 0.0, "locked": false, "penalty": true})
 	var time_limit := 0
 	if tp.has("time"):
-		time_limit = rng.randi_range(tp.time[0], tp.time[1]) * {"P": 1.0, "M": 1.5, "G": 2.2}[size]
+		time_limit = rng.randi_range(tp.time[0], tp.time[1]) * float(SIZE_TIME.get(size, 1.0))
 	# an abandoned house has no life in it: its story replaces the household's
 	var situation: String = "" if type_id == &"abandonada" else SITUATION[hh_id] + " "
 	var request: String = EPISODE_TEXT[episode] if EPISODE_TEXT.has(episode) else REQUEST.get(type_id, "")
@@ -332,7 +340,7 @@ static func generate(seed: int, opts := {}) -> Dictionary:
 	return {
 		"seed": seed, "size": size, "household": hh_id, "household_label": _who(hh_id, kids, rooms), "modifier_hints": mods.map(func(m): return MODIFIERS[m].hint), "tags": _tags(type_id, mods, not past.is_empty()), "type": type_id, "title": tp.title,
 		"modifiers": mods, "modifier_labels": mods.map(func(m): return MODIFIERS[m].label), "style": style, "client": client,
-		"email": email, "dirt": dirt, "tasks": tasks, "base_pay": int(round(SIZE_PAY[size] * pay_mul)),
+		"email": email, "dirt": dirt, "tasks": tasks, "base_pay": int(round(SIZE_PAY.get(size, SIZE_PAY["P"]) * pay_mul)),
 		"time_limit": time_limit, "dark": &"noite" in mods, "rooms": rooms, "furniture": tp.furniture,
 		"rugs": rugs, "episode": episode, "mystery": mystery, "lost": lost, "tables": tables, "stage": stage, "visits": int(past.get("visits", 0)), "domino": domino,
 	}
@@ -504,11 +512,29 @@ static func _left_note(kinds: Dictionary) -> String:
 	return "faltou: " + ", ".join(left.slice(0, 2).map(func(k: StringName) -> String: return KIND_WORDS.get(k, str(k))))
 
 
+## A random house size: kitnets (PP) common early, P / M most often, G less, GG rare and only later
+## (progress 0..1, e.g. Economy.done_pct() / 100; PP gets rarer as progress grows).
+static func _roll_size(rng: RandomNumberGenerator, progress: float) -> String:
+	var w := SIZE_ROLL.duplicate()
+	w["PP"] = maxf(float(w.PP) * (1.0 - progress), 0.5)
+	if progress < GG_FROM:
+		w.erase("GG")
+	var total := 0.0
+	for k: String in w:
+		total += float(w[k])
+	var r := rng.randf() * total
+	for k: String in w:
+		r -= float(w[k])
+		if r <= 0.0:
+			return k
+	return "P"
+
+
 static func _pick_type(rng: RandomNumberGenerator, size: String) -> StringName:
 	var w := {}
 	for t: StringName in TYPES:
 		var d: Dictionary = TYPES[t]
-		if d.weight > 0 and not (d.get("min_size", "P") == "M" and size == "P"):
+		if d.weight > 0 and not (d.get("min_size", "P") == "M" and size in ["PP", "P"]):
 			w[t] = d.weight
 	return _pick_weighted(rng, w)
 
@@ -629,7 +655,7 @@ static func _tags(type_id: StringName, mods: Array, returning := false) -> Array
 ## The collector's rugs for one visit: [{id, kind, name, shape, pile, size (m, the long side)}]. "primeira" and
 ## "mais" = 5-8 mixed rugs; "nova_colecao" = 10-14 tiny ones; "gigante" = one huge rug (and 1-2 small ones).
 static func _rug_set(rng: RandomNumberGenerator, size: String, episode: StringName) -> Array:
-	var n: int = rng.randi_range(5, 8) + int({"P": 0, "M": 2, "G": 4}[size])
+	var n: int = rng.randi_range(5, 8) + int(SIZE_MORE.get(size, 0))
 	var lo := 0.9
 	var hi := 2.2
 	match episode:
@@ -639,6 +665,8 @@ static func _rug_set(rng: RandomNumberGenerator, size: String, episode: StringNa
 			hi = 0.8
 		&"gigante":
 			n = 1 + rng.randi_range(1, 2)
+		&"exotica":
+			n = rng.randi_range(4, 6)
 	var out: Array = []
 	for i in n:
 		var k: Array = RUG_KINDS[rng.randi() % RUG_KINDS.size()]
@@ -648,6 +676,10 @@ static func _rug_set(rng: RandomNumberGenerator, size: String, episode: StringNa
 			sz = 4.5 if i == 0 else rng.randf_range(0.5, 0.8)
 			if i == 0:
 				shape = &"retangular"
+		if episode == &"exotica":  # one absurdly long snaking runner (m along its curve), the rest tiny (a doll's rug)
+			sz = rng.randf_range(9.0, 14.0) if i == 0 else rng.randf_range(0.18, 0.3)
+			if i == 0:
+				shape = &"serpente"
 		out.append({"id": StringName("tapete_%d" % i), "kind": k[0], "name": k[1], "shape": shape, "pile": k[2], "size": snappedf(sz, 0.05)})
 	return out
 
@@ -659,8 +691,10 @@ static func _rug_tasks(rugs: Array, owned: Array) -> Array:
 	var out: Array = []
 	for r: Dictionary in rugs:
 		var text := "Lavar o tapete %s %s" % [r.name, SHAPE_WORD.get(r.shape, str(r.shape))]
-		if float(r.size) >= 4.0:
+		if float(r.size) >= 4.0 and r.shape != &"serpente":
 			text = "Lavar o tapete gigante"
+		elif float(r.size) < 0.35:  # the doll-size ones (comedy)
+			text = "Lavar o tapetinho %s minúsculo" % r.name
 		out.append({"id": r.id, "text": text, "tool": lacking[0] if not lacking.is_empty() else &"agua", "tools": tools,
 			"required": true, "pay": 0.0, "locked": not lacking.is_empty()})
 	return out
@@ -726,7 +760,7 @@ static func _lost_phrase(wanted: Array) -> String:
 static func _vase_tables(rng: RandomNumberGenerator, size: String) -> Array:
 	var kinds := [["baixinho", 0.08, 0.14, 8], ["alto", 0.3, 0.45, 25], ["bojudo", 0.18, 0.26, 18], ["fino", 0.28, 0.4, 35]]
 	var out: Array = []
-	for i in rng.randi_range(4, 6) + int({"P": 0, "M": 2, "G": 4}[size]):
+	for i in rng.randi_range(4, 6) + int(SIZE_MORE.get(size, 0)):
 		var legs := 3 if rng.randf() < 0.35 else 4
 		var height := rng.randf_range(0.35, 0.8)
 		var top := rng.randf_range(0.35, 0.7)

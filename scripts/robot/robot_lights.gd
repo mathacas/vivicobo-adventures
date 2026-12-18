@@ -3,7 +3,10 @@ extends Node3D
 ## The robot's own lights for dark places (human, 2026-12-18):
 ##   - visor glow: the face screen lights a SMALL patch just ahead. On whenever the place is dark.
 ##   - flashlight (lanterna): a spot reaching further ahead. Toggled by the player; spends battery (the
-##     economy, not here, owns the battery: `on_battery_empty()` just switches it off).
+##     battery lives here: it drains while lit, refills at the base, and an empty battery switches the
+##     lamp off with the "empty" cue. It STARTS weak (dimmer, shorter, narrower, a soft sagging flicker);
+##     the Oficina upgrades (Economy flags on Robot.items) are "Lanterna melhor" (lanterna_plus: full
+##     brightness and beam, no flicker) and "Bateria maior" (bateria_plus: lasts longer). HUD: battery_changed.
 ##   - LED skirt: a ring of light all around the base, like the dryer's halo. Bought; small radius.
 ## Every number is a live property: the Debug Kit window "Luzes do robô" (scripts/debug/robot_lights_window.gd) tunes them.
 ## Animation: lights come on with a quick flicker and a soft overshoot, and fade out eased (no hard pops).
@@ -13,6 +16,22 @@ const GROUP := &"robot_lights"
 const ROBOT_LAYER := 20  ## FloorMirror.MIRROR_LAYER: the robot's meshes are drawn on it (and not on layer 1)
 const TUNING := "res://data/debug/robot_lights.cfg"  ## the debug window writes here live; loaded as the defaults
 const WARM := Color(1.0, 0.93, 0.8)
+const BATTERY_S := 45.0        ## s of light on a full battery (the starting one)
+const BATTERY_PLUS_S := 120.0  ## s with "Bateria maior"
+const RECHARGE_S := 4.0        ## s from empty to full at the base
+const BASE_REACH := 0.35       ## m: at the base (Robot: same as the water station refill)
+const WEAK_ENERGY := 0.55      ## the starting lamp, x the tuned flash_* numbers
+const WEAK_RANGE := 0.6
+const WEAK_ANGLE := 0.75
+const SAG_EVERY := Vector2(2.5, 6.0)  ## s between the weak lamp's sags (much sooner on a low battery)
+const LOW := 0.2               ## battery share below which the lamp sags often
+const S_EMPTY := preload("res://assets/audio/sfx/robot/tank_empty.wav")  ## the same "empty" cue as a dry tank
+
+signal battery_changed(value: float, max_value: float)  ## seconds of light left / on a full battery (the HUD bar)
+signal battery_empty  ## ran out: the lamp went off (robot hint later)
+
+var battery := BATTERY_S     ## s of light left
+var battery_max := BATTERY_S
 
 # visor glow
 var visor_energy := 0.35
@@ -46,6 +65,12 @@ var _kf_v := 0.0
 var _kl := 0.0
 var _flick := 0.0
 var _front := Vector3.ZERO
+var _sag := 1.0      # weak-lamp flicker: a brightness spring knocked down now and then (sags, recovers, overshoots)
+var _sag_v := 0.0
+var _sag_in := 3.0   # s to the next sag
+var _shown := -1.0   # last battery value sent (signal throttle)
+var _robot: Node3D
+var _empty_player: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -89,6 +114,9 @@ func set_dark(on: bool) -> void:
 
 
 func set_flashlight(on: bool) -> void:
+	if on and battery <= 0.0:  # flat: it will not light (the empty cue again)
+		_go_empty()
+		return
 	if on and not _flash_want:
 		_flick = 0.22  # a tiny stutter as it catches
 		_unshadow_robot()
@@ -107,6 +135,74 @@ func on_battery_empty() -> void:
 	set_flashlight(false)
 
 
+## Oficina upgrades (Economy flags written on Robot.items): "Lanterna melhor", "Bateria maior".
+func better() -> bool:
+	return _flag(&"lanterna_plus")
+
+
+func _flag(k: StringName) -> bool:
+	if _robot == null or not is_instance_valid(_robot):
+		var n := get_parent()
+		while n and not (n is Robot):
+			n = n.get_parent()
+		_robot = n as Node3D
+	return _robot != null and bool((_robot.get(&"items") as Dictionary).get(k, false))
+
+
+## Drain while lit, refill at the base (any water_station within BASE_REACH), go out when empty.
+func _battery_tick(delta: float) -> void:
+	var want_max := BATTERY_PLUS_S if _flag(&"bateria_plus") else BATTERY_S
+	if want_max != battery_max:  # bought "Bateria maior": the same share, a bigger battery
+		battery = battery / battery_max * want_max
+		battery_max = want_max
+	if _flash_want:
+		battery = maxf(battery - delta, 0.0)
+		if battery <= 0.0:
+			_go_empty()
+	if _robot and _at_base():
+		battery = minf(battery + battery_max / RECHARGE_S * delta, battery_max)
+	if absf(battery - _shown) >= 0.25 or (battery != _shown and (battery <= 0.0 or battery >= battery_max)):
+		_shown = battery
+		battery_changed.emit(battery, battery_max)
+
+
+func _at_base() -> bool:
+	for st: Node in get_tree().get_nodes_in_group(&"water_station"):
+		var s := st as Node3D
+		if s and Vector2(s.global_position.x - _robot.global_position.x, s.global_position.z - _robot.global_position.z).length() < BASE_REACH:
+			return true
+	return false
+
+
+func _go_empty() -> void:
+	on_battery_empty()
+	if _empty_player == null:
+		_empty_player = AudioStreamPlayer.new()
+		_empty_player.stream = S_EMPTY
+		_empty_player.volume_db = -14.0
+		add_child(_empty_player)
+	if _empty_player.is_inside_tree():
+		_empty_player.play()
+	battery_empty.emit()
+
+
+## The weak lamp's flicker (Disney, not a strobe): now and then the light sags (a quick dip, as if the
+## bulb gasps), then springs back past full and settles. Sooner and deeper on a low battery.
+func _sag_tick(delta: float) -> float:
+	if better() or not _flash_want:
+		_sag = 1.0
+		_sag_v = 0.0
+		return 1.0
+	var low := battery < battery_max * LOW
+	_sag_in -= delta
+	if _sag_in <= 0.0:
+		_sag_in = randf_range(SAG_EVERY.x, SAG_EVERY.y) * (0.3 if low else 1.0)
+		_sag_v -= randf_range(9.0, 14.0) * (1.4 if low else 1.0)  # the knock: down fast
+	_sag_v += (90.0 * (1.0 - _sag) - 7.0 * _sag_v) * delta  # underdamped: back up, a little past full, settle
+	_sag = clampf(_sag + _sag_v * delta, 0.15, 1.2)
+	return _sag
+
+
 func led_on() -> bool:
 	return _led_want
 
@@ -116,6 +212,7 @@ func set_led(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	_battery_tick(delta)
 	# visor: a soft ease in / out
 	_kv = lerpf(_kv, 1.0 if _dark else 0.0, 1.0 - exp(-4.0 * delta))
 	# flashlight: an underdamped spring (overshoots a little, settles), plus a short flicker on switch-on
@@ -141,10 +238,11 @@ func _process(delta: float) -> void:
 	_visor.rotation = Vector3(deg_to_rad(-25.0), 0.0, 0.0)
 
 	_flash.visible = _kf > 0.01
-	_flash.light_energy = flash_energy * _kf * flick
+	var good := better()  # the starting lamp is weaker, shorter and narrower ("Lanterna melhor" lifts it)
+	_flash.light_energy = flash_energy * (1.0 if good else WEAK_ENERGY) * _kf * flick * _sag_tick(delta)
 	_flash.light_color = flash_color
-	_flash.spot_range = flash_range
-	_flash.spot_angle = flash_angle
+	_flash.spot_range = flash_range * (1.0 if good else WEAK_RANGE)
+	_flash.spot_angle = flash_angle * (1.0 if good else WEAK_ANGLE)
 	_flash.spot_angle_attenuation = lerpf(0.4, 4.0, clampf(flash_softness, 0.0, 1.0))
 	_flash.rotation = Vector3(deg_to_rad(-flash_pitch), 0.0, 0.0)
 	_flash.position = _front + Vector3(0.0, -0.005 + flash_height, flash_back)

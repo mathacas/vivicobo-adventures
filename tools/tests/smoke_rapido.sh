@@ -20,6 +20,7 @@ run shop --headless --fixed-fps 60 -s res://tools/tests/shop_check.gd || fails=$
 run screens --headless --fixed-fps 60 -s res://tools/tests/screens_check.gd || fails=$((fails + 1))
 run contractflow --headless --fixed-fps 60 -s res://tools/tests/contract_flow_check.gd || fails=$((fails + 1))
 run contractextras --headless --fixed-fps 60 -s res://tools/tests/contract_extras_check.gd || fails=$((fails + 1))
+run flashlight --headless --fixed-fps 60 -s res://tools/tests/flashlight_check.gd || fails=$((fails + 1))
 run uicheck --headless --fixed-fps 60 -s res://tools/tests/ui_check.gd || fails=$((fails + 1))
 run hudpct --headless --fixed-fps 60 -s res://tools/tests/hud_pct_check.gd || fails=$((fails + 1))
 run levels --headless --fixed-fps 60 -s res://tools/tests/level_switch_check.gd || fails=$((fails + 1))

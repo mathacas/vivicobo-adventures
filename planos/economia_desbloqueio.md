@@ -43,6 +43,8 @@ O prêmio grande toca um "plim" e mostra o valor grande no meio do cômodo.
 
 O resultado é um **extrato por cômodo**: ganhos primeiro, depois perdas, bônus e Total (`ContractCatalog.payout`, medido por `CleanRewards.measure()`).
 
+**O dinheiro só entra na entrega (contratos):** enquanto limpa, cada peça mostra o "+N" como prévia (`Economy.previewed`), mas nada vai para a carteira. A carteira só muda em "Finalizar contrato", pelo Total do extrato (`ContractFlow.settle`). O `earned_cleaning` é só a soma das prévias e nunca é pago à parte. Fora de contrato (fases da lista), o jogo livre segue pagando na hora, como antes.
+
 - **Medido desde o começo:** a fase tira uma "foto" da sujeira 0,5 s depois de carregar. Só conta o que sumiu depois disso, então piso que já começa limpo não paga. Entram todos os tipos: poeira, manchas, óleo, tinta, pelos, bolinhas e patinhas do pet, e tapetes. A grama fica de fora (aparar é bônus). `f` = fração da sujeira inicial do cômodo que sumiu (média dos tipos).
 - **Parte de cada cômodo:** `S = contrato × área do cômodo / área dos cômodos sujos`. As partes somam o contrato.
 - **Linhas de cômodo:**
@@ -59,7 +61,7 @@ O resultado é um **extrato por cômodo**: ganhos primeiro, depois perdas, bônu
   - "Achados: k de n" +12% × k/n;
   - "Não era esse: …" −5% por isca deixada na zona.
 - **Dívida (vasos):** só os vasos quebrados podem deixar o contrato abaixo de 0. Aí o total fica 0 e a diferença vira dívida com o cliente (`Economy.debts`; a carteira mostra `Economy.debt_total()`). Nos pagamentos seguintes, 15% vai para a dívida, até quitar: linha "Dívida com <cliente>: −N" (`kind: debt`), logo antes do Total.
-- **Sabão antialérgico (cliente alérgico):** o sabão comum é grátis e sempre vem com o robô. O **Sabão antialérgico** se compra na Loja (350, uma vez). O slot de Sabão da roda leva um dos dois: `Economy.equip(id)`, `owned_soaps()`, `equipped_soap()`, e o robô lê `Robot.soap_kind`. `Economy.contract_requires(c)` devolve `{soap: antialergico}` para o modificador "alergico", e a ui oferece a troca no menu da base, antes do contrato e no meio do serviço (na base). Se o tanque de Sabão gastar com outro sabão na casa do alérgico, entra uma vez a perda "Sabão comum (cliente alérgico)" de −20% do contrato, que também conta como deslize nas estrelas. A tarefa do contrato agora diz "Só sabão antialérgico".
+- **Sabão Plus = antialérgico (cliente alérgico):** não existe sabão antialérgico separado. O **Sabão Plus** (Loja, compra única) é o antialérgico, e o robô sempre usa o melhor sabão que tem (`Economy.best_soap()` → `Robot.soap_kind`), sem equipar. `contract_requires(c)` devolve `{upgrade: sabao_plus, label: "Precisa do Sabão Plus", owned}` para o alérgico. Sem o Plus, gastar sabão ali dá uma vez a perda "Sabão comum (cliente alérgico)" de −20% do contrato, que também conta como deslize nas estrelas.
 - **Formato para a tela:** `result().rows` = `[{label, amount, kind, room?, f?, note?, vase?, client?}]`, com `kind` = `gain`, `partial`, `loss`, `bonus`, `debt` ou `total` (a última linha). O "Serviço N%" é `result().clean`, a média dos `f`.
 
 ---
@@ -152,22 +154,43 @@ Ficam separadas de propósito:
 
 | Oficina | Efeito | Preço |
 |---|---|---|
-| Sabão antialérgico | o único que o cliente alérgico aceita (equipa no slot de Sabão) | 350 |
 | Tanque de Água +250 ml (3×) | 500 → 750 → 1000 → 1250 ml | 150 / 300 / 500 |
 | Tanque de Sabão +250 ml (3×) | igual | 150 / 300 / 500 |
 | Tanque de Cera +250 g (2×) | 250 → 500 → 750 g | 120 / 250 |
 | Tanque de Thinner +250 ml (2×) | 250 → 500 → 750 ml | 150 / 300 |
 | **Thinner** (ferramenta) | libera Dissolver + Raspar | 300 |
 | **Cortador** (ferramenta, **[DECIDIR]** se é comprado) | libera Cortar + Soprar | 200 |
-| **Água plus** | mancha encardida comum sai em **1 passada** do pano molhado, sem vai e volta (igual ao Sabão plus) | 350 |
-| **Sabão plus** | mancha encardida comum sai em **1 passada** em vez de 2; no tapete não muda nada | 400 |
-| **Cortador plus** (lâmina afiada) | o corte de hoje é o nível 1; o plus corta uma área **um pouco maior** (lâminas mais para fora) e mais limpo | 350 |
-| **Thinner plus** | dissolve tinta seca em **1 passada**, e a espátula raspa com mais facilidade | 350 |
-| **Secador turbo** | esquenta com o uso e seca em volta e à frente (abaixo) | 400 |
-| **Politriz maior** (3 níveis) | a boina da politriz começa quase do tamanho do robô (raio ~0,18 m) e cresce a cada nível: 0,20 → 0,212 (o tamanho de hoje) → 0,25 m. `RobotPolishSkirt.RADIUS` vira valor por nível | 150 / 250 / 400 |
-| **Lanterna** (níveis) **[DECIDIR]** | luz do robô para lugares escuros (R3). Bateria gasta enquanto acesa; níveis = mais alcance e bateria. Recarga paga ou grátis na estação? (`RobotLights.on_battery_empty()`) | (200 / 350) |
+| **Água Plus** — compra única | mancha encardida comum sai em **1 passada** do pano molhado | 400 |
+| **Bocal mais largo** (2 níveis) | o aspirador (sempre ligado) pega **7%** além do corpo; nível 1: **11%**, nível 2: **15%** | 150 / 300 |
+| **Sabão Plus (antialérgico)** — compra única | é o antialérgico (o cliente alérgico **precisa** dele); gasta **40% menos** e tira óleo em **1 passada**. O esfregar em si não tem upgrade | 450 |
+| **Cera Plus** — compra única (a cera só tem 1 Plus) | gasta **40% menos** cera | 400 |
+| **Politriz maior** (2 níveis) | a boina pole **+10%** / **+20%** mais larga | 150 / 300 |
+| **Cortador Plus** — compra única | corte **limpo**: uma passada derruba a grama, sem tufos embaixo do robô (o alcance agora é o outro eixo) | 400 |
+| **Lâminas e sopro mais longe** (2 níveis) | lâmina 1,15 → **1,27** → **1,4** × o corpo; o Soprar empurra **+25%** / **+50%** mais longe | 150 / 300 |
+| **Secador Plus** — compra única | seca **1,8×** mais rápido, e a área quente parada cresce **1,8×** mais rápido | 450 |
+| **Secador mais largo** (2 níveis) | parado, a área quente (com o degradê suave) chega a 2× o corpo; nível 1: **2,5×**, nível 2: **3×** | 150 / 300 |
+| **Thinner Plus** — compra única (inclui a espátula melhor) | tinta seca sai em **1 passada** (3× mais forte) e a espátula raspa chiclete/fita/tinta **2,5×** mais rápido. Não existe upgrade separado de espátula | 500 |
+| **Lanterna melhor** — compra única | a lanterna começa fraca: 55% do brilho, 60% do alcance, cone 75% e uma "engasgada" de vez em quando (cai e volta com mola, a cada 2,5–6 s; com bateria abaixo de 20%, bem mais vezes). Com ela: brilho, alcance e cone cheios, sem piscar | 450 |
+| **Bateria maior** — compra única | a bateria da lanterna dura **45 s** acesa; com ela, **120 s**. Recarrega na base (cheia em 4 s, grátis). Vazia: apaga com o som de "vazio" | 250 |
 | **Saia de LED** | anel de luz em volta da base, só visual (`RobotLights.set_led`) | (150) |
-| **Cera plus** **[DECIDIR]** | sugestão: só os tanques. Alternativa: encera mais largo e o polimento fica espelhado mais rápido | (350) |
+
+### Melhorias por ferramenta (decisão do Matheus, números chutados)
+
+Toda ferramenta tem **dois** upgrades: o **Plus** (qualidade, compra única, faixa 3: 400–500) e um **segundo eixo** (capacidade ou alcance) em **2–3 níveis** baratos (faixas 1–2: 120–150, depois 250–300; os tanques de Água/Sabão têm um 3º nível de 500). Os níveis mudam pouco por vez para o jogador sentir sem quebrar o jogo; o Plus muda o jeito de usar.
+
+| Ferramenta | Plus (compra única) | Segundo eixo (níveis) |
+|---|---|---|
+| Água | Água Plus 400 | Tanque 150/300/500 · Bocal mais largo 150/300 |
+| Sabão | Sabão Plus (antialérgico) 450 | Tanque 150/300/500 |
+| Cera | Cera Plus 400 | Tanque 120/250 · Politriz maior 150/300 |
+| Cortador | Cortador Plus 400 | Lâminas e sopro mais longe 150/300 |
+| Secador | Secador Plus 450 | Secador mais largo 150/300 |
+| Thinner (300) | Thinner Plus 500 | Tanque 150/300 |
+| Lanterna | Lanterna melhor 450 | Bateria maior 250 |
+
+Código: `Economy.SHOP` (ids com `"lv": true` gravam o nível em `Robot.levels`), `Robot.upgrade_lv()`, `vacuum_reach()`, `mow_reach()`, `blow_reach()`, `polish_reach()`, `dryer_k()`, `scrape_k()`; teste `contract_extras_check.gd`.
+
+#### Caixas
 
 | Caixas | Preço |
 |---|---|
