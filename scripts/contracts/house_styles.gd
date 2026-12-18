@@ -74,6 +74,13 @@ const SETS := {
 		"decor": ["bathroom/plant", "bathroom/towel_blue"], "open_kitchen": 0.8, "sofa": [&"sofa_l", &"sofa_2"], "tv": "media", "armchair": 0.2,
 		"dirt_extra": [&"areia"],
 	},
+	&"oficina_tapetes": {
+		"label": "Oficina de tapetes",  # the rug collector's washing workshop (HouseGen._workshop): white, bright, clean, a light epoxy
+		# floor with a drain grid (FloorVariants, arte-pbr)
+		"floors": {"sala": ["epoxi_oficina_ralo"], "fora": ["Concrete034"]},
+		"wall": Color(0.97, 0.97, 0.96), "trim": Color(0.82, 0.84, 0.86), "palette": &"ceu",
+		"rugs": [], "decor": [], "open_kitchen": 0.0, "sofa": [&"sofa_2"], "tv": "pequena", "armchair": 0.0,
+	},
 }
 
 ## Kid rooms decorate by age/gender on top of the house style (planos/casas_procedurais.md).

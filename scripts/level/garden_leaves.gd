@@ -163,7 +163,7 @@ func _physics_process(delta: float) -> void:
 	var suck := _robot.suction_fx.amount() if _robot.suctioning and _robot.suction_fx else 0.0
 	var fwd := -_robot.global_basis.z
 	fwd = Vector3(fwd.x, 0, fwd.z).normalized()
-	var reach := BlowerFX.REACH
+	var reach: float = _robot.blow_reach() if _robot else BlowerFX.REACH  # farther with "Lâminas e sopro mais longe"
 	var space := get_world_3d().direct_space_state
 	var rv := Vector3(_robot.velocity.x, 0, _robot.velocity.z)
 	var dirty := false

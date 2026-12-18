@@ -15,6 +15,8 @@ const BED_LIFT := 0.17
 const ROLES := {
 	"Furn_mint": &"estofado", "Furn_yellow": &"almofada", "Furn_wood": &"madeira", "Furn_wood_dk": &"pes",
 	"Furn_lilac": &"coberta", "Furn_lilac_lt": &"coberta_clara", "Furn_pink": &"travesseiro", "Furn_cream": &"colchao",
+	"Furn_blanket": &"coberta", "Furn_blanket_fold": &"coberta_clara",  # the new beds (blanket mesh + turned-down band)
+	"Furn_handle": &"puxador", "Furn_eletro": &"eletro", "Furn_eletro_tampo": &"eletro_tampo",  # no palette colour yet: they keep their own
 }
 ## Palettes: role -> colour. Roles left out keep the piece's own colour.
 const PALETTES := {
@@ -69,6 +71,10 @@ static func apply_palette(root: Node, pal: Dictionary) -> void:
 		elif src is BaseMaterial3D and not (src as BaseMaterial3D).emission_enabled:
 			var mat := (src as BaseMaterial3D).duplicate() as BaseMaterial3D
 			mat.albedo_color = col
+			if role == &"coberta" or role == &"coberta_clara":  # the blanket sheen (human): soft fresnel rim, the glTF import drops it
+				mat.rim_enabled = true
+				mat.rim = 0.5
+				mat.rim_tint = 0.5
 			m.material_override = mat
 
 

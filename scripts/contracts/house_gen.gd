@@ -97,6 +97,21 @@ const PIECES := {
 
 ## Width ranges (m, along the band) per room kind.
 const WIDTH := {&"sala": [3.0, 4.5], &"cozinha": [2.5, 3.5], &"banheiro": [1.5, 1.5], &"quarto": [2.5, 3.5]}  # small bathroom, roomy kitchen (human)
+## Size tiers (human: "casas extremamente pequenas, pequenas normais, médias, grandes"). Per tier: the back
+## band's width range, the band depths, the bedrooms (and the chance of the second), the chance of an open
+## kitchen, and the room widths (on the 0.5 grid). micro = a kitnet: one small bedroom, an open kitchenette.
+## enorme (human, 18/12): bigger than G, two more bedrooms, a big sala, two bathrooms, a deeper yard.
+const TIERS := {
+	"micro": {"bw": [4.0, 6.5], "depth": [2.5, 2.5], "beds": [1, 1], "beds_p": 0.0, "open": 1.0, "front_p": 0.6, "front_max": 2,
+		"width": {&"sala": [2.0, 4.0], &"cozinha": [2.0, 2.5], &"banheiro": [2.0, 2.0], &"quarto": [2.5, 2.5]}},
+	"pequena": {"bw": [5.5, 8.0], "depth": [2.5, 3.0], "beds": [1, 2], "beds_p": 0.65, "open": 0.35, "width": WIDTH},
+	"media": {"bw": [7.5, 10.5], "depth": [3.0, 3.5], "beds": [2, 3], "beds_p": 0.5, "open": 0.35,
+		"width": {&"sala": [3.5, 5.0], &"cozinha": [3.0, 3.5], &"banheiro": [1.5, 2.0], &"quarto": [2.5, 3.5]}},
+	"grande": {"bw": [10.0, 15.0], "depth": [3.5, 4.0], "beds": [3, 4], "beds_p": 0.4, "open": 0.35, "front_p": 0.4, "front_max": 3,
+		"width": {&"sala": [4.5, 6.0], &"cozinha": [3.0, 4.0], &"banheiro": [2.0, 2.0], &"quarto": [3.0, 4.0]}},
+	"enorme": {"bw": [15.0, 21.0], "depth": [4.0, 4.5], "beds": [5, 6], "beds_p": 0.5, "open": 0.35, "front_p": 0.45, "front_max": 5, "baths": 2, "yard": 3.0,
+		"width": {&"sala": [6.0, 8.0], &"cozinha": [3.5, 4.5], &"banheiro": [2.0, 2.5], &"quarto": [3.0, 4.0]}},
+}
 
 ## Dirt tags -> what the house gets (see _dirt).
 const CAKED_TAGS := [&"lama", &"pegadas", &"po_grosso", &"teia", &"papinha"]
@@ -117,11 +132,19 @@ static func build(c: Dictionary) -> Dictionary:
 	var hs := int(c.get("house_seed", c.get("seed", 0)))
 	var cs := int(c.get("seed", 0))
 	var cl := apply_events(c)
+	if cl.get("type", &"") == &"colecao_tapetes" and not (cl.get("rugs", []) as Array).is_empty():
+		return _workshop(cl)  # the rug collector: a washing workshop, not a house
 	# the house seed's own plan first; a family it cannot hold (a bed for each child, a crib for the
 	# baby: hard rules) moves to a neighbouring house (human: furniture matches the household)
-	for k in HOUSE_SWAPS:
-		var seed_k := hs if k == 0 else hash([hs, "outra casa", k])
-		var out := _build_in(cl, seed_k, cs)
+	var tier := _tier(cl)
+	for k in HOUSE_SWAPS * 2:
+		if k == HOUSE_SWAPS:
+			if not tier in ["micro", "enorme"]:
+				break
+			tier = "pequena" if tier == "micro" else "grande"  # no kitnet (or huge plan) holds this one: the next size
+		var kk := k % HOUSE_SWAPS
+		var seed_k := hs if kk == 0 else hash([hs, "outra casa", kk])
+		var out := _build_in(cl, seed_k, cs, tier)
 		if not out.is_empty():
 			if k > 0:
 				push_warning("HouseGen: house %d too small for client %d, built house %d" % [hs, cs, seed_k])
@@ -133,8 +156,8 @@ static func build(c: Dictionary) -> Dictionary:
 const HOUSE_SWAPS := 4  ## other houses tried when the house seed's own cannot hold the family
 
 
-static func _build_in(cl: Dictionary, hs: int, cs: int) -> Dictionary:
-	var base := plan_for(hs)
+static func _build_in(cl: Dictionary, hs: int, cs: int, tier: String) -> Dictionary:
+	var base := plan_for(hs, tier)
 	if base.is_empty():
 		push_warning("HouseGen: no plan after %d tries (house seed %d)" % [TRIES, hs])
 		return {}
@@ -152,16 +175,21 @@ static func _build_in(cl: Dictionary, hs: int, cs: int) -> Dictionary:
 	return {}
 
 
-## The plan of a house seed: always the same for the same seed, whoever lives there.
-static func plan_for(house_seed: int) -> Dictionary:
-	_rng.seed = hash([house_seed, "casa"])
+## The plan of a house seed and size tier: always the same for the same pair, whoever lives there.
+static func plan_for(house_seed: int, tier := "pequena") -> Dictionary:
+	var tt: Dictionary = TIERS[tier]
+	_rng.seed = hash([house_seed, "casa"]) if tier == "pequena" else hash([house_seed, "casa", tier])
 	for t in TRIES:
-		var beds := 2 if _rng.randf() < 0.65 else 1
+		var beds: int = tt.beds[0]
+		if int(tt.beds[1]) > beds and _rng.randf() < float(tt.beds_p):
+			beds += 1
 		var specs: Array = [{"kind": &"sala", "sub": &"", "name": "Sala"}, {"kind": &"cozinha", "sub": &"", "name": "Cozinha"},
 			{"kind": &"banheiro", "sub": &"", "name": "Banheiro"}, {"kind": &"quarto", "sub": &"", "name": "Quarto"}]
-		if beds == 2:
-			specs.append({"kind": &"quarto", "sub": &"", "name": "Quarto 2"})
-		var plan := _try_plan(specs, _rng.randf() < 0.35)
+		for i in range(2, beds + 1):
+			specs.append({"kind": &"quarto", "sub": &"", "name": "Quarto %d" % i})
+		if int(tt.get("baths", 1)) > 1:
+			specs.append({"kind": &"banheiro", "sub": &"", "name": "Banheiro 2"})
+		var plan := _try_plan(specs, _rng.randf() < float(tt.open), tier)
 		if plan.is_empty():
 			continue
 		for r: Dictionary in plan.rooms:
@@ -176,7 +204,10 @@ static func plan_for(house_seed: int) -> Dictionary:
 		trial.house_seed = house_seed
 		trial.client_seed = house_seed
 		trial.attempt = 0
-		var tc := apply_events(ContractCatalog.generate(house_seed, {"size": "P"}))
+		var tc := apply_events(ContractCatalog.generate(house_seed, {"size": {"media": "M", "grande": "G", "enorme": "G"}.get(tier, "P")}))
+		if tier == "micro":  # a kitnet is for one person
+			tc.household = &"solteiro"
+			tc.rooms.kids = []
 		_assign_rooms(tc, trial)
 		var state := _rng.state
 		var furnished := _furnish(tc, trial)
@@ -288,6 +319,24 @@ static func _assign_rooms(c: Dictionary, plan: Dictionary) -> void:
 		main.cribs = babies.size()
 		main.extra_beds = older.size()
 		main.kids = older
+	# the bigger tiers' extra bedrooms (media, grande): a student each, else a guest room or an office
+	for i in range(2, quartos.size()):
+		var q: Dictionary = quartos[i]
+		if hh == &"estudantes":
+			q.sub = &"solteiro"
+			q.name = "Quarto %d" % (i + 1)
+		else:
+			q.sub = &"escritorio" if cr.randf() < 0.5 else &"hospedes"
+			q.name = "Escritório" if q.sub == &"escritorio" else "Quarto de hóspedes"
+	var seen := {}  # room names stay unique (the entry, the reports and the labels find rooms by name)
+	for q: Dictionary in quartos:
+		var nm: String = q.name
+		var k2 := 2
+		while seen.has(nm):
+			nm = "%s %d" % [q.name, k2]
+			k2 += 1
+		seen[nm] = true
+		q.name = nm
 
 
 ## A room's own furniture stream: house, client, the room, its re-rolls (events) and the furnish attempt.
@@ -298,17 +347,18 @@ static func _room_seed(plan: Dictionary, c: Dictionary, key: String) -> int:
 # --- rooms ---------------------------------------------------------------------------------------
 
 ## One try at the plan: bands, widths, rects, rules, doors. {} when a rule fails.
-static func _try_plan(specs: Array, open_k: bool) -> Dictionary:
+static func _try_plan(specs: Array, open_k: bool, tier := "pequena") -> Dictionary:
+	var tt: Dictionary = TIERS[tier]
 	var front: Array = []
 	var back: Array = []
 	for s: Dictionary in specs:
 		if s.kind == &"sala":
 			front.append(s)
-		elif _rng.randf() < (0.3 if s.kind == &"cozinha" and not open_k else 0.25):
+		elif _rng.randf() < float(tt.get("front_p", 0.3 if s.kind == &"cozinha" and not open_k else 0.25)):
 			front.append(s)
 		else:
 			back.append(s)
-	if back.is_empty() or front.size() > 2:
+	if back.is_empty() or front.size() > int(tt.get("front_max", 2)):
 		return {}
 	front = _shuffled(front)
 	back = _shuffled(back)
@@ -318,23 +368,23 @@ static func _try_plan(specs: Array, open_k: bool) -> Dictionary:
 	var wb := 0.0
 	var widths := {}
 	for s: Dictionary in back:
-		var w := _width(s)
+		var w := _width(s, tier)
 		widths[s.name] = w
 		wb += w
-	if wb < 5.5 or wb > 8.0:
+	if wb < float(tt.bw[0]) or wb > float(tt.bw[1]):
 		return {}
 	var wf := 0.0
 	for s: Dictionary in front:
 		if s.kind != &"sala":
-			var w := _width(s)
+			var w := _width(s, tier)
 			widths[s.name] = w
 			wf += w
 	var ws := wb - wf
-	if ws < WIDTH[&"sala"][0] or ws > WIDTH[&"sala"][1] + 0.5:
+	if ws < float(tt.width[&"sala"][0]) or ws > float(tt.width[&"sala"][1]) + 0.5:
 		return {}
 	widths["Sala"] = ws
-	var db: float = [2.5, 3.0][_rng.randi() % 2]
-	var df: float = [2.5, 3.0][_rng.randi() % 2]
+	var db: float = tt.depth[_rng.randi() % 2]
+	var df: float = tt.depth[_rng.randi() % 2]
 	var W := wb
 	var D: float = db + df
 	var rooms: Array = []
@@ -346,7 +396,7 @@ static func _try_plan(specs: Array, open_k: bool) -> Dictionary:
 	for s: Dictionary in front:
 		rooms.append(_room(s, Rect2(x, -D * 0.5 + db, widths[s.name], df), 1))
 		x += widths[s.name]
-	var plan := {"w": W, "d": D, "rooms": rooms, "open_k": open_k}
+	var plan := {"w": W, "d": D, "rooms": rooms, "open_k": open_k, "tier": tier}
 	var sala := _find(plan, &"sala")
 	var cozinha := _find(plan, &"cozinha")
 	var banho := _find(plan, &"banheiro")
@@ -375,8 +425,8 @@ static func _shuffled(a: Array) -> Array:
 	return out
 
 
-static func _width(s: Dictionary) -> float:
-	var rg: Array = WIDTH[s.kind]
+static func _width(s: Dictionary, tier := "pequena") -> float:
+	var rg: Array = TIERS[tier].width[s.kind]
 	var lo: float = rg[0]
 	var hi: float = rg[1]
 	var steps := int(round((hi - lo) / 0.5))
@@ -1170,7 +1220,7 @@ static func _extent(r: Rect2, d: Vector2) -> float:
 static func _cozinha(c: Dictionary, plan: Dictionary, r: Dictionary, st: Dictionary) -> bool:
 	# the full kitchen is a hard rule (a fridge or a frigobar, a sink, a stove); tiny and small houses may use
 	# the compact pieces (blender-robo 18/12: frigobar, 2-burner stove with an oven)
-	var compact: float = {"micro": 1.0, "pequena": 0.5}.get(_tier(c), 0.0)
+	var compact: float = {"micro": 1.0, "pequena": 0.5}.get(String(plan.get("tier", _tier(c))), 0.0)
 	var fridge := "kitchen/fridge"
 	if _rng.randf() < compact:
 		fridge = "eletro:frigobar_retro" if _rng.randf() < 0.5 else "eletro:frigobar_cubo"
@@ -1755,12 +1805,13 @@ static func _to_level(c: Dictionary, plan: Dictionary) -> Dictionary:
 	var yex := {"grass": true} if yard == "Grass004" else ({"soil": true, "clean": true} if yard == "Ground037" else {})
 	if c.get("type", &"") == &"tapete":
 		yex["clean"] = true
-	rooms.append(_row(yard, ynames.get(yard, "Entrada"), Rect2(-W * 0.5, D * 0.5, W, YARD_D), yex))
+	var yd: float = float(TIERS.get(String(plan.get("tier", "pequena")), {}).get("yard", YARD_D))
+	rooms.append(_row(yard, ynames.get(yard, "Entrada"), Rect2(-W * 0.5, D * 0.5, W, yd), yex))
 	# walls: room edges, the front wall with the front door, the yard's edges
 	var parts: Array = plan.walls.duplicate()  # (house.gd closes the joints: _end_overlap)
 	parts.append([Vector2(-W * 0.5, D * 0.5), Vector2(W * 0.5, D * 0.5), [plan.front_door]])
-	parts.append([Vector2(-W * 0.5, D * 0.5), Vector2(-W * 0.5, D * 0.5 + YARD_D), []])
-	parts.append([Vector2(-W * 0.5, D * 0.5 + YARD_D), Vector2(W * 0.5, D * 0.5 + YARD_D), []])
+	parts.append([Vector2(-W * 0.5, D * 0.5), Vector2(-W * 0.5, D * 0.5 + yd), []])
+	parts.append([Vector2(-W * 0.5, D * 0.5 + yd), Vector2(W * 0.5, D * 0.5 + yd), []])
 	# windows: the style's family (WallLayout, fase1 18/12), on the tall walls, over each room touching them,
 	# off the pieces that reach the sill (fridge, bunk bed; a tall window starts low)
 	var ws: Dictionary = _window_style(c, vrng)
@@ -1780,14 +1831,14 @@ static func _to_level(c: Dictionary, plan: Dictionary) -> Dictionary:
 	var top: Dictionary = plan.get("top", {})
 	return {
 		"seed": c.get("seed", 0), "style": c.style, "wall": st.get("wall", TestRoom.WALL), "trim": st.get("trim", TestRoom.TRIM),
-		"palette": st.get("palette", &"menta"), "house_w": W, "house_d": D, "yard_d": YARD_D, "rooms": rooms, "partitions": parts,
+		"palette": st.get("palette", &"menta"), "house_w": W, "house_d": D, "yard_d": yd, "rooms": rooms, "partitions": parts,
 		"props": props, "furniture": furniture, "boxes": boxes, "puddles": plan.puddles, "rugs": plan.rugs,
 		"stuck_spots": plan.stuck, "toy_spots": plan.toys, "dock_pos": plan.dock, "dock_yaw": plan.dock_yaw,
 		"start": Vector3(plan.start.x, 0, plan.start.y), "back_windows": back_w, "left_windows": left_w, "top": top,
 		"plan": plan.rooms.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "kind": r.kind, "sub": r.sub, "rect": r.rect}),
 		"pet": plan.get("pet", {}),
 		"entry": _entry_out(plan),
-		"appliances": appliances, "tier": _tier(c),
+		"appliances": appliances, "tier": plan.get("tier", "pequena"),
 		"window_style": ws,
 		"grass": rooms.any(func(row: Array) -> bool: return (row[6] as Dictionary).get("grass", false)),  # (the mowing extra needs it)
 		"links": plan.links, "dark": c.get("dark", false),
@@ -1805,6 +1856,9 @@ static func _row(fid: String, name: String, rect: Rect2, ex: Dictionary) -> Arra
 			tile = f[2]
 			speed = f[3]
 			poro = f[4]
+	if FloorVariants.INFO.has(fid):  # the variant ids (FloorVariants): [label, tile m, porosity]
+		tile = float(FloorVariants.INFO[fid][1])
+		poro = float(FloorVariants.INFO[fid][2])
 	if fid == "azulejo_branco":
 		tile = 1.0
 		poro = 0.1
@@ -1859,10 +1913,6 @@ static func _entry_out(plan: Dictionary) -> Dictionary:
 	return {"pos": Vector3(-plan.w * 0.5, 0, en.t), "yaw": 90.0, "wall": true}
 
 
-## The house size tier from the contract: micro (kitnet), pequena (P, today's houses), media (M), grande (G).
-## Only the kitchen pieces read it for now (the plans are all P-sized).
-static func _tier(c: Dictionary) -> String:
-	return {"PP": "micro", "P": "pequena", "M": "media", "G": "grande"}.get(String(c.get("size", "P")), "pequena")
 
 
 ## The window family by style (WallLayout.WINDOW_SHAPES / MULLIONS / FRAMES): [shapes, mullions, frame].
@@ -1875,6 +1925,7 @@ const WINDOWS := {
 	&"gotica": [[&"tall"], &"grid", &"black"],
 	&"rustica": [[&"square", &"classic"], &"cross", &"oak"],
 	&"praia": [[&"big", &"square"], &"none", &"white"],
+	&"oficina_tapetes": [[&"wide"], &"none", &"white"],
 }
 static func _window_style(c: Dictionary, vr: RandomNumberGenerator) -> Dictionary:
 	var w: Array = WINDOWS.get(StringName(c.get("style", &"")), [])
@@ -1882,3 +1933,147 @@ static func _window_style(c: Dictionary, vr: RandomNumberGenerator) -> Dictionar
 		return {}  # the classic window
 	var shapes: Array = w[0]
 	return {"shape": shapes[vr.randi() % shapes.size()], "mullions": w[1], "frame": w[2]}
+
+
+## The house size tier from the contract: micro (a kitnet), pequena (P), media (M), grande (G). A P job for
+## one person with no kids is a kitnet half the time (by its seed); "PP" asks for one outright.
+static func _tier(c: Dictionary) -> String:
+	var size := String(c.get("size", "P"))
+	if size == "PP":
+		return "micro"
+	if size == "M":
+		return "media"
+	if size == "GG":
+		return "enorme"
+	if size == "G":
+		return "grande"
+	var rooms: Dictionary = c.get("rooms", {})
+	var alone: bool = c.get("household", &"") in [&"solteiro", &"artista", &"domino", &"colecionador", &"colecionador_vasos"]
+	if alone and (rooms.get("kids", []) as Array).is_empty() and int(rooms.get("bedrooms", 1)) <= 1 and absi(hash([int(c.get("seed", 0)), "kitnet"])) % 2 == 0:
+		return "micro"
+	return "pequena"
+
+
+# --- the rug workshop (colecao_tapetes) ----------------------------------------------------------
+
+## The rug collector's job is not a house (human, 18/12): a rug-washing workshop like the YouTube rug
+## cleaning garages: one big bright room, white walls, a light floor, the contract's rugs laid on it as a
+## mosaic with even gaps (every gap >= SHOP_GAP: the robot drives between them without the hop module).
+const SHOP_GAP := 0.5            ## rug to rug and rug to wall (>= RUG_GAP)
+const SHOP_STRIP := 0.8          ## extra floor along the back and left walls: the entry door and the dock
+const SHOP_STYLE := &"oficina_tapetes"  ## a HouseStyles set (the coordinator's); missing -> OFICINA below
+const OFICINA := {"label": "Oficina de tapetes", "floors": {"sala": ["cimento_queimado"], "fora": ["Concrete034"]},
+	"wall": Color(0.97, 0.97, 0.96), "trim": Color(0.82, 0.84, 0.86), "palette": &"ceu"}
+
+
+static func _workshop(c: Dictionary) -> Dictionary:
+	c = c.duplicate()
+	if HouseStyles.SETS.has(SHOP_STYLE):
+		c.style = SHOP_STYLE  # its floors and windows (_to_level reads c.style)
+	var specs: Array = c.get("rugs", [])
+	var hs := int(c.get("house_seed", c.get("seed", 0)))
+	_rng.seed = hash([hs, "oficina"])
+	# the room: the width whose mosaic gives a pleasant room (about 3:2, not too big)
+	var best := {}
+	var best_score := INF
+	var w := 4.0
+	while w <= 20.0:
+		var m := _mosaic(specs, w - SHOP_STRIP - WALL_CLEAR * 2.0)
+		if not m.is_empty():
+			var D := maxf(4.0, ceilf((float(m.h) + SHOP_STRIP + WALL_CLEAR * 2.0) * 2.0) * 0.5)
+			var score := absf(w / D - 1.5) + 0.012 * w * D
+			if score < best_score:
+				best_score = score
+				best = {"w": w, "d": D, "m": m}
+		w += 0.5
+	if best.is_empty():
+		push_warning("HouseGen: no workshop holds the rugs of client %d" % int(c.get("seed", 0)))
+		return {}
+	var W: float = best.w
+	var D: float = best.d
+	var room := _room({"kind": &"sala", "sub": &"oficina", "name": "Oficina"}, Rect2(-W * 0.5, -D * 0.5, W, D), 0)
+	var plan := {"w": W, "d": D, "rooms": [room], "open_k": false, "tier": _tier(c), "walls": [], "links": [],
+		"house_seed": hs, "client_seed": int(c.get("seed", 0)), "attempt": 0}
+	if not _dock(plan):
+		return {}
+	var st: Dictionary = HouseStyles.SETS.get(SHOP_STYLE, OFICINA)
+	plan.style_set = st
+	plan.rugs = []
+	plan.stuck = []
+	plan.puddles = []
+	plan.toys = []
+	plan.pet = {}
+	room.extra = {"clean": true}  # (a light, clean floor: the rugs are the job)
+	# the mosaic: rows spread evenly over the floor past the strip; in each row, even gaps
+	var x0 := -W * 0.5 + SHOP_STRIP + WALL_CLEAR
+	var z0 := -D * 0.5 + SHOP_STRIP + WALL_CLEAR
+	var iw := W - SHOP_STRIP - WALL_CLEAR * 2.0
+	var ih := D - SHOP_STRIP - WALL_CLEAR * 2.0
+	var rows: Array = best.m.rows
+	var gz := (ih - float(best.m.h) + SHOP_GAP * (rows.size() + 1)) / float(rows.size() + 1)
+	var out: Array = []
+	var z := z0 + gz
+	for row: Dictionary in rows:
+		var used := 0.0
+		for it: Array in row.items:
+			used += (it[1] as Vector2).x
+		var gx := (iw - used) / float(row.items.size() + 1)
+		var x := x0 + gx
+		for it: Array in row.items:
+			var fp: Vector2 = it[1]
+			var spec: Dictionary = (specs[it[0]] as Dictionary).duplicate()
+			spec["pos"] = Vector3(x + fp.x * 0.5, 0.0, z + float(row.h) * 0.5)
+			spec["yaw"] = it[2]
+			out.append(spec)
+			x += fp.x + gx
+		z += float(row.h) + gz
+	var lvl := _to_level(c, plan)
+	lvl.rooms[0] = _row((st.floors.sala as Array)[0], "Oficina", room.rect, room.extra)  # (the fallback set is not in HouseStyles)
+	lvl.rooms[1] = _row((st.floors.fora as Array)[0], "Pátio", lvl.rooms[1][2], {"clean": true})
+	lvl.wall = st.wall
+	lvl.trim = st.trim
+	lvl.contract_rugs = out
+	lvl.workshop = true
+	# hooks for the workshop props (no models yet: Blender is queued): [name, pos, yaw]. A roll-up door in
+	# the front wall, the hose and the squeegee rack on the right wall, the hanging rail high on the back wall.
+	var fx: float = plan.front_door
+	lvl.shop_props = [
+		["Prop_RollDoor", Vector3(fx, 0.0, D * 0.5), 180.0],
+		["Prop_Hose", Vector3(W * 0.5 - 0.1, 0.0, -D * 0.5 + 0.9), -90.0],
+		["Prop_SqueegeeRack", Vector3(W * 0.5 - 0.1, 0.0, 0.3), -90.0],
+		["Prop_Rail", Vector3(0.0, 1.7, -D * 0.5 + 0.1), 0.0],
+	]
+	return lvl
+
+
+## Rows of rugs for a floor `iw` wide: [{h, items: [[rug index, footprint (as laid), yaw]]}], h = rows' heights
+## plus SHOP_GAP between and round them. Deepest rugs first (rows of alike depth); a rug longer than the
+## floor turns 90 degrees. {} when one never fits.
+static func _mosaic(specs: Array, iw: float) -> Dictionary:
+	var items: Array = []
+	for i in specs.size():
+		var fp := Rug.footprint(specs[i])
+		var yaw := 0.0
+		if fp.x + SHOP_GAP * 2.0 > iw:
+			fp = Vector2(fp.y, fp.x)
+			yaw = 90.0
+		if fp.x + SHOP_GAP * 2.0 > iw:
+			return {}
+		items.append([i, fp, yaw])
+	items.sort_custom(func(a: Array, b: Array) -> bool: return (a[1] as Vector2).y > (b[1] as Vector2).y or ((a[1] as Vector2).y == (b[1] as Vector2).y and int(a[0]) < int(b[0])))
+	var rows: Array = []
+	var cur := {"h": 0.0, "items": [], "w": SHOP_GAP}
+	for it: Array in items:
+		var fp: Vector2 = it[1]
+		if not cur.items.is_empty() and float(cur.w) + fp.x + SHOP_GAP > iw:
+			rows.append(cur)
+			cur = {"h": 0.0, "items": [], "w": SHOP_GAP}
+		cur.items.append(it)
+		cur.w = float(cur.w) + fp.x + SHOP_GAP
+		cur.h = maxf(float(cur.h), fp.y)
+	if not cur.items.is_empty():
+		rows.append(cur)
+	var h := SHOP_GAP
+	for r: Dictionary in rows:
+		h += float(r.h) + SHOP_GAP
+	return {"rows": rows, "h": h}

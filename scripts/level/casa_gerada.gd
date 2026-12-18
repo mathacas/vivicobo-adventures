@@ -162,6 +162,17 @@ func _build_house_toys() -> void:
 		_blockout_label(toy_spots[i], 0.25 + 0.12 * i, "Brinquedo")
 	for ap: Dictionary in data.get("appliances", []):
 		_appliance(ap)
+	for spec: Dictionary in data.get("contract_rugs", []):  # the rug collector's rugs (HouseGen._workshop: the mosaic)
+		var rug := Rug.make(spec)
+		rug.position = spec.pos
+		rug.rotation.y = deg_to_rad(float(spec.yaw))
+		add_child(rug)
+	for p: Array in data.get("shop_props", []):  # the workshop's prop hooks (HouseGen._workshop): Blender models go here
+		var mk := Marker3D.new()
+		mk.name = p[0]
+		mk.position = p[1]
+		mk.rotation.y = deg_to_rad(float(p[2]))
+		add_child(mk)
 	_entry_door()
 	_room_fill_lights()
 

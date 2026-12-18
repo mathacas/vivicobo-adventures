@@ -18,6 +18,8 @@ var _fails := PackedStringArray()
 func _initialize() -> void:
 	_data_rules()
 	_spawn_rules()
+	_tier_rules()
+	_workshop_rules()
 	for s: int in SEEDS:
 		await _reach(s)
 	print("RESULTADO: %s" % ("ok" if _fails.is_empty() else "%d falhas" % _fails.size()))
@@ -36,6 +38,8 @@ func _data_rules() -> void:
 			_check(str(HouseGen.build(ContractCatalog.generate(s, {"size": "P"}))) == str(d), "seed %d: mesma semente, mesma casa" % s)
 		_tall_rule(s, d)
 		_household_rules(c, d)
+		if d.get("workshop", false):
+			continue  # the rug collector's workshop is not a house (_workshop_rules)
 		var plan: Array = d.plan
 		var sala: Rect2
 		var coz: Rect2
@@ -87,11 +91,14 @@ func _data_rules() -> void:
 			if d.is_empty():
 				_check(false, "casa %d, cliente %d: não mobiliou" % [hs, cl])
 				continue
+			if d.get("workshop", false):
+				continue
 			var shell := str([d.plan.map(func(r: Dictionary) -> Rect2: return r.rect), d.partitions, d.dock_pos, d.house_w, d.house_d])
-			if ref.is_empty():
-				ref.shell = shell
+			var tier: String = d.get("tier", "pequena")  # a kitnet client (micro) gets the house seed's kitnet
+			if not ref.has(tier):
+				ref[tier] = shell
 			else:
-				_check(shell == ref.shell, "casa %d: mesma planta com o cliente %d" % [hs, cl])
+				_check(shell == ref[tier], "casa %d: mesma planta com o cliente %d" % [hs, cl])
 
 
 func _reach(s: int) -> void:
@@ -328,6 +335,8 @@ func _tall_rule(s: int, d: Dictionary) -> void:
 const COUPLES := [&"casal", &"familia", &"familia_bebe", &"familia_pet", &"avos"]
 func _household_rules(c: Dictionary, d: Dictionary) -> void:
 	var tag := "contrato %d (%s, %s)" % [c.seed, c.household, c.type]
+	if d.get("workshop", false):
+		return  # the rug collector's workshop: no house (_workshop_rules)
 	var ids := {}
 	for p: Array in d.props:
 		ids[p[0]] = ids.get(p[0], 0) + 1
@@ -340,7 +349,7 @@ func _household_rules(c: Dictionary, d: Dictionary) -> void:
 	for ap: Dictionary in d.get("appliances", []):
 		ids["eletro:" + String(ap.id)] = 1
 	var fridge: bool = ids.has("kitchen/fridge") or ids.has("eletro:frigobar_retro") or ids.has("eletro:frigobar_cubo")
-	var stove: bool = ids.has("kitchen/stove") or ids.has("eletro:fogao_2bocas_forno") or ids.has("eletro:fogao_2bocas_mesa")
+	var stove: bool = ids.has("kitchen/stove") or ids.has("eletro:fogao_2bocas_forno")
 	_check(fridge and ids.has("kitchen/countertop_sink") and stove, "%s: cozinha sem geladeira, pia ou fogão" % tag)
 	if c.get("furniture", "full") == "fixed":
 		return
@@ -368,3 +377,68 @@ func _household_rules(c: Dictionary, d: Dictionary) -> void:
 			if b.id == "berco" and rr.has_point(Vector2(b.pos.x, b.pos.z)):
 				has_bed = true
 		_check(has_bed, "%s: %s sem cama" % [tag, room.name])
+
+
+## Size tiers (human: micro / P / M / G): every tier builds, keeps the hard furnishing rules, and grows.
+func _tier_rules() -> void:
+	var area := {}
+	for size: String in ["PP", "P", "M", "G", "GG"]:
+		var n := 0
+		var built := 0
+		for s in range(1, 41):
+			var c := ContractCatalog.generate(s * 7 + 3, {"size": {"PP": "P", "GG": "G"}.get(size, size)})
+			if size == "GG":
+				c.size = "GG"
+			if size == "PP":
+				c.size = "PP"
+				c.household = &"solteiro"
+				c.rooms.kids = []
+				c.rooms.bedrooms = 1
+			n += 1
+			var d := HouseGen.build(c)
+			if d.is_empty():
+				continue
+			built += 1
+			if d.get("workshop", false):
+				continue  # (the rug collector: _workshop_rules)
+			var want: Array = {"PP": ["micro", "pequena"], "P": ["micro", "pequena"], "M": ["media"], "G": ["grande"], "GG": ["enorme", "grande"]}[String(c.size)]  # (themed jobs set their own size; a kitnet that cannot hold the client is a small house)
+			_check(d.tier in want, "contrato %d: tamanho %s virou %s" % [c.seed, c.size, d.tier])
+			_household_rules(c, d)
+			_tall_rule(c.seed, d)
+			var a: float = float(d.house_w) * float(d.house_d)
+			var t: String = d.tier
+			area[t] = [minf(area.get(t, [999.0, 0.0])[0], a), maxf(area.get(t, [999.0, 0.0])[1], a)]
+		_check(built >= n - 2, "tamanho %s: %d de %d casas" % [size, built, n])
+	print("áreas por tamanho: ", area)
+	_check(area.has("micro") and area.has("grande") and area.micro[1] < area.grande[0], "a casa mínima é menor que a grande")
+	_check(area.has("enorme") and area.grande[1] < area.enorme[1] and area.grande[0] < area.enorme[0], "a casa enorme é maior que a grande")
+
+
+## The rug collector's workshop (HouseGen._workshop): every contract rug laid, inside the room, off the
+## entry strip, and every two rugs at least RUG_GAP apart (the robot drives between them).
+func _workshop_rules() -> void:
+	var n := 0
+	for s in range(1, 61):
+		var c := ContractCatalog.generate(s, {"size": ["P", "M", "G"][s % 3], "type": &"colecao_tapetes"})
+		if c.type != &"colecao_tapetes" or (c.rugs as Array).is_empty():
+			continue
+		n += 1
+		var d := HouseGen.build(c)
+		_check(not d.is_empty() and d.get("workshop", false), "contrato %d: oficina de tapetes não saiu" % s)
+		if d.is_empty():
+			continue
+		_check(d.contract_rugs.size() == c.rugs.size(), "contrato %d: %d de %d tapetes" % [s, d.contract_rugs.size(), c.rugs.size()])
+		_check(d.style == &"oficina_tapetes" and (d.shop_props as Array).map(func(p: Array) -> String: return p[0]) == ["Prop_RollDoor", "Prop_Hose", "Prop_SqueegeeRack", "Prop_Rail"], "contrato %d: estilo e ganchos da oficina" % s)
+		var room := Rect2(-d.house_w * 0.5, -d.house_d * 0.5, d.house_w, d.house_d)
+		var boxes: Array = []
+		for spec: Dictionary in d.contract_rugs:
+			var fp := Rug.footprint(spec)
+			if absf(float(spec.yaw)) > 1.0:
+				fp = Vector2(fp.y, fp.x)
+			var b := Rect2(Vector2(spec.pos.x, spec.pos.z) - fp * 0.5, fp)
+			_check(room.grow(-0.3).encloses(b), "contrato %d: tapete %s fora da oficina" % [s, spec.id])
+			_check(Vector2(d.dock_pos.x, d.dock_pos.z).distance_to(b.get_center()) > fp.length() * 0.5 + 0.3, "contrato %d: tapete %s em cima da base" % [s, spec.id])
+			for o: Rect2 in boxes:
+				_check(not o.grow(HouseGen.RUG_GAP - 0.01).intersects(b), "contrato %d: tapete %s colado em outro" % [s, spec.id])
+			boxes.append(b)
+	_check(n >= 10, "oficina: só %d contratos de tapete" % n)
