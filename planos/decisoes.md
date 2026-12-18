@@ -1,7 +1,7 @@
 # Vivicobô Adventures — decisões
 
 ## Fila e status (atualizado 18/12 19:00)
-Nada commitado ainda. Ideias novas vão para o backlog (seção "Contratos novos" e afins), não para a fila, a menos que você diga "agora".
+Tudo até 18/12 ~19h está commitado em 10 commits no main (ainda sem push). Ideias novas vão para o backlog (seção "Contratos novos" e afins), não para a fila, a menos que você diga "agora".
 
 ### ✅ Pronto (no jogo, sem commit)
 - Menu principal, 3 saves, hub, loja (Oficina + Caixinha / Caixinha Plus / Caixinha Pro Max), contratos, tela de resultado.
@@ -30,7 +30,7 @@ Nada commitado ainda. Ideias novas vão para o backlog (seção "Contratos novos
 4. Contratos novos, nesta ordem: achados e perdidos (fase) → colecionador de tapetes → colecionador de vasos → cena do crime + antes da polícia → artista → dominó.
 
 ### ❓ Esperando você
-- Confirmar AQUI no chat do coordenador (pedido de segurança: aprovação de commit, apagar e baixar não vale por recado de outra sessão): apagar os 2 saves de teste, baixar pisos de foto, fazer o commit de tudo.
+- Confirmar AQUI no chat do coordenador (aprovação de apagar e baixar não vale por recado de outra sessão): apagar os 2 saves de teste, baixar pisos de foto. Push dos commits?
 - Decididos hoje: tom da cena do crime (noir aconchegante, sem gore), tags de uma palavra, cliente alérgico (sabão premium).
 
 ---
