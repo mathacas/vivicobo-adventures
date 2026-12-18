@@ -21,6 +21,9 @@ const GRIT_PULSE := 0.04    # each click is very short, so it reads as a crackle
 const PAINT_STRONG := 0.18   # paint on the wheels: a sticky, unpleasant low judder (human: "vibração ruinzinha")
 const PAINT_WEAK := 0.05
 const PAINT_PICKUP := 0.45  # extra kick the moment the wheels pick paint up
+const SCRUB_WEAK := 0.22    # side brushes scrubbing (SQUARE): bristly
+const SCRUB_STRONG := 0.04
+const DRY_WEAK := 0.1       # Secador blowing: a soft hum
 
 var robot: Robot
 var _t := 0.0
@@ -65,6 +68,11 @@ func _process(delta: float) -> void:
 	_t = TICK
 	var paint := _paint_rumble()
 	if not (waxing or mowing):
+		if robot.scrubbing or robot.polishing or robot.drying or robot.blowing or robot.suctioning:
+			# side brushes: a light bristly buzz with a little jitter; dryer: a smooth soft hum
+			var b := SCRUB_WEAK * (0.75 + 0.25 * _rng.randf()) if (robot.scrubbing or robot.polishing) else DRY_WEAK
+			_send(maxf(b, paint.x), maxf(SCRUB_STRONG if robot.scrubbing else 0.0, paint.y))
+			return
 		if paint != Vector2.ZERO:
 			_send(paint.x, paint.y)
 		return

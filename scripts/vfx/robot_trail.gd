@@ -4,7 +4,7 @@ extends MeshInstance3D
 ## floor, following its path and fading out over `life` seconds (assets/shaders/run_trail.gdshader).
 ## It eases in when the run starts and the tail finishes fading after the run ends.
 
-@export var life := 0.45
+@export var life := 0.32  # ~70% of the original 0.45
 @export var width := 0.34  # visible ~0.3 m: a bit narrower than the robot (0.34 m)
 @export var height := 0.05
 
@@ -12,6 +12,7 @@ var _pts: Array = []  # [position, time]
 var _t := 0.0
 var _mesh := ImmediateMesh.new()
 var _strength := 0.0
+var _tint := Color("#7a55ee")
 
 
 func _ready() -> void:
@@ -22,14 +23,16 @@ func _ready() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://assets/shaders/run_trail.gdshader")
 	material_override = mat
+	set_tint(_tint)
 
 
 ## Call every physics step with the robot's position and whether it is running.
-func feed(pos: Vector3, running: bool, delta: float) -> void:
+## `lift` = the visual body's height above the ground (hop, rug), so the ribbon rises and falls with it.
+func feed(pos: Vector3, running: bool, delta: float, lift := 0.0) -> void:
 	_t += delta
 	_strength = move_toward(_strength, 1.0 if running else 0.0, delta * (6.0 if running else 3.0))
 	if _strength > 0.0:
-		var p := Vector3(pos.x, height, pos.z)
+		var p := Vector3(pos.x, height + lift, pos.z)
 		if _pts.is_empty() or (_pts[0][0] as Vector3).distance_to(p) > 0.02:
 			_pts.push_front([p, _t])
 	while not _pts.is_empty() and _t - (_pts[-1][1] as float) > life:
@@ -61,3 +64,20 @@ func _rebuild() -> void:
 		_mesh.surface_set_uv(Vector2(age, 1.0))
 		_mesh.surface_add_vertex(p - side * w)
 	_mesh.surface_end()
+
+
+## The ribbon wears the skin's body colour (Robot.set_skin calls this).
+func set_tint(c: Color) -> void:
+	_tint = c
+	if material_override != null:
+		(material_override as ShaderMaterial).set_shader_parameter(&"tint", c)
+
+
+func tint() -> Color:
+	return _tint
+
+
+## 1 in the light, lower in the dark (RobotLights eases it): the unshaded streak dims with the room.
+func set_light(k: float) -> void:
+	if material_override is ShaderMaterial:
+		(material_override as ShaderMaterial).set_shader_parameter(&"light_mul", k)

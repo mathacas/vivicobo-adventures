@@ -9,11 +9,24 @@ signal water_changed(water: float, water_max: float)
 
 const RADIUS := 0.17
 const HEIGHT := 0.09
+## Visual body: true = Blender model (RobotModel, assets/models/robot/robot.glb); false = the
+## older procedural lathe body built in _build_body. Collision is the same either way.
+const USE_MODEL := true
+var _model: RobotModel
 
 @export var max_speed := 1.1
 @export var turn_speed := 12.0          ## rad/s (the body turns toward the stick; it drives that way at once)
 @export var run_mult := 1.45            ## speed while RUN is held (human: was too fast at 1.8); vacuums and mops
 var forced_run := false  ## tests
+var forced_slow := -1.0  ## tests: 0..1 slow gear; negative = read the PRECISAO input ("modo precisão")
+var forced_aim := Vector2.ZERO  ## tests: a right-stick vector (screen space); zero = read the input
+const AIM_RATE := 3.2   ## rad/s Q/E turn the aim on the keyboard
+const AIM_DEAD := 0.45  ## right stick past this = aiming
+var _key_aim := NAN     ## keyboard aim angle while Q/E are held
+const SLOW_MULT := 0.45  ## top speed at full slow gear (L2 all the way)
+const SLOW_GRIP := 1.8   ## slow gear: acceleration and heading turn this much tighter
+const PRECISION_SAVE := 0.9  ## "modo precisão": every tank spends this much at full L2 (human: finish a clean on the last drops)
+var _slow := 0.0  ## 0..1 eased slow gear
 @export var accel := 16.0              ## walking: tight, no slide (human: "controlar o robô normal")
 @export var run_accel := 4.0           ## running: a little drift in the turns ("uma derrapadinha")
 @export var run_mop_grip := 0.45       ## running while mopping: the wet mop skids (human: "vou derrapar")
@@ -24,10 +37,20 @@ var forced_run := false  ## tests
 @export var refill_per_second := 45.0
 ## Tank water per m² of full-depth puddle drunk (a 25 cm puddle gives about a third of the tank).
 @export var puddle_water := 250.0
-@export var mow_rate := 3.0              ## grass height cut per second while mowing (product &"cortador")
+@export var mow_rate := 30.0             ## grass height cut per second while mowing: the blade cuts at once, crisp to its rim
+                                         ## (human: partly cut tufts were left along the pass; 3.0 shrank them slowly)
+## Blade reach as a share of the body radius: the blade tips poke out past the body, so one pass cuts a
+## swath a bit wider than the robot (no tall fringe). Upgrades raise it (mow_reach()).
+@export var mow_radius_mult := 1.15     ## level 1 (base blade; human: this size is good)
+@export var lamina_plus_radius := 1.6   ## items.lamina_plus: the wider blade ring (economy upgrade, "lâmina plus"); tune here
+@export var lamina_plus_rate := 1.5     ## and it cuts harder
 
 ## One tank per product (human: each has its own amount); `water` is the tank of the current product.
 var tanks := {&"agua": 100.0, &"desengordurante": 100.0, &"thinner": 100.0, &"cera": 100.0}
+## Tank sizes (ml, cera in g). `tanks` stay 0..water_max (% full); a bigger tank spends its % slower.
+## Economy.apply_to writes tank_cap from the Oficina upgrades; the robot never reads the save.
+const TANK_BASE := {&"agua": 500.0, &"desengordurante": 500.0, &"cera": 250.0, &"thinner": 250.0}
+var tank_cap := TANK_BASE.duplicate()
 var water: float:
 	get:
 		return tanks.get(product, 0.0) if DirtKinds.has_tank(product) else water_max  # the mower never runs out
@@ -35,6 +58,96 @@ var water: float:
 		if DirtKinds.has_tank(product):
 			tanks[product] = v
 var mopping := false
+## SQUARE (GameInput.SCRUB) = the selected tool's SECOND action (DirtKinds.ACTIONS; human):
+## Água -> suctioning, Sabão -> scrubbing, Cera -> polishing, Cortador -> blowing, Thinner -> scraping.
+var square := false
+## Sabão + SQUARE: side brushes out, scrubbing hard in front (RobotSideBrushes); required on rugs.
+var scrubbing := false
+## Cera + SQUARE: the robot hops onto a spinning polish pad (RobotPolishSkirt) that polishes the milky wax into a mirror (only where there is wax).
+var polishing := false
+## Água + SQUARE: strong vacuum in a wide circle, nearby dust flows in (SuctionFX).
+var suctioning := false
+## Cortador + SQUARE: radial air puffs around the robot (BlowerFX). Visual stub: leaves come later.
+var blowing := false
+## Thinner + SQUARE: the scraper (RobotScraper): lifts StuckSpots and thinner-softened dried paint.
+var scraping := false
+var scraper: RobotScraper
+var suction_fx: SuctionFX
+var tow := SuctionTow.new()  ## Aspirar also draws in and tows light props (SuctionTow)
+var blower_fx: BlowerFX
+const SUCTION_R := 0.42        ## m: the wide Aspirar circle (the body is RADIUS)
+var _suck_phase := 0
+
+const SUCTION_LIFT := 2.2       ## dust lifted per second in the Aspirar ring (full dust gone in ~0.5 s)
+const SUCTION_SPEED := 0.8     ## drive speed x while sucking
+const FLOOR_FOAM_RATE := 4.0  ## floor suds laid per second by the soapy scrub (FloorPatch.add_foam)
+const FLOOR_RINSE_RATE := 7.0 ## floor suds rinsed per second by the Água mop (one pass)
+const SOAP_FILM := 0.22        ## the thin suds Ensaboar leaves on a floor (enough for a fast scrub)
+const SOAP_FILM_RATE := 3.0
+## Holding MOP with the dryer (product &"secador"): warm air dries the floor / rug ahead.
+var drying := false
+var forced_scrub := false  ## tests
+var brushes: RobotSideBrushes
+var skirt: RobotPolishSkirt  ## Cera + SQUARE: the polish pad under the whole robot
+var blades: MowerBlades  ## Cortador: the spinning blades under the body (tips out to mow_reach())
+var dryer_fx: DryerFX
+## The rug under the robot's centre (null off rugs).
+var rug_here: Rug
+## Water picked up by the wheels on a soaked rug (0..1): wet wheel tracks on the floor after it.
+var wet_load := 0.0
+const SCRUB_SPEED := 0.82      ## drive speed x while scrubbing over soap (and while polishing)
+const SCRUB_SPEED_BARE := 0.35 ## drive speed x while scrubbing a bare (unsoaped) floor: it soaps and scrubs
+## 0..1 how hard Esfregar labours (bare floor = 1): slows it, the motor strains (RobotAudio).
+var scrub_strain := 0.0
+## 0..1 wax the polish pad carries off a waxed area (Robot._carry_wax).
+var wax_carry := 0.0
+## True while the pad is smearing its carried wax onto bare wood (RobotAudio, pad tint).
+var wax_dragging := false
+## 0..1 soap the scrub brushes carry off soaped spots (Robot._carry_soap).
+var soap_carry := 0.0
+var _soap_last := Vector3.ZERO
+const SOAP_CARRY_M := 0.35    ## m of bare floor the carried soap lasts
+var _carry_last := Vector3.ZERO
+const WAX_CARRY_M := 1.25     ## m of bare wood the carried wax lasts (human: fades over ~1-1.5 m)
+const SCRUB_POWER := 1.0       ## stain scrub per second (x mop_rate) at each disc
+const SCRUB_SOAP_USE := 1.5    ## with Sabão: soap tank spent x the mop rate (more than plain applying)
+const DRY_RATE := 40.0         ## s of floor drying per second (a soaked spot under the robot dries in ~0.3 s)
+var _dry_phase := 0
+var _dry_r := RADIUS * 1.05     ## current drying radius (grows while standing still)
+const DRY_GROW_MAX := 2.0      ## x RADIUS: the biggest the still-standing dry area grows
+const DRY_GROW_SPEED := 0.35   ## x RADIUS per second it grows
+var dryer_heat: DryerHeat
+const RUG_SOAP_RATE := 1.6     ## rug soap per second (MOP with Sabão)
+const RUG_RUIN_RATE := 3.0     ## thinner bleach per second on a rug or carpet (half a second marks it for good)
+const RUG_SCRUB_RATE := 1.4    ## rug soap turned to foam per second (SCRUB)
+const RUG_RINSE_RATE := 1.1    ## rug rinse per second (MOP with Água)
+const RUG_DRY_RATE := 3.0      ## rug soak dried per second under the robot (Secador)
+const RUG_WET_SLOW := 0.6      ## speed x on a fully soaked rug
+const RUG_TRACK_M := 2.5       ## m of wet wheel tracks after leaving a soaked rug
+const RUG_LIFT_K := 320.0      ## climb spring (visual pivot up by Rug.RUG_H)
+const RUG_LIFT_C := 16.0
+var _rug_lift := 0.0
+var _rug_lift_v := 0.0
+var _track_last := Vector3.ZERO
+var _foaming := false
+## Água rinsing foam off a rug this step (bubbles pop, a fizz): the rinse feedback.
+var rinsing_foam := false
+var _rinse_hinted := {}  ## rug -> true once the robot said "rinse it" / "foam gone"
+## Hop (ACTION, cross): a very low hop, the rug-climb upgrade (items.suspensao = "Módulo de pulo").
+## With it the robot hops onto a rug by itself when it drives into the edge; X hops any time, for fun.
+const HOP_H := 0.035          ## m, peak height (very low)
+const HOP_ANTIC := 0.08       ## s crouch (anticipation squash)
+const HOP_AIR := 0.24         ## s in the air (stretch up, round at the top)
+const HOP_LAND_KICK := 1.4    ## squash spring kick on landing (then it settles)
+var _hop_t := -1.0
+const HOP_CHAIN_S := 0.35     ## s after landing in which another hop chains (speed bonus)
+const HOP_BOOST_STEP := 0.04  ## speed bonus per chained hop
+const HOP_BOOST_MAX := 0.09   ## cap of the chained-hop bonus (human: +5-10%)
+var _hop_boost := 0.0
+var _land_t := -10.0
+var _hop_y := 0.0
+var _hop_s := 0.0
+var _hop_pitch := 0.0
 ## Holding MOP with the mower (product &"cortador"): the blade spins and cuts grass; nothing gets wet.
 var mowing := false
 var running := false
@@ -43,7 +156,6 @@ var bubbles: SoapBubbles
 var thinner_fx: ThinnerFX
 var clippings: GrassClippings
 var _covered := 0.0
-var _behind := 0.0  # eased: hidden behind a low wall (wall_xray.gdshader)
 ## Impulse per (m/s * kg) when bumping a physics prop.
 @export var push_strength := 0.2
 var _pre_slide_speed := 0.0
@@ -61,9 +173,11 @@ var forced_input := Vector2.ZERO
 var forced_mop := false
 
 ## Items found so far (DirtKinds.ITEMS ids). The scanner shows "?" for the missing ones.
-var items := {&"aspirador": true, &"pano": true, &"agua": true, &"cortador": true, &"desengordurante": true, &"thinner": true, &"cera": true}
+## suspensao = "Módulo de pulo": hops onto rugs (debug ON for the prototype; off = the rug edge blocks the robot).
+var items := {&"aspirador": true, &"pano": true, &"agua": true, &"cortador": true, &"desengordurante": true, &"thinner": true, &"cera": true, &"secador": true, &"suspensao": true}
 ## What the mop carries (DirtKinds.PRODUCTS), picked on the L1 wheel (ToolWheel).
 var product := &"agua"
+var soap_kind := &"comum"  ## which soap the Sabão slot (product "desengordurante") carries: Economy.equip (comum / antialergico)
 ## The L1 wheel is open: the left stick picks a product, the robot stands still.
 var wheel_open := false
 ## While the wheel is open: the pointed product, shown on the top screen (&"" = none).
@@ -71,6 +185,9 @@ var preview_product := &""
 var scanner: RobotScanner
 
 var _heading := 0.0
+const CARVE_FROM := 1.05                 ## x max_speed: above a walk, turns carve and keep momentum
+const CARVE_RATE := Vector2(6.0, 10.0)   ## rad/s the travel direction turns, at walk speed .. at 2x
+const CARVE_BLEED := 1.2                 ## share of speed lost per second on a sharp turn (0 under ~60°)
 
 
 func _ready() -> void:
@@ -83,6 +200,7 @@ func _ready() -> void:
 	trail = RobotTrail.new()
 	trail.name = "Trail"
 	add_child(trail)
+	trail.set_tint((SKINS[skin] as Array)[0])
 	bubbles = SoapBubbles.new()
 	bubbles.name = "SoapBubbles"
 	add_child(bubbles)
@@ -92,12 +210,43 @@ func _ready() -> void:
 	clippings = GrassClippings.new()
 	clippings.name = "GrassClippings"
 	add_child(clippings)
+	brushes = RobotSideBrushes.new()
+	brushes.name = "SideBrushes"
+	_body.add_child(brushes)  # leans and bounces with the body
+	scraper = RobotScraper.new(); scraper.name = "Scraper"; _body.add_child(scraper)  # Raspar
+	skirt = RobotPolishSkirt.new()
+	add_child(skirt)  # on the floor: the body hops onto it
+	blades = MowerBlades.new()
+	add_child(blades)  # on the floor: only the tips poke out past the body
+	dryer_fx = DryerFX.new()
+	dryer_fx.name = "DryerFX"
+	add_child(dryer_fx)
+	dryer_heat = DryerHeat.new()
+	dryer_heat.name = "DryerHeat"
+	add_child(dryer_heat)
+	suction_fx = SuctionFX.new()
+	suction_fx.name = "SuctionFX"
+	add_child(suction_fx)
+	blower_fx = BlowerFX.new()
+	blower_fx.name = "BlowerFX"
+	add_child(blower_fx)
 
 
 func _physics_process(delta: float) -> void:
+	if global_position.y < FALL_Y:
+		_respawn_at_dock()  # safety net: fell out of the level (human: fell forever into a blue void)
 	var now := FloorPatch.clock()
 	patch_here = _patch_at(global_position)
 	floor_here = patch_here.sample(global_position, now) if patch_here else Vector3.ZERO
+	rug_here = Rug.at(get_tree(), global_position)
+	# the rug edge blocks the robot until it has the suspension upgrade
+	set_collision_mask_value(Rug.LAYER, not items.get(&"suspensao", false))
+	square = not wheel_open and (forced_scrub or (InputMap.has_action(GameInput.SCRUB) and Input.is_action_pressed(GameInput.SCRUB)))
+	scrubbing = square and product == &"desengordurante"
+	polishing = square and product == &"cera"
+	suctioning = square and product == &"agua"
+	blowing = square and product == &"cortador"
+	scraping = square and product == &"thinner"
 
 	var input := forced_input
 	if input == Vector2.ZERO and not wheel_open and InputMap.has_action(GameInput.MOVE_LEFT):
@@ -113,28 +262,68 @@ func _physics_process(delta: float) -> void:
 	_run = move_toward(_run, 1.0 if running else 0.0, delta * 4.0)
 	var speed := max_speed
 	speed *= lerpf(1.0, run_mult, _run)
+	# slow gear (L2, analog): eased so pressing or releasing never snaps the speed
+	var want_slow := forced_slow if forced_slow >= 0.0 else (Input.get_action_strength(GameInput.PRECISAO) if InputMap.has_action(GameInput.PRECISAO) else 0.0)
+	_slow = lerpf(_slow, want_slow, 1.0 - exp(-8.0 * delta))
+	speed *= lerpf(1.0, SLOW_MULT, _slow)
+	speed *= 1.0 + _hop_boost  # chained hops: a small traversal bonus
+	if scrubbing:
+		# Esfregar over soap (floor suds, rug soap or foam) runs nearly free; over a bare floor it has to
+		# soap AND scrub, much slower (human: soap everything first, then scrub). Eased, and heard.
+		var want_strain := 1.0 - _soap_ahead()
+		scrub_strain = lerpf(scrub_strain, want_strain, 1.0 - exp(-6.0 * delta))
+		speed *= lerpf(SCRUB_SPEED, SCRUB_SPEED_BARE, scrub_strain)
+	elif polishing:
+		speed *= SCRUB_SPEED
+	else:
+		scrub_strain = lerpf(scrub_strain, 0.0, 1.0 - exp(-6.0 * delta))
+	if suctioning:
+		speed *= SUCTION_SPEED * tow.speed_mult()  # towing a prop: a little slower
+	speed *= scraper.speed_mult() if scraper else 1.0  # Raspar: crawls while the bar grips gum/tape
+	if rug_here:
+		speed *= lerpf(1.0, RUG_WET_SLOW, rug_here.soak_at(global_position))  # a soaked rug drags
 	# Same speed on every floor (human). Free 360 drive: it moves where the stick points right away,
 	# at full speed in any direction; the body (and its face) turns toward the travel direction, so a
 	# stick pointing behind reads as a short back-up while it turns around.
+	# right stick (GameInput.RIGHT_STICK_TURNS_ROBOT): the robot faces where it points, apart from the travel
+	var aim := _aim_angle(aiming, delta)
 	var target := Vector3.ZERO
 	if dir.length() > 0.05:
 		var want := atan2(-dir.x, -dir.z)
-		# the face always looks where it is really going (human): the travel direction once it moves,
-		# the stick's from a standstill. Eased (fast start, soft landing), never seen backing up.
-		var vel := Vector2(velocity.x, velocity.z)
-		if vel.length() > 0.15:
-			want = atan2(-vel.x, -vel.y)
+		# the face snaps to where the stick points (human: "look quickly where I point"); the right stick's aim
+		# wins over it below. Exponential ease: fast start, soft landing.
 		if aiming:
 			want = atan2(-dir.x, -dir.z)  # aiming the scanner: the stick turns the robot in place
-		_heading = lerp_angle(_heading, want, 1.0 - exp(-turn_speed * (2.5 if aiming else 1.5) * delta))
+		elif not is_nan(aim):
+			want = aim
+		_heading = lerp_angle(_heading, want, 1.0 - exp(-turn_speed * 2.5 * lerpf(1.0, SLOW_GRIP, _slow) * delta))
 		if not aiming:
 			target = dir.normalized() * speed * minf(dir.length(), 1.0)
+	elif not is_nan(aim) and not aiming:
+		_heading = lerp_angle(_heading, aim, 1.0 - exp(-turn_speed * 2.5 * delta))  # standing: turns in place to it
 	rotation.y = _heading
 
 	# no sliding when walking (wet or dry); a small drift only while running
 	var a := lerpf(accel, run_accel * (run_mop_grip if mopping else 1.0), _run)
-	var flat := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, a * delta)
+	a *= lerpf(1.0, SLOW_GRIP, _slow)  # slow gear: tighter, more precise direction changes
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var cur := flat.length()
+	if cur > max_speed * CARVE_FROM and target.length() > 0.05:
+		# faster than a walk (running, hops): carve. The velocity turns toward the stick keeping its
+		# speed, faster the faster it goes; only sharp turns (> ~60°) bleed a little speed (human: side
+		# turns at speed killed the momentum). The wet mop still skids (run_mop_grip).
+		var ang := flat.signed_angle_to(target, Vector3.UP)
+		var rate := lerpf(CARVE_RATE.x, CARVE_RATE.y, clampf(cur / max_speed - 1.0, 0.0, 1.0))
+		rate *= run_mop_grip if mopping else 1.0
+		var step := clampf(ang, -rate * delta, rate * delta)
+		var sharp := smoothstep(deg_to_rad(60.0), deg_to_rad(150.0), absf(ang))
+		cur *= 1.0 - sharp * CARVE_BLEED * delta
+		cur = move_toward(cur, target.length(), a * delta * (1.0 - sharp))  # no regain mid-hairpin
+		flat = flat.normalized().rotated(Vector3.UP, step) * cur
+	else:
+		flat = flat.move_toward(target, a * delta)  # walking: the Roomba feel, as it was
 	velocity = Vector3(flat.x, velocity.y - 9.8 * delta if not is_on_floor() else 0.0, flat.z)
+	velocity = scraper.hold(self, velocity) if scraper else velocity  # Raspar: held over a stuck spot until it is off
 	_pre_slide_speed = Vector2(velocity.x, velocity.z).length()
 	move_and_slide()
 	_push_bodies()
@@ -144,17 +333,22 @@ func _physics_process(delta: float) -> void:
 		_update_covered(delta)  # physics query: in the physics step
 	_animate_body(delta)  # in physics: acceleration is measured per physics step
 	if trail:
-		trail.feed(global_position, running and Vector2(velocity.x, velocity.z).length() > max_speed * 0.8, delta)
+		if _model and _model.body.has("color") and _model.body["color"] != trail.tint():  # the ribbon follows the customizer body colour (human: corpo roxo, rastro verde)
+			trail.set_tint(_model.body["color"])
+		trail.feed(global_position, running and Vector2(velocity.x, velocity.z).length() > max_speed * 0.8, delta, visual_lift())
 
 	var want_mop := forced_mop or (InputMap.has_action(GameInput.MOP) and Input.is_action_pressed(GameInput.MOP))
 	mowing = want_mop and not wheel_open and product == &"cortador"
-	mopping = want_mop and not wheel_open and not mowing and water > 0.0  # also while running (human), which drifts more (run_mop_grip)
+	drying = want_mop and not wheel_open and product == &"secador"
+	mopping = want_mop and not wheel_open and not mowing and not drying and water > 0.0  # also while running (human), which drifts more (run_mop_grip)
 	# water is spent only while the mop moves over new floor: standing still costs nothing (human);
 	# scaled by speed, so creeping spends little and full speed spends the full rate
 	var move_k := clampf(Vector2(velocity.x, velocity.z).length() / max_speed, 0.0, 1.0)
 	if mopping and move_k > 0.05:  # every product spends its own tank, the wax too (human: "pode botar a quantidade na cera")
 		var use := 0.25 if product == &"cera" else 1.0  # a tank of wax lasts a long time (human)
-		water = maxf(water - water_per_second * use * move_k * delta, 0.0)
+		if product == &"desengordurante":  # soap over soap is nearly free (human): only what is still missing
+			use = soap_use_k(_soap_missing())
+		water = maxf(water - water_per_second * use * move_k * tank_use() * delta, 0.0)
 		water_changed.emit(water, water_max)
 	for st: Node3D in get_tree().get_nodes_in_group(&"water_station"):
 		if Vector2(st.global_position.x - global_position.x, st.global_position.z - global_position.z).length() < 0.35 \
@@ -164,16 +358,27 @@ func _physics_process(delta: float) -> void:
 			water_changed.emit(water, water_max)
 	# grass clippings: sampled before this step's cut, so they fly only where grass is really cut
 	clippings.feed(global_position, velocity, mowing, delta)
+	_scrub_and_dry(delta, now, move_k)
+	_auto_hop()
 	for p: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
-		p.clean(global_position, RADIUS, vacuum_rate * delta, mopping, mop_rate * delta, now, mow_rate * delta if mowing else 0.0, product)
+		if rug_here or _airborne():  # in the air the brushes do not touch: the hop is traversal, not cleaning
+			continue  # on a rug: the floor under it is covered (its own cleaning is the rug cycle)
+		var ek := _empty_fade()  # tank running dry: the wet path fades out at full width (human: not thinner), no round cap
+		p.clean(global_position, RADIUS, vacuum_rate * delta, mopping, mop_rate * ek * delta, now, 0.0, product, ek)
+		if mopping and product == &"thinner" and p.is_carpet():
+			p.ruin(global_position, RADIUS, RUG_RUIN_RATE * delta)  # thinner ruins carpet for good (human)
+		if not mopping and move_k > 0.05:
+			p.wipe_dry(global_position, RADIUS, now)  # the cloth finishes floor already drying (human-approved test)
+		if mowing and p.grass:
+			p.clean(global_position, mow_reach(), 0.0, false, 0.0, now, mow_power() * delta, product)  # the blade's own wider, crisp swath
 		# pressed against a wall or a fixed box: the brush reaches a bit past the body into that side,
 		# and into the corner when two walls touch (human: "encostei em duas paredes, limpa o cantinho")
 		for e: Vector3 in _touch_reach():
-			p.clean(global_position + e * RADIUS * 0.75, RADIUS * 0.62, vacuum_rate * delta, mopping, mop_rate * delta, now, mow_rate * delta if mowing else 0.0, product)
+			p.clean(global_position + e * RADIUS * 0.75, RADIUS * 0.62, vacuum_rate * delta, mopping, mop_rate * delta, now, 0.0, product)  # the blade pass below mows
 			if mowing and p.grass:
 				# the blade reaches farther than the brush: right up to the wall, so no tall strip is left
 				# along it (human: "cortar um pouquinho mais longe pra cortar essas graminhas na parede")
-				p.clean(global_position + e * RADIUS * 0.9, RADIUS * 0.8, 0.0, false, 0.0, now, mow_rate * delta, product)
+				p.clean(global_position + e * RADIUS * 0.9, RADIUS * 0.8, 0.0, false, 0.0, now, mow_power() * delta, product)
 		if p.absorbed > 0.0 and tanks[&"agua"] < water_max:
 			# puddles (FloorPatch.puddle_spots): the vacuum drinks standing water into the water tank (human)
 			tanks[&"agua"] = minf(tanks[&"agua"] + p.absorbed * puddle_water, water_max)
@@ -181,11 +386,187 @@ func _physics_process(delta: float) -> void:
 	_paint_trail()
 	_wet_tail(delta)
 	# detergent foam behind the pad (human: bolhas que vão estourando)
-	bubbles.feed(global_position, mopping and product == &"desengordurante",
+	bubbles.feed(global_position, (mopping and product == &"desengordurante") or _foaming or rinsing_foam,
 		clampf(Vector2(velocity.x, velocity.z).length() / max_speed, 0.0, 1.0), delta)
 	# thinner: fumes, and the paint blistering and bleeding where it dissolves
 	thinner_fx.feed(global_position, mopping and product == &"thinner",
 		clampf(Vector2(velocity.x, velocity.z).length() / max_speed, 0.0, 1.0), patch_here, delta)
+
+
+## Scrub (side brushes), dryer and the rug cycle, once per physics step. move_k = speed / max (0..1).
+func _scrub_and_dry(delta: float, now: float, move_k: float) -> void:
+	brushes.set_on(scrubbing)
+	brushes.tick(self, delta)
+	scraper.tick(self, scraping, now, delta)  # Raspar (RobotScraper)
+	# the pad shows the wax it carries (a warm tint that fades as it runs out), if the model supports it
+	if skirt.has_method(&"set_wax_tint"):
+		skirt.call(&"set_wax_tint", wax_carry)
+	if skirt.set_on(polishing) and _hop_t < 0.0:
+		_hop_t = 0.0  # hop onto the polish pad / off it (Robot._tick_hop, no upgrade needed)
+	skirt.tick(delta)
+	blades.tick(mowing, mow_reach(), items.get(&"lamina_plus", false), delta)
+	dryer_fx.feed(drying, delta)
+	if drying and move_k < 0.05:
+		_dry_r = move_toward(_dry_r, RADIUS * DRY_GROW_MAX, RADIUS * DRY_GROW_SPEED * delta)
+	else:
+		_dry_r = RADIUS * 1.05
+	blower_fx.feed(blowing, delta)
+	tow.tick(self, suctioning, delta)  # props ride along through a hop and onto a rug too
+	if _airborne():
+		suction_fx.feed(self, false, PackedVector3Array(), delta)
+		_foaming = false
+		rinsing_foam = false
+		return
+	_suck(delta, now)
+	var fwd := -global_basis.z
+	var tree := get_tree()
+	var patches := tree.get_nodes_in_group(FloorPatch.GROUP)
+	var sk := brushes.amount()
+	# Sabão + square (human): over soap already there it only works that soap into foam (no tank, works
+	# with an empty tank); new soap is laid (and paid) only on bare spots. The brushes also carry a little
+	# soap off soaped spots and spread it into small gaps for free, fading out (soap_carry).
+	# (probed just ahead, past its own fresh suds: only soap that was already there counts)
+	var soap_under := _soap_at(global_position - global_basis.z * RADIUS * 1.6) if scrubbing and product == &"desengordurante" else 0.0
+	var tank_soap: bool = scrubbing and product == &"desengordurante" and tanks.get(&"desengordurante", 0.0) > 0.0
+	if scrubbing and product == &"desengordurante" and sk > 0.05:
+		_carry_soap(soap_under)
+	else:
+		soap_carry = maxf(soap_carry - delta * 0.5, 0.0)
+		_soap_last = global_position
+	var lay := clampf(1.0 - soap_under, 0.0, 1.0) * (1.0 - soap_carry)  # what must come from the tank
+	var soap: bool = scrubbing and product == &"desengordurante" and (tank_soap or soap_under > 0.15 or soap_carry > 0.05)
+	var lay_k := (1.0 if tank_soap else 0.0) * maxf(lay, 0.0) + soap_carry  # how much new soap the brushes lay
+	if tank_soap and sk > 0.05 and lay > 0.02:
+		water = maxf(water - water_per_second * SCRUB_SOAP_USE * lay * maxf(move_k, 0.35) * sk * tank_use() * delta, 0.0)
+		water_changed.emit(water, water_max)
+	_foaming = false
+	rinsing_foam = false
+	if polishing and skirt.amount() > 0.05:
+		for p: FloorPatch in patches:
+			if p.wants_wax():
+				# wax step 2: the spinning pad under the robot polishes the milky wax into a mirror
+				# (only where there is wax)
+				p.polish(global_position, RobotPolishSkirt.RADIUS * skirt.amount())
+				for e: Vector3 in _touch_reach():  # pressed against a wall: as far as the waxer reached
+					p.polish(global_position + e * RADIUS * 0.75, RADIUS * 0.62)
+		_carry_wax(patches, RobotPolishSkirt.RADIUS * skirt.amount(), delta)
+	else:
+		wax_carry = maxf(wax_carry - delta * 0.5, 0.0)
+		wax_dragging = false
+	if scrubbing and sk > 0.05:
+		var pts := brushes.disc_points()
+		# the discs, and a harder scrub right in front of the body
+		var front := global_position + fwd * RADIUS * 0.55
+		for p: FloorPatch in patches:
+			for q: Vector3 in pts:
+				if Rug.at(tree, q) == null:
+					p.scrub(q, RobotSideBrushes.DISC_R * 1.25, vacuum_rate * delta, mop_rate * SCRUB_POWER * sk * delta, now, product, soap)
+			if rug_here == null:
+				p.scrub(front, RADIUS * 0.6, vacuum_rate * delta, mop_rate * SCRUB_POWER * sk * delta, now, product, soap)
+			if soap and rug_here == null:
+				# soapy brushes leave a trail of suds on any floor (human: the scrub must show); Água rinses it
+				for q: Vector3 in pts:
+					if Rug.at(tree, q) == null:
+						p.add_foam(q, RobotSideBrushes.DISC_R * 1.3, FLOOR_FOAM_RATE * sk * maxf(lay_k, soap_under) * delta)
+				p.add_foam(front, RADIUS * 0.7, FLOOR_FOAM_RATE * sk * maxf(lay_k, soap_under) * delta)
+				_foaming = true
+		for rug: Rug in tree.get_nodes_in_group(Rug.GROUP):
+			if not rug.contains(global_position, RADIUS + 0.1):
+				continue
+			var made := rug.scrub(global_position, RADIUS * 1.1, RUG_SCRUB_RATE * sk * delta)
+			for q: Vector3 in pts:
+				if soap:
+					rug.add_soap(q, RobotSideBrushes.DISC_R * 1.4, RUG_SOAP_RATE * 0.6 * lay_k * delta)
+				made += rug.scrub(q, RobotSideBrushes.DISC_R * 1.4, RUG_SCRUB_RATE * sk * delta)
+			_foaming = _foaming or made > 0.002
+			# "rinse next" only once the soap step is FINISHED (human): the whole rug soaped and worked into
+			# foam this pass (not at the first suds). Once per rug and pass.
+			var key := "%d_%d" % [rug.get_instance_id(), rug.passes_done]
+			if made > 0.0 and not _rinse_hinted.has(key):
+				var sp := rug.step_progress()
+				if float(sp.soap) * float(sp.scrub) >= 0.9:
+					_rinse_hinted[key] = true
+					RobotSpeech.say("Espuma pronta! Agora enxágua com Água.")
+	# the mop on a rug: Sabão soaks in as soap, Água rinses the foam (and soaks the rug)
+	if mopping:
+		for rug: Rug in tree.get_nodes_in_group(Rug.GROUP):
+			if not rug.contains(global_position, RADIUS):
+				continue
+			if product == &"desengordurante":
+				rug.add_soap(global_position, RADIUS, RUG_SOAP_RATE * maxf(move_k, 0.3) * delta)
+			elif product == &"thinner":
+				rug.ruin(global_position, RADIUS, RUG_RUIN_RATE * delta)  # thinner ruins rugs for good (human)
+			elif product == &"agua":
+				var had: bool = rug.stats().foam > 0.0
+				var gone := rug.rinse(global_position, RADIUS * 1.15, RUG_RINSE_RATE * delta)
+				rinsing_foam = rinsing_foam or gone > 0.0
+				if had and rug.stats().foam < 0.0005:
+					var hint := rug.rinse_hint()
+					if hint != "":
+						RobotSpeech.say(hint)
+	# Ensaboar (Sabão with the circle) lays a thin soapy film on the floor: the scrub then runs fast on it
+	if mopping and product == &"desengordurante" and rug_here == null:
+		for p: FloorPatch in patches:
+			p.add_foam(global_position, RADIUS, SOAP_FILM_RATE * delta, SOAP_FILM)
+	# Água on the floor: the suds wash off
+	if mopping and product == &"agua" and rug_here == null:
+		for p: FloorPatch in patches:
+			if p.rinse_foam(global_position, RADIUS * 1.6, FLOOR_RINSE_RATE * delta) > 0.0:  # the water spreads past the body: one pass covers the scrub width
+				rinsing_foam = true
+	# dryer: the whole footprint under the robot dries fully, a small soft rim (human: very clear that it
+	# dries). The floor is done one texel of each 2x2 per frame (4x amount): the same at a quarter of the cost.
+	# standing still it dries the footprint first, then the dry area slowly grows outward with a soft
+	# gradient ring, up to DRY_GROW_MAX x the body (human); moving resets it to the footprint
+	var dk := dryer_fx.amount()
+	if drying and dk > 0.05:
+		_dry_phase = (_dry_phase + 1) % 4
+		var rim := lerpf(0.82, 0.5, inverse_lerp(RADIUS * 1.05, RADIUS * DRY_GROW_MAX, _dry_r))
+		for p: FloorPatch in patches:
+			p.dry(global_position, _dry_r, DRY_RATE * 4.0 * dk * delta, now, _dry_phase, rim)
+		for rug: Rug in tree.get_nodes_in_group(Rug.GROUP):
+			rug.dry(global_position, _dry_r, RUG_DRY_RATE * dk * delta, rim)
+	_wet_tracks()
+
+
+## Aspirar (Água + SQUARE): a strong vacuum in a wide ring around the body (the body itself is the normal
+## vacuum). Budgeted (FloorPatch.suck: a strided texel phase per frame, human: it froze); the dust wisps are
+## born where real dust was just lifted, so the dust is seen flowing in. Not on a rug.
+func _suck(delta: float, _now: float) -> void:
+	var on := suctioning and rug_here == null  # the floor under a rug is covered: no dust lifted there
+	var lifted := PackedVector3Array()
+	var k := suction_fx.amount()
+	if on and k > 0.05:
+		_suck_phase = (_suck_phase + 1) % (FloorPatch.SUCK_STRIDE * FloorPatch.SUCK_STRIDE)
+		for p: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
+			lifted.append_array(p.suck(global_position, RADIUS * 0.85, SUCTION_R, SUCTION_LIFT * k * delta * FloorPatch.SUCK_STRIDE * FloorPatch.SUCK_STRIDE, _suck_phase))
+	suction_fx.feed(self, suctioning, lifted, delta)  # the swirl shows on a rug too (it still pulls props, leaves)
+
+
+
+## Off a soaked rug the wheels are wet: two thin tracks that fade out over RUG_TRACK_M.
+func _wet_tracks() -> void:
+	if rug_here:
+		# the wheels carry what is under THEM now (a short ~0.25 s memory): leaving over a dried part leaves
+		# no tracks (human), only rolling off over still-soaked fibres does; the dryer dries the wheels too
+		var side := global_basis.x * RADIUS * 0.62
+		var s := maxf(rug_here.soak_at(global_position + side), rug_here.soak_at(global_position - side))
+		wet_load = maxf(s if s > 0.25 else 0.0, wet_load - 4.0 * get_physics_process_delta_time())
+		if drying or rug_here.done or rug_here.dry_fraction_left() < Rug.DONE_SOAK:
+			wet_load = 0.0  # the rug counts as dry: no water on the wheels, whatever damp spot is left (human)
+		_track_last = global_position
+		return
+	if wet_load <= 0.0:
+		_track_last = global_position
+		return
+	var moved := global_position.distance_to(_track_last)
+	if moved < 0.01:  # dense dots: a smooth track, not a bead chain
+		return
+	_track_last = global_position
+	wet_load = maxf(wet_load - moved / RUG_TRACK_M, 0.0)
+	var side := global_basis.x * RADIUS * 0.62
+	for p: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
+		for o: Vector3 in [side, -side]:
+			p.wet_trace(global_position + o, 0.03, minf(wet_load * 1.3, 1.0))  # it checks its own bounds
 
 
 func _tanks_low() -> bool:
@@ -216,6 +597,13 @@ const SKINS := {
 	&"vermelho": [Color(0.92, 0.22, 0.25), Color(0.15, 0.12, 0.13), Color(1.0, 0.9, 0.35)],
 	&"preto": [Color(0.16, 0.16, 0.19), Color(0.06, 0.06, 0.07), Color(1.0, 0.3, 0.45)],
 	&"lilas": [Color(0.78, 0.68, 1.0), Color(0.17, 0.15, 0.2), Color(0.4, 1.0, 0.25)],
+	# patterned skins (baked from Blender procedurals, assets/models/robot/skins/<id>/): the 4th
+	# entry names the maps, RobotModel swaps them in; shell colour white = the texture as painted
+	&"granulado": [Color.WHITE, Color(0.17, 0.15, 0.2), Color(0.4, 1.0, 0.25), &"granulado"],
+	&"bolinhas": [Color.WHITE, Color(0.12, 0.17, 0.15), Color(1.0, 0.55, 0.75), &"bolinhas"],
+	&"listras": [Color.WHITE, Color(0.17, 0.13, 0.16), Color(1.0, 0.85, 0.3), &"listras"],
+	&"galaxia": [Color.WHITE, Color(0.08, 0.07, 0.12), Color(0.6, 0.9, 1.0), &"galaxia"],
+	&"metal": [Color.WHITE, Color(0.15, 0.145, 0.17), Color(0.4, 1.0, 0.25), &"metal"],
 }
 var skin := &"roxo"
 var _shell_mat: StandardMaterial3D
@@ -238,7 +626,11 @@ func set_skin(id: StringName) -> void:
 		return
 	skin = id
 	var s: Array = SKINS[id]
+	if _model:
+		_model.set_skin(s)
 	_shell_mat.albedo_color = s[0]
+	if trail:
+		trail.set_tint(s[0])
 	_dark_mat.albedo_color = s[1]
 	_visor_mat.set_shader_parameter(&"color", s[2])
 	for m in _trim_mats:
@@ -253,10 +645,16 @@ func next_skin(step := 1) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(GameInput.SKIN_NEXT):
-		next_skin()
 	if event.is_action_pressed(GameInput.SKIN_PREV):
 		next_skin(-1)
+	if _model and event.is_action_pressed(GameInput.HAT_NEXT):
+		_model.next_accessory(&"chapeu")
+	if _model and _model.lights and event.is_action_pressed(GameInput.FLASHLIGHT):
+		_model.lights.toggle_flashlight()  # free for now (battery, tiers, LED skirt: economy later)
+	if _model and event.is_action_pressed(GameInput.ANTENNA_NEXT):
+		_model.next_accessory(&"antena")
+	if event.is_action_pressed(GameInput.ACTION):
+		hop()  # nothing to interact with yet: just a happy little hop
 	if event.is_action_pressed(GameInput.SONAR):
 		_try_sonar()
 
@@ -272,6 +670,18 @@ func _build_body() -> void:
 	shape.shape = cyl
 	shape.position.y = HEIGHT * 0.5 + 0.005
 	add_child(shape)
+	if USE_MODEL:
+		_model = RobotModel.new()
+		_body.add_child(_model)
+		_shell_mat = _model.shell_mat
+		_dark_mat = _model.dark_mat
+		_screen_mat = _model.screen_mat
+		_visor_mat = _model.visor_mat
+		_water_mat = _model.water_mat
+		_gauge_track = _model.gauge_track
+		_trim_mats = _model.trim_mats
+		set_skin(skin)
+		return
 
 	# Materials (reusable presets in assets/materials, duplicated so skins can recolour them):
 	# glossy, slightly metallic plastic shell; soft grainy dark plastic; glass covers on the visor
@@ -449,7 +859,7 @@ func _push_props() -> void:
 	var v := Vector3(velocity.x, 0.0, velocity.z)
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 8):
 		var rb := hit.collider as RigidBody3D
-		if rb == null or rb.freeze:
+		if rb == null or rb.freeze or tow.is_towed(rb):
 			continue
 		var dir := rb.global_position - global_position
 		dir.y = 0.0
@@ -519,23 +929,14 @@ func _update_covered(delta: float) -> void:
 		var res := space.intersect_ray(q)
 		if res and (res.collider as Node).is_in_group(&"xray") and res.position.y > HEIGHT + 0.1:
 			hit = true
-	# behind a low wall seen from the camera: a hole in the wall shows the robot and the floor around it
-	var behind := false
-	if camera:
-		var low := global_position + Vector3(0, 0.03, 0)
-		var wq := PhysicsRayQueryParameters3D.create(low, low + (camera.global_position - low).normalized() * 3.0)
-		wq.exclude = [get_rid()]
-		var wres := space.intersect_ray(wq)
-		behind = wres and (wres.collider as Node).is_in_group(&"low_wall")
-	_behind = move_toward(_behind, 1.0 if behind else 0.0, delta * 5.0)
-	RenderingServer.global_shader_parameter_set(&"robot_behind_wall", _behind * _behind * (3.0 - 2.0 * _behind))
+	# walls: WallOcclusion lowers the one segment between the camera and the robot (no mask here)
 	_covered = move_toward(_covered, 1.0 if hit else 0.0, delta * 5.0)
 	var e := _covered * _covered * (3.0 - 2.0 * _covered)
 	RenderingServer.global_shader_parameter_set(&"robot_covered", e)
 
 
 ## Top screen icon per product (top_screen.gdshader): drop, bubbles, hollow drop, shine star, mower blade.
-const PRODUCT_ICONS := {&"agua": 1, &"desengordurante": 4, &"thinner": 5, &"cera": 6, &"cortador": 7}
+const PRODUCT_ICONS := {&"agua": 1, &"desengordurante": 4, &"thinner": 5, &"cera": 6, &"cortador": 7, &"secador": 8}  # the dryer: a hair dryer (top_screen icon 8)
 var _empty_t := 0.0  ## how long the mop has been pressed with an empty tank
 var _blade_w := 0.0  ## mower blade spin speed on the top screen (rad/s), eases up and coasts down
 var _blade_a := 0.0
@@ -555,7 +956,7 @@ func _animate_screen(delta: float) -> void:
 	_empty_t = _empty_t + delta if empty else 0.0
 	if scanner and scanner.is_active():
 		want = 2
-	elif mopping or mowing or preview_product != &"":
+	elif mopping or mowing or drying or preview_product != &"":
 		want = PRODUCT_ICONS.get(shown, 1)
 		_screen_mat.set_shader_parameter(&"drop_color", DirtKinds.PRODUCTS[shown][1])
 	elif empty:
@@ -801,7 +1202,7 @@ func _animate_body(delta: float) -> void:
 	_prev_heading = _heading
 	var speed := flat.length()
 	var target := Vector2(
-		clampf(-acc.z * 0.018, -LEAN_MAX, LEAN_MAX),             # forward is -Z: speeding up = nose up
+		clampf(-acc.z * 0.018, -LEAN_MAX, LEAN_MAX) + (scraper.lean() if scraper else 0.0),  # forward is -Z: speeding up = nose up; + Raspar lean
 		0.0)  # no side roll in turns (human: "não quero que incline pros lados quando faz curva")
 	_lean_v += (SPRING_K * (target - _lean) - SPRING_C * _lean_v) * delta
 	_lean += _lean_v * delta
@@ -811,11 +1212,28 @@ func _animate_body(delta: float) -> void:
 	# a light bounce while driving (tiny bumps under the wheels)
 	_drive_t += delta * speed * 9.0
 	var bob := sin(_drive_t * TAU) * 0.006 * clampf(speed / max_speed, 0.0, 1.0)
-	var sy := 1.0 - _squash + bob
+	_tick_hop(delta)
+	var sy := 1.0 - _squash + bob + _hop_s
 	var sxz := 1.0 / sqrt(maxf(sy, 0.5))  # keep the volume
-	_body.basis = Basis.from_euler(Vector3(_lean.x, 0.0, _lean.y)).scaled(Vector3(sxz, sy, sxz))
+	# Sabão + SQUARE: the brush discs pop out and the nose rides up onto them (human: like the polish pad);
+	# brushes.tilt() is already a spring (overshoot + settle), nose up
+	var bt := brushes.tilt() if brushes else 0.0
+	if _model:  # squash and stretch through the rig's bones (RobotModel.pose)
+		_body.basis = Basis.from_euler(Vector3(_lean.x + _hop_pitch + bt, 0.0, _lean.y))
+		_model.pose(_lean, sy, delta)
+	else:
+		_body.basis = Basis.from_euler(Vector3(_lean.x + _hop_pitch + bt, 0.0, _lean.y)).scaled(Vector3(sxz, sy, sxz))
 	# lift so the low edge never sinks into the floor
-	_body.position.y = RADIUS * (absf(sin(_lean.x)) + absf(sin(_lean.y)))
+	_body.position.y = RADIUS * (absf(sin(_lean.x + bt)) + absf(sin(_lean.y)))  # the back edge stays down: the front rises onto the pads
+	# on a rug the body rides up by its thickness (collision stays on the floor): an under-damped
+	# spring, so climbing on bumps a little past and settles, with a squash kick (follow-through)
+	var lift_to := rug_here.thickness() if rug_here else 0.0
+	var lv0 := _rug_lift_v
+	_rug_lift_v += (RUG_LIFT_K * (lift_to - _rug_lift) - RUG_LIFT_C * _rug_lift_v) * delta
+	_rug_lift += _rug_lift_v * delta
+	if signf(lv0) != signf(_rug_lift_v) and absf(lv0) > 0.15:
+		_squash_v += 0.6  # lands: a little squash
+	_body.position.y += _rug_lift + _hop_y + (skirt.lift() if skirt else 0.0) + (blades.lift() if blades else 0.0)
 
 
 ## Fresh paint (FloorPatch.fresh_paint): driving over it without mopping (or with the tank empty)
@@ -899,6 +1317,31 @@ func _tick_sonar(delta: float) -> void:
 		RenderingServer.global_shader_parameter_set(&"sonar_age", _sonar_age)
 
 
+## 1 normally; over the last 15% of a liquid tank it eases down to 0, so the wet path keeps its width and fades
+## out over its last stretch instead of ending in a round disc (human), like the paint and wax trails.
+func _empty_fade() -> float:
+	if not mopping or not DirtKinds.is_liquid(product):
+		return 1.0
+	var k := clampf(water / (0.15 * water_max), 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+
+
+## Safety net: below this the robot fell out of the level and is put back at the base.
+const FALL_Y := -2.0
+
+
+func _respawn_at_dock() -> void:
+	var to := Vector3(0.0, 0.2, 0.0)
+	var best := INF
+	for st: Node3D in get_tree().get_nodes_in_group(&"water_station"):
+		var d := st.global_position.distance_squared_to(global_position)
+		if d < best:
+			best = d
+			to = st.global_position + Vector3.UP * 0.2
+	push_warning("Robot fell below y %.1f at %s: respawned at %s" % [FALL_Y, global_position, to])
+	global_position = to
+	velocity = Vector3.ZERO
+
 ## Letting go of the mop doesn't end the wet path in a hard round cap (human): the pad drags a bit
 ## of water on for wet_tail_time, narrower and drier as it goes (ease-out).
 @export var wet_tail_time := 0.45
@@ -909,6 +1352,9 @@ func _wet_tail(delta: float) -> void:
 	if mopping and DirtKinds.is_liquid(product):
 		_tail = 1.0
 		return
+	if water <= 0.0:
+		_tail = 0.0  # ran dry: the path already faded out (_empty_fade), no extra blob
+		return
 	if _tail <= 0.0:
 		return
 	_tail = maxf(_tail - delta / wet_tail_time, 0.0)
@@ -916,3 +1362,199 @@ func _wet_tail(delta: float) -> void:
 	if patch_here:
 		var back := global_basis.z * RADIUS * 0.3  # the pad sits a little behind the centre
 		patch_here.wet_trace(global_position + back, RADIUS * lerpf(0.35, 0.95, k), k * 0.8)
+
+
+## A very low hop (needs the upgrade). Returns false when it cannot hop now.
+func hop() -> bool:
+	if not items.get(&"suspensao", false) or _hop_t >= 0.0 or wheel_open:
+		return false
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.15
+	if moving and FloorPatch.clock() - _land_t < HOP_CHAIN_S:
+		_hop_boost = minf(_hop_boost + HOP_BOOST_STEP, HOP_BOOST_MAX)
+	_hop_t = 0.0
+	return true
+
+
+## How high the visual body is above the ground now (hop + rug + polish pad + mower blades), for effects that ride with it.
+func visual_lift() -> float:
+	return _rug_lift + _hop_y + (skirt.lift() if skirt else 0.0) + (blades.lift() if blades else 0.0)
+
+
+## Standing at the dock (the same reach the refill uses): the customization screen opens here.
+func at_base() -> bool:
+	for st: Node3D in get_tree().get_nodes_in_group(&"water_station"):
+		if Vector2(st.global_position.x - global_position.x, st.global_position.z - global_position.z).length() < 0.35:
+			return true
+	return false
+
+
+## The Blender model (null with the old procedural body): accessories live on it.
+func model() -> RobotModel:
+	return _model
+
+
+func is_hopping() -> bool:
+	return _hop_t >= 0.0
+
+
+## Driving into a rug edge with the upgrade: hop on by itself (nobody has to learn to press X).
+func _auto_hop() -> void:
+	if rug_here or _hop_t >= 0.0 or not items.get(&"suspensao", false):
+		return
+	var v := Vector3(velocity.x, 0.0, velocity.z)
+	if v.length() < 0.15:
+		return
+	if Rug.at(get_tree(), global_position + v.normalized() * (RADIUS + 0.05)):
+		hop()
+
+
+## Hop curve (Disney): crouch (squash), launch stretched, round at the top, a little nose-up then
+## nose-down tumble like a tiny roll, land with a squash kick that the body spring settles.
+func _tick_hop(delta: float) -> void:
+	# the chained-hop bonus eases away once the chain is broken
+	if _hop_t < 0.0 and FloorPatch.clock() - _land_t > HOP_CHAIN_S:
+		_hop_boost = lerpf(_hop_boost, 0.0, 1.0 - exp(-2.5 * delta))
+	_hop_y = 0.0
+	_hop_s = 0.0
+	_hop_pitch = 0.0
+	if _hop_t < 0.0:
+		return
+	_hop_t += delta
+	if _hop_t < HOP_ANTIC:
+		var u := _hop_t / HOP_ANTIC
+		_hop_s = -0.16 * sin(u * PI * 0.5)
+	elif _hop_t < HOP_ANTIC + HOP_AIR:
+		var u := (_hop_t - HOP_ANTIC) / HOP_AIR
+		_hop_y = HOP_H * 4.0 * u * (1.0 - u)
+		_hop_s = 0.14 * pow(1.0 - sin(u * PI), 2.0) * (1.0 if u < 0.5 else 0.5)  # stretched at take-off
+		_hop_pitch = 0.16 * sin(u * TAU)
+	else:
+		_hop_t = -1.0
+		_squash_v += HOP_LAND_KICK  # land: squash, the spring overshoots and settles
+		_land_t = FloorPatch.clock()
+
+
+## 0..1 how soaped the floor just ahead of the brushes is: floor suds, or the rug's soap and foam.
+func _soap_ahead() -> float:
+	return maxf(_soap_at(global_position - global_basis.z * RADIUS * 1.6), soap_carry)  # just past its own fresh suds
+
+
+## 0..1 how soaped the floor or rug is at q: floor suds, or the rug's soap and foam.
+func _soap_at(q: Vector3) -> float:
+	var rug := Rug.at(get_tree(), q)
+	if rug:
+		var m := rug.sample(q)
+		return clampf((m.g + m.b) / 0.25, 0.0, 1.0)
+	var patch := _patch_at(q)
+	return clampf(patch.foam_at(q) / 0.15, 0.0, 1.0) if patch else 0.0
+
+
+## The scrub brushes carry a little soap (human, like the wax drag): it loads over soaped spots and runs
+## out over SOAP_CARRY_M of bare floor, spreading into small gaps for free (Robot._scrub_and_dry).
+func _carry_soap(soap_under: float) -> void:
+	var moved := global_position.distance_to(_soap_last)
+	_soap_last = global_position
+	if moved > 0.3:
+		moved = 0.0
+	if soap_under > 0.4:
+		soap_carry = minf(soap_carry + moved / 0.1, 1.0)
+	else:
+		soap_carry = maxf(soap_carry - moved / SOAP_CARRY_M, 0.0)
+
+
+## Polishing off the wax onto bare wood drags a little wax along (human): wax_carry fills over polished
+## wax and runs out over WAX_CARRY_M of bare wood, leaving a fading partial shine (cosmetic, never progress).
+func _carry_wax(patches: Array, _radius: float, _delta: float) -> void:
+	var moved := global_position.distance_to(_carry_last)
+	_carry_last = global_position
+	if moved > 0.3:
+		moved = 0.0  # teleport / first frame
+	wax_dragging = false
+	for p: FloorPatch in patches:
+		if not p.wants_wax() or not p.contains(global_position, 0.0):
+			continue
+		if p.wax_at(global_position) >= 0.5:
+			wax_carry = minf(wax_carry + moved / 0.08, 1.0)  # loads up quickly on the wax
+		elif wax_carry > 0.0:
+			# (human, final rule: polishing never drags wax or shine off the wax; only the pad sound runs dry)
+			wax_dragging = true
+			wax_carry = maxf(wax_carry - moved / WAX_CARRY_M, 0.0)
+
+
+## Truly off the floor (the crouch still touches it): nothing is cleaned up there.
+func _airborne() -> bool:
+	return _hop_t >= HOP_ANTIC and _hop_t < HOP_ANTIC + HOP_AIR
+
+
+## Chained-hop speed bonus now (0..HOP_BOOST_MAX, tests/HUD).
+func hop_boost() -> float:
+	return _hop_boost
+
+
+const SOAP_OVER_SOAP := 0.15  ## Sabão tank rate over an already soaped spot (x the normal rate; human: 10-20%)
+
+
+## Sabão tank rate for a stamp that still misses `missing` (0..1) of its soap: full on bare spots,
+## SOAP_OVER_SOAP over soap that is already there.
+static func soap_use_k(missing: float) -> float:
+	return lerpf(SOAP_OVER_SOAP, 1.0, clampf(missing, 0.0, 1.0))
+
+
+## 0..1 how much soap the mop stamp is about to lay is still missing: sampled just past the stamp, the
+## way the robot moves (its own fresh soap behind it does not count), across its width; floor or rug.
+func _soap_missing() -> float:
+	var v := Vector3(velocity.x, 0.0, velocity.z)
+	var fwd := v.normalized() if v.length() > 0.05 else -global_basis.z
+	var side := fwd.cross(Vector3.UP)
+	var ahead := global_position + fwd * RADIUS * 1.2
+	var s := 0.0
+	for k: float in [-0.6, 0.0, 0.6]:
+		s += smoothstep(0.05, 0.25, _soap_at(ahead + side * RADIUS * k))  # a one-pass film is patchy (0.3..1): soaped
+	return 1.0 - s / 3.0
+
+
+## Tank spend multiplier of the "modo precisão" (L2): 1 off, PRECISION_SAVE at full trigger, eased
+## with the slow gear. A separate factor on every tank spend, so the per-product rules stay theirs.
+func precision_save() -> float:
+	return lerpf(1.0, PRECISION_SAVE, _slow)
+
+
+## Every tank spend: the precision saving and the tank size (a 750 ml tank lasts 1.5x a 500 ml one).
+func tank_use() -> float:
+	return precision_save() * float(TANK_BASE.get(product, 1.0)) / maxf(float(tank_cap.get(product, TANK_BASE.get(product, 1.0))), 1.0)
+
+
+## Mower blade radius (m): a little past the body; "lâmina plus" (items.lamina_plus) widens it.
+func mow_reach() -> float:
+	return RADIUS * (lamina_plus_radius if items.get(&"lamina_plus", false) else mow_radius_mult)
+
+
+## Grass height cut per second (mow_rate, harder with "lâmina plus").
+func mow_power() -> float:
+	return mow_rate * (lamina_plus_rate if items.get(&"lamina_plus", false) else 1.0)
+
+
+## Right stick aim (GameInput.RIGHT_STICK_TURNS_ROBOT, human): the robot faces where the right stick points
+## (screen-relative, like the left stick), apart from where it drives: spinning the stick spins it in place.
+## Keyboard: Q/E turn the aim from the current heading. NAN = not aiming (the body faces the travel again).
+func _aim_angle(aiming: bool, delta: float) -> float:
+	if aiming or wheel_open or not GameInput.RIGHT_STICK_TURNS_ROBOT or GameInput.right_stick_is_camera():
+		_key_aim = NAN
+		return NAN
+	var v := forced_aim
+	if v == Vector2.ZERO:
+		v = Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if v.length() > AIM_DEAD:
+		_key_aim = NAN
+		var d := Vector3(v.x, 0.0, v.y)
+		if camera:
+			d = d.rotated(Vector3.UP, camera.global_rotation.y)
+		return atan2(-d.x, -d.z)
+	var k := (1.0 if Input.is_physical_key_pressed(KEY_Q) else 0.0) - (1.0 if Input.is_physical_key_pressed(KEY_E) else 0.0)
+	if k == 0.0:
+		_key_aim = NAN
+		return NAN
+	if is_nan(_key_aim):
+		_key_aim = _heading
+	_key_aim = wrapf(_key_aim + k * AIM_RATE * delta, -PI, PI)
+	return _key_aim

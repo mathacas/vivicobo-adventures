@@ -3,7 +3,7 @@ shader_type spatial;
 // soft white screen with black pill eyes; Robot drives `look` (-1..1 sideways), `blink` (0 open,
 // 1 shut) and `glow` (0 white screen, 1 lit green while the scanner is on). Cut to a rounded
 // band like rounded_band.gdshader (UV length-proportional, size_m in meters).
-render_mode cull_disabled;
+render_mode cull_back;  // back faces showed through the glass skins (human: a purple gauge and eyes inside)
 
 uniform vec3 color : source_color = vec3(0.4, 1.0, 0.25);  // lit (scanner) colour
 uniform vec3 screen : source_color = vec3(0.93, 0.96, 1.0);

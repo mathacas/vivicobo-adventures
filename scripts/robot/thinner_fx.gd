@@ -71,6 +71,10 @@ func feed(pos: Vector3, active: bool, speed_k: float, patch: FloorPatch, delta: 
 	var paint := _probe(pos, patch) if moving else false
 	_over = lerpf(_over, 1.0 if paint else 0.0, 1.0 - exp(-8.0 * delta))
 	if moving:
+		# the thinner softens what is stuck under the pad (StuckSpot: then Raspar lifts it fast)
+		for s: StuckSpot in get_tree().get_nodes_in_group(StuckSpot.GROUP):
+			if Vector2(s.global_position.x - pos.x, s.global_position.z - pos.z).length() < 0.17 + s.radius:
+				s.soften()
 		_fume_acc += lerpf(5.0, 22.0, _over) * delta
 		while _fume_acc >= 1.0:
 			_fume_acc -= 1.0

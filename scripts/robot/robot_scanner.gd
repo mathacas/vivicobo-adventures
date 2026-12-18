@@ -11,6 +11,12 @@ signal scanned(result: Dictionary)
 signal lost
 
 const SHADER := preload("res://assets/shaders/scan_pulse.gdshader")
+const GLOW_SHADER := preload("res://assets/shaders/scan_wall_glow.gdshader")
+const CLIP_N := 33            ## rays across the cone (keep in sync with scan_pulse.gdshader)
+const RAY_HEIGHT := 0.06      ## above the floor: rugs pass under it, walls and props stop it
+const RAY_MASK := 1 | 4       ## world + physics props
+const GLOW_HEIGHT := 0.32     ## m, of the band on a wall
+const GLOW_LINK := 0.2        ## m: hits closer than this are one surface
 ## Test (human's idea): always laser green like the visor; the bubble already says what is missing.
 const LASER_ALWAYS := true
 const OK_COLOR := Color(0.45, 1.0, 0.2)
@@ -34,6 +40,9 @@ var robot: Robot
 var last_result: Dictionary = {}
 
 var _pulse: MeshInstance3D
+var _glow: MeshInstance3D
+var _glow_mesh: ImmediateMesh
+var _glow_mat: ShaderMaterial
 var _mat: ShaderMaterial
 var _t := -1.0
 var _cool := 0.0
@@ -65,6 +74,18 @@ func _ready() -> void:
 	_pulse.top_level = true
 	_pulse.visible = false
 	add_child(_pulse)
+	_glow_mat = ShaderMaterial.new()
+	_glow_mat.shader = GLOW_SHADER
+	_glow_mesh = ImmediateMesh.new()
+	_glow = MeshInstance3D.new()
+	_glow.mesh = _glow_mesh
+	_glow.material_override = _glow_mat
+	_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_glow.top_level = true
+	_glow.extra_cull_margin = 16.0
+	_glow.visible = false
+	add_child(_glow)
+	add_child(SonarFx.new())
 	var layer := CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)
@@ -89,9 +110,12 @@ func _process(delta: float) -> void:
 	var held := _holding and InputMap.has_action(GameInput.SCAN) and Input.is_action_pressed(GameInput.SCAN)
 	_holding = held
 	_hold = move_toward(_hold, 1.0 if held and _t >= 0.55 else 0.0, delta * (6.0 if held else 3.0))
-	_mat.set_shader_parameter(&"hold", _hold * _hold * (3.0 - 2.0 * _hold))  # eased
+	var eased := _hold * _hold * (3.0 - 2.0 * _hold)
+	_mat.set_shader_parameter(&"hold", eased)
+	_glow_mat.set_shader_parameter(&"hold", eased)
 	# the cone always rides with the robot (also while the first sweep animates)
 	_pulse.global_transform = Transform3D(Basis(Vector3.UP, robot.rotation.y), robot.global_position + Vector3(0, 0.012, 0))
+	_update_clip()
 	if _hold > 0.0:
 		_rescan_in -= delta
 		if _rescan_in <= 0.0 and _pending.is_empty():
@@ -99,6 +123,7 @@ func _process(delta: float) -> void:
 			_rescan()
 	_t = minf(_t + delta / duration, 1.0) if _hold > 0.0 else _t + delta / duration
 	_mat.set_shader_parameter(&"progress", minf(_t, 1.0))
+	_glow_mat.set_shader_parameter(&"progress", minf(_t, 1.0))
 	if not _pending.is_empty() and _t >= _pending_at:
 		if _pending.get("kind", &"") != &"":  # nothing worth a card in the cone: no bubble at all
 			_found(_pending)
@@ -106,6 +131,7 @@ func _process(delta: float) -> void:
 	if _t >= 1.0 and _hold <= 0.0:
 		_t = -1.0
 		_pulse.visible = false
+		_glow.visible = false
 
 
 ## True while a pulse is sweeping (the robot lights its visor green).
@@ -122,9 +148,12 @@ func scan() -> Dictionary:
 	_mat.set_shader_parameter(&"color", OK_COLOR if LASER_ALWAYS or last_result["all_owned"] else MISSING_COLOR)
 	# the pulse lies on the floor, aligned with the robot (its -Z = forward)
 	_pulse.global_transform = Transform3D(Basis(Vector3.UP, robot.rotation.y), robot.global_position + Vector3(0, 0.012, 0))
+	_update_clip()
 	_pulse.visible = true
+	_glow.visible = true
 	_t = 0.0
 	_mat.set_shader_parameter(&"progress", 0.0)
+	_glow_mat.set_shader_parameter(&"progress", 0.0)
 	_holding = true  # pressed now: holding keeps it open
 	_hold = 0.0
 	# the bubble appears when the sweeping front reaches the dirt
@@ -190,10 +219,20 @@ func _centre(guess: Vector3, kind: StringName) -> Vector3:
 
 ## Dirt amount of `kind` at a floor point (0 off patches).
 func _dirt_at(q: Vector3, kind: StringName) -> float:
+	if kind == &"grudado":
+		return 1.0 if _stuck_near(q, 0.14) != null else 0.0
+	if kind in [&"tapete", &"espuma", &"tapete_molhado"]:
+		var rug := Rug.at(get_tree(), q)
+		if rug == null or rug.done:
+			return 0.0
+		var m := rug.sample(q)
+		return m.b if kind == &"espuma" else (m.a if kind == &"tapete_molhado" else m.r + m.g + m.b + m.a)
 	var patch := _patch_at(q)
 	if patch == null:
 		return 0.0
 	var s := patch.sample(q)
+	if kind == &"polir":
+		return 1.0 if patch.wants_wax() and FloorPatch.texel_needs_polish(patch.wax_at(q), patch.polish_at(q)) else 0.0
 	if kind == &"tinta":
 		return patch.paint_at(q)
 	return s.x if kind == &"poeira" else (patch.grass_height(q) if kind == &"grama" else s.y)
@@ -256,11 +295,23 @@ func read_cone() -> Dictionary:
 	var best_hit := best_point
 	var acc := {}  # kind -> [weighted position sum, weight]: the bubble points at the dirt's centre
 	var surface := ""
+	# dirt behind a wall or a prop is not read: ray per column, the cone stops there
+	var limits := {}
+	var skip: Array[RID] = [robot.get_rid()]
+	var space := get_world_3d().direct_space_state
+	for ai in range(-3, 4):
+		var d := fwd.rotated(Vector3.UP, half_angle * 0.85 * ai / 3.0)
+		var o := robot.global_position + Vector3(0, RAY_HEIGHT, 0)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * reach, RAY_MASK, skip))
+		if not hit.is_empty():
+			limits[ai] = o.distance_to(hit["position"])
 	for ri in range(1, 7):
 		var dist := lerpf(inner_radius, reach, (ri - 1) / 5.0)
 		for ai in range(-3, 4):
 			var dir := fwd.rotated(Vector3.UP, half_angle * 0.85 * ai / 3.0)
 			var p := robot.global_position + dir * dist
+			if dist > limits.get(ai, INF):
+				continue
 			var patch := _patch_at(p)
 			if patch == null:
 				continue
@@ -271,6 +322,19 @@ func read_cone() -> Dictionary:
 			# priority: stains (need tools) > tall grass > dust
 			# no tooltip for plain dust (human): the vacuum is always on, only stains, oil and grass get a card
 			var cand := [[patch.stain_kind, s.y * 3.0], [&"grama", (g - 0.3) * 2.0 if patch.grass else 0.0], [&"tinta", patch.paint_at(p) * 3.0]]
+			# rugs (Rug) cover the floor under them; clean wax waiting for the polish (SQUARE)
+			var rg := Rug.at(get_tree(), p)
+			if rg:
+				# the card names the rug cycle's next step: foam on it -> rinse with Água; clean but soaked -> dry
+				var st := rg.stats()
+				var stage := &"tapete"
+				if st.foam > 0.004:
+					stage = &"espuma"
+				elif st.dirt <= Rug.DONE_DIRT and st.soap <= 0.01 and st.soak > Rug.DONE_SOAK:
+					stage = &"tapete_molhado"
+				cand = [[stage, 0.0 if rg.done else 0.9]]
+			elif patch.wants_wax() and FloorPatch.texel_needs_polish(patch.wax_at(p), patch.polish_at(p)):
+				cand.append([&"polir", 0.9])
 			for c: Array in cand:
 				if c[1] > 0.3:
 					var e: Array = acc.get(c[0], [Vector3.ZERO, 0.0])
@@ -281,6 +345,13 @@ func read_cone() -> Dictionary:
 					best_surface = patch.display_name
 					best_point = p
 					best_hit = p
+	var stuck := _stuck_in_cone(fwd)
+	if not stuck.is_empty():
+		best_kind = &"grudado"
+		best_score = 99.0
+		best_point = stuck[0]
+		best_hit = stuck[0]
+		acc[&"grudado"] = [stuck[0], 1.0]
 	var radius := 0.15
 	if acc.has(best_kind):
 		# the bubble sits on the dirt the cone actually sees (weighted middle of the hits), never on a
@@ -289,7 +360,7 @@ func read_cone() -> Dictionary:
 		best_point = acc[best_kind][0] / acc[best_kind][1]
 		if _dirt_at(best_point, best_kind) < 0.3:
 			best_point = best_hit
-		radius = minf(_extent(best_point, best_kind), 0.3)
+		radius = float(stuck[1]) if best_kind == &"grudado" else minf(_extent(best_point, best_kind), 0.3)
 	var res := DirtKinds.result(best_kind, best_surface if best_surface != "" else surface, robot.items)
 	res["point"] = best_point  # world position of the dirt (the HUD bubble points at it)
 	res["radius"] = radius * 0.45  # (scaled down: the human wants the bubble just above the stain's middle) rough blob radius (m): the HUD keeps the bubble above it, not over it
@@ -371,3 +442,102 @@ func _analyze(delta: float) -> void:
 			_ring.visible = false
 	else:
 		_ring.visible = false
+
+
+## Rays across the cone at ankle height: where one hits a wall or a prop, the light stops (clip
+## distances for the pulse shader) and spills onto that surface (the glow strip).
+func _update_clip() -> void:
+	var space := get_world_3d().direct_space_state
+	var basis := Basis(Vector3.UP, robot.rotation.y)
+	var origin := robot.global_position + Vector3(0, RAY_HEIGHT, 0)
+	var clip := PackedFloat32Array()
+	clip.resize(CLIP_N)
+	var hits: Array = []  # per ray: [point, horizontal normal, distance] or null
+	var skip: Array[RID] = [robot.get_rid()]
+	for i in CLIP_N:
+		var ang := lerpf(-half_angle, half_angle, i / float(CLIP_N - 1))
+		var dir := basis * Vector3(sin(ang), 0.0, -cos(ang))
+		var query := PhysicsRayQueryParameters3D.create(origin, origin + dir * (reach + 0.05), RAY_MASK, skip)
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			clip[i] = reach + 1.0
+			hits.append(null)
+		else:
+			var dist := origin.distance_to(hit["position"])
+			clip[i] = dist
+			var n: Vector3 = hit["normal"]
+			n.y = 0.0
+			hits.append([hit["position"], n.normalized() if n.length() > 0.01 else -dir, dist])
+	_mat.set_shader_parameter(&"clip_r", clip)
+	_build_glow(hits, robot.global_position.y)
+
+
+## A vertical strip along each connected run of hits, lifted 1 cm off the surface.
+func _build_glow(hits: Array, floor_y: float) -> void:
+	_glow_mesh.clear_surfaces()
+	_glow_mat.set_shader_parameter(&"color", _mat.get_shader_parameter(&"color"))
+	var begun := false
+	for i in CLIP_N - 1:
+		var a: Variant = hits[i]
+		var b: Variant = hits[i + 1]
+		if a == null or b == null or (a[0] as Vector3).distance_to(b[0]) > GLOW_LINK:
+			continue
+		if not begun:
+			_glow_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+			begun = true
+		var ends: Array = []
+		for k in 2:
+			var h: Array = a if k == 0 else b
+			var along := (i + k) / float(CLIP_N - 1)
+			var edge := smoothstep(0.0, 0.16, 1.0 - absf(along * 2.0 - 1.0))  # fades at the cone's sides
+			var near := 1.0 - clampf((h[2] as float) / reach, 0.0, 1.0)
+			var base: Vector3 = (h[0] as Vector3) + (h[1] as Vector3) * 0.01
+			base.y = floor_y
+			ends.append([base, Color(edge * (0.25 + 0.75 * near), clampf((h[2] as float) / reach, 0.0, 1.0), 0.0)])
+		for tri: Array in [[0, 0, 1, 0, 0, 1], [1, 0, 1, 1, 0, 1]]:
+			for v in 3:
+				var end: Array = ends[tri[v * 2]]
+				var up: int = tri[v * 2 + 1]
+				_glow_mesh.surface_set_color(end[1])
+				_glow_mesh.surface_set_uv(Vector2(0.0, float(up)))
+				_glow_mesh.surface_add_vertex((end[0] as Vector3) + Vector3(0, GLOW_HEIGHT * up, 0))
+	if begun:
+		_glow_mesh.surface_end()
+
+
+## The nearest StuckSpot (gum, sticker, tape) within `r` metres of a floor point, or null.
+func _stuck_near(q: Vector3, r: float) -> StuckSpot:
+	var best: StuckSpot = null
+	var best_d := r
+	for s: StuckSpot in get_tree().get_nodes_in_group(StuckSpot.GROUP):
+		var d := Vector2(s.global_position.x - q.x, s.global_position.z - q.z).length() - s.radius
+		if d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+## Stuck things in the cone and in the open (a ray at ankle height is not blocked before them):
+## [position, radius] of the best one (the nearest to the robot's heading), or [].
+func _stuck_in_cone(fwd: Vector3) -> Array:
+	var space := get_world_3d().direct_space_state
+	var skip: Array[RID] = [robot.get_rid()]
+	var o := robot.global_position + Vector3(0, RAY_HEIGHT, 0)
+	var best := []
+	var best_k := INF
+	for s: StuckSpot in get_tree().get_nodes_in_group(StuckSpot.GROUP):
+		var v := s.global_position - robot.global_position
+		v.y = 0.0
+		var dist := v.length()
+		if dist < inner_radius * 0.6 or dist > reach + s.radius:
+			continue
+		var off := absf(fwd.signed_angle_to(v, Vector3.UP))
+		if off > half_angle * 0.85 + atan2(s.radius, maxf(dist, 0.05)):
+			continue
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(o, s.global_position + Vector3(0, RAY_HEIGHT, 0), RAY_MASK, skip))
+		if not hit.is_empty() and o.distance_to(hit["position"]) < dist - 0.05:
+			continue  # behind a wall or a prop
+		if off < best_k:
+			best_k = off
+			best = [s.global_position, s.radius]
+	return best

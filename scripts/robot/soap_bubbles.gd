@@ -108,7 +108,7 @@ func _spawn(p: Vector3) -> void:
 			break
 	if i < 0:
 		return  # every bubble still alive: never yank one away
-	_pos[i] = p
+	_pos[i] = Vector3(p.x, Rug.surface_y_at(get_tree(), p), p.z)  # the floor-FX rule (on a rug: its top)
 	_size[i] = lerpf(SIZE_MIN, SIZE_MAX, pow(_rng.randf(), 1.8))  # many small, a few bigger
 	_life[i] = _rng.randf_range(LIFE_MIN, LIFE_MAX)
 	_age[i] = 0.0
