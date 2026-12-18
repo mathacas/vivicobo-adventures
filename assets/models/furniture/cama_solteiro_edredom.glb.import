@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cv42lsqfnfcq6"
-path="res://.godot/imported/fogao_2bocas_mesa.glb-d4355f52f793785a09ddda47d69ac6a7.scn"
+uid="uid://cwuaplukqahqr"
+path="res://.godot/imported/cama_solteiro_edredom.glb-f9e0cc05b99d627254d6d50b9f4309d5.scn"
 
 [deps]
 
-source_file="res://assets/models/furniture/fogao_2bocas_mesa.glb"
-dest_files=["res://.godot/imported/fogao_2bocas_mesa.glb-d4355f52f793785a09ddda47d69ac6a7.scn"]
+source_file="res://assets/models/furniture/cama_solteiro_edredom.glb"
+dest_files=["res://.godot/imported/cama_solteiro_edredom.glb-f9e0cc05b99d627254d6d50b9f4309d5.scn"]
 
 [params]
 
