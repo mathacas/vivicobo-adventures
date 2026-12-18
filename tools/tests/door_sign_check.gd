@@ -16,7 +16,7 @@ func _initialize() -> void:
 	for i in 5:
 		await process_frame
 	room.robot.set_physics_process(false)  # moved by hand along the path
-	var path := [Vector3(-3.0, 0, -2.0), Vector3(-0.75, 0, -2.0), Vector3(-0.75, 0, 1.2), Vector3(-2.6, 0, 1.2)]
+	var path := [Vector3(-3.0, 0, -2.0), Vector3(-0.75, 0, -2.0), Vector3(-0.75, 0, 0.5), Vector3(-2.6, 0, 0.5)]
 	var seen := {}  # "a + b" pairs seen
 	var overlap := 0
 	for k in path.size() - 1:

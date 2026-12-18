@@ -39,6 +39,24 @@ func _initialize() -> void:
 		_check(sq.z > 0.9, "pano molha")
 		_check(patch.sample(q, t + 7.0).z < sq.z, "molhado seca")
 		_check(patch.sample(q, t + 30.0).z == 0.0, "seca de vez")
+		# wipe_dry: the passing cloth finishes old wet floor, never fresh wet; dirt untouched
+		var tw := t + 50.0
+		for i in 3:
+			patch.clean(q, 0.17, 0.0, true, 0.05, tw)
+		var dirt_w := patch.sample(q, tw)
+		patch.wipe_dry(q, 0.17, tw + 1.0)
+		_check(patch.sample(q, tw + 1.0).z > 0.85, "pano seco nao seca molhado novo")
+		var t_old := tw + FloorPatch.DRY_SECONDS * 0.6
+		patch.wipe_dry(q, 0.17, t_old)
+		var so := patch.sample(q, t_old)
+		_check(so.z == 0.0, "pano seco seca molhado velho (%.2f)" % so.z)
+		_check(so.x == dirt_w.x and so.y == dirt_w.y, "pano seco nao mexe na sujeira")
+		var ts := t_old + 40.0
+		for i in 3:
+			patch.clean(q, 0.17, 0.0, true, 0.05, ts, 0.0, &"desengordurante")
+		var t_old2 := ts + FloorPatch.DRY_SECONDS * 0.6
+		patch.wipe_dry(q, 0.17, t_old2)
+		_check(patch.sample(q, t_old2).z > 0.2, "pano seco nao seca sabao")
 
 	var robot := room.robot
 	robot.forced_mop = true

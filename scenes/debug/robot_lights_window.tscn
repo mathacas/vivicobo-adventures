@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/debug/robot_lights_window.gd" id="1_lights"]
+
+[node name="RobotLights" type="VBoxContainer"]
+script = ExtResource("1_lights")
