@@ -218,6 +218,13 @@ func _build_synth() -> void:
 		_one_shot("vacuum_grit_%02d.wav" % (i + 1), _grit(), -32.0)
 	for i in 4:
 		_one_shot("vacuum_grit_low_%02d.wav" % (i + 1), _grit_low(), -32.0)
+	for i in 4:
+		_one_shot("rag_squeak_%02d.wav" % (i + 1), _squeak(i % 2 == 1), -30.0)
+	for i in 3:
+		_one_shot("hop_boing_%02d.wav" % (i + 1), _boing(), -24.0)
+	for i in 3:
+		_one_shot("hop_land_%02d.wav" % (i + 1), _land(), -26.0)
+	_one_shot("tank_empty.wav", _empty(), -27.0)
 
 
 ## A soap bubble: a tiny click and a short rising sine (Minnaert-like chirp).
@@ -518,3 +525,89 @@ func _grit_low() -> PackedFloat32Array:
 		var toc := sin(TAU * f * t) * exp(-t / 0.0011)
 		y[k] += click + toc
 	return _lp(_hp(_hp(y, 700.0), 700.0), 7000.0)
+
+
+## Rag squeak ("nhaque"): a damp cloth stick-slipping on a smooth hard floor. A bright, buzzy tone
+## (stick-slip pulses, rich harmonics) that bends up then settles, with a breathy cloth rub under it.
+## `back` = the return stroke: a little lower and shorter.
+func _squeak(back: bool) -> PackedFloat32Array:
+	var dur := _rng.randf_range(0.13, 0.17) * (0.85 if back else 1.0)
+	var n := int(dur * RATE)
+	var y := _zeros(n)
+	var f0 := _rng.randf_range(620.0, 820.0) * (0.85 if back else 1.0)
+	var ph := 0.0
+	for k in n:
+		var t := float(k) / n
+		var f := f0 * (1.0 + 0.35 * sin(PI * minf(t * 1.3, 1.0)) + 0.03 * _rng.randf_range(-1.0, 1.0))
+		ph += TAU * f / RATE
+		# stick-slip: a sharp pulse train (sum of a few harmonics, fading higher ones)
+		var s := 0.0
+		for h in range(1, 7):
+			s += sin(ph * h) / pow(h, 1.1)
+		var env := pow(sin(PI * t), 0.6) * (1.0 - 0.3 * t)
+		y[k] = s * env * (0.85 + 0.15 * _rng.randf())
+	var rub := _zeros(n)
+	for k in n:
+		rub[k] = _rng.randf_range(-1.0, 1.0) * pow(sin(PI * float(k) / n), 1.5)
+	_mix(y, _lp(_hp(rub, 1500.0), 5000.0), 0.25)
+	return _lp(_hp(y, 400.0), 6000.0)
+
+
+## Hop take-off: a cute springy "pup/boing". A round sine that springs up in pitch with a little
+## wobble that settles (a toy spring), soft attack, short.
+func _boing() -> PackedFloat32Array:
+	var dur := _rng.randf_range(0.16, 0.2)
+	var n := int(dur * RATE)
+	var y := _zeros(n)
+	var f0 := _rng.randf_range(260.0, 320.0)
+	var ph := 0.0
+	for k in n:
+		var t := float(k) / RATE
+		var rise := 1.0 + 1.3 * (1.0 - exp(-t / 0.03))            # springs up
+		var wob := 1.0 + 0.06 * sin(TAU * 22.0 * t) * exp(-t / 0.06)  # toy-spring wobble, settling
+		ph += TAU * f0 * rise * wob / RATE
+		var env := (1.0 - exp(-t / 0.004)) * exp(-t / 0.07)
+		y[k] = (sin(ph) + 0.15 * sin(2.0 * ph)) * env
+	return _lp(y, 4000.0)
+
+
+## Hop landing: a soft little thud (a falling low tone and a muffled tap), no ring.
+func _land() -> PackedFloat32Array:
+	var n := int(0.09 * RATE)
+	var y := _zeros(n)
+	var f0 := _rng.randf_range(130.0, 160.0)
+	var ph := 0.0
+	for k in n:
+		var t := float(k) / RATE
+		ph += TAU * f0 * (1.0 - 0.45 * minf(t / 0.05, 1.0)) / RATE
+		var env := (1.0 - exp(-t / 0.002)) * exp(-t / 0.025)
+		y[k] = sin(ph) * env + 0.35 * _rng.randf_range(-1.0, 1.0) * exp(-t / 0.006)
+	return _lp(_hp(y, 50.0), 1600.0)
+
+
+## Tank empty (human: one cue for every liquid): a dry sputter (three short air puffs, fading, no water)
+## then a soft falling two-note "boop-bup". Short and gentle: it repeats only on the next press.
+func _empty() -> PackedFloat32Array:
+	var n := int(0.42 * RATE)
+	var y := _zeros(n)
+	var air := _zeros(n)
+	for k in n:
+		air[k] = _rng.randf_range(-1.0, 1.0)
+	air = _lp(_hp(air, 900.0), 3200.0)
+	for j in 3:  # puffs at 0, 55, 120 ms, each weaker
+		var at := int([0.0, 0.055, 0.12][j] * RATE)
+		var g: float = [1.0, 0.6, 0.35][j]
+		for k in int(0.04 * RATE):
+			if at + k < n:
+				var t := float(k) / RATE
+				y[at + k] += air[at + k] * g * (1.0 - exp(-t / 0.002)) * exp(-t / 0.012)
+	for j in 2:  # boop (E5) then bup (B4), marimba-soft
+		var at := int((0.19 + 0.09 * j) * RATE)
+		var f: float = [659.0, 494.0][j]
+		var ph := 0.0
+		for k in n - at:
+			var t := float(k) / RATE
+			ph += TAU * f * (1.0 - 0.04 * minf(t / 0.08, 1.0)) / RATE
+			var env := (1.0 - exp(-t / 0.003)) * exp(-t / 0.05)
+			y[at + k] += 0.55 * (sin(ph) + 0.12 * sin(3.0 * ph)) * env
+	return _lp(y, 5000.0)

@@ -48,53 +48,59 @@ const STATIONS: Array[Dictionary] = [
 		{path = "res://assets/audio/music/nihilore/a_different_world_by_night.ogg", title = "A different world by night", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/a_melody_for_those_who_seek_truth.ogg", title = "A Melody for Those Who Seek Truth", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/a_sense_of_purpose.ogg", title = "A sense of purpose", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/a_tremendous_thing.ogg", title = "a tremendous thing", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/absolute_terror.ogg", title = "Absolute Terror", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/an_honest_mistake.ogg", title = "An Honest Mistake", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/an_unwavering_will.ogg", title = "An Unwavering Will", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/artifice.ogg", title = "Artifice", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/b1_66er.ogg", title = "B1-66ER", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/behind_the_mask.ogg", title = "behind the mask", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/brocken_spectre.ogg", title = "Brocken Spectre", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/building_nests_in_the_ruins.ogg", title = "Building Nests In The Ruins", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/bush_week.ogg", title = "Bush Week", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/cathedral.ogg", title = "Cathedral", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/closest_strangers_normal.ogg", title = "Closest Strangers", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/democide.ogg", title = "Democide", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/disconnected.ogg", title = "Disconnected", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/dissent.ogg", title = "Dissent", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/do_not_look_back.ogg", title = "do not look back", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/endless_blue.ogg", title = "Endless Blue", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/failures_of_infinity.ogg", title = "Failures of Infinity", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/fatigue.ogg", title = "Fatigue", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/glimmer.ogg", title = "Glimmer", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/healing.ogg", title = "Healing", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/hedgehog_s_dilemma.ogg", title = "Hedgehog's Dilemma", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/hunger.ogg", title = "Hunger", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/in_the_belly_of_the_whale.ogg", title = "in the belly of the whale", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/kadupul.ogg", title = "Kadupul", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/loop.ogg", title = "Loop", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/lore.ogg", title = "Lore", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/monolithic.ogg", title = "Monolithic", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/moonlit_skyline.ogg", title = "Moonlit Skyline", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/motion_blur.ogg", title = "Motion Blur", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/oblivious.ogg", title = "Oblivious", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/our_ships_line_the_ocean_floor.ogg", title = "Our Ships Line The Ocean Floor", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/panthalassa.ogg", title = "Panthalassa", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/resistentialism.ogg", title = "Resistentialism", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/send_help.ogg", title = "Send Help", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/something_meaningful.ogg", title = "Something Meaningful", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/terminant.ogg", title = "Terminant", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/the_author_never_dies.ogg", title = "The Author Never Dies", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/the_other_side.ogg", title = "The Other Side", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/the_water_and_the_well.ogg", title = "The Water and the Well", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/there_s_garbage_in_the_mariana_trench.ogg", title = "There's Garbage In The Mariana Trench", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/violence.ogg", title = "Violence", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/wake_up_and_smell_the_ashes.ogg", title = "Wake Up And Smell The Ashes", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/we_are_already_dead_loop_edit.ogg", title = "We Are Already Dead (loop edit)", artist = "Nihilore"},
 		{path = "res://assets/audio/music/nihilore/we_built_our_own_vesuvius.ogg", title = "We Built Our Own Vesuvius", artist = "Nihilore"},
-		{path = "res://assets/audio/music/nihilore/where_there_is_no_darkness.ogg", title = "Where there is no darkness", artist = "Nihilore"},
 	]},
+]
+
+## Parked for now (human, 2026-12-18): the much more intense Nihilore tracks, tagged Scary / Horror,
+## Angry, Frantic, Industrial or Drum and Bass on nihilore.com (plus "Absolute Terror"). Not played;
+## files stay on disk and in LICENSES.md. To bring one back, move its line into "Rádio Synthwave".
+const PARKED_TRACKS: Array[Dictionary] = [
+	{path = "res://assets/audio/music/nihilore/a_tremendous_thing.ogg", title = "a tremendous thing", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/absolute_terror.ogg", title = "Absolute Terror", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/an_honest_mistake.ogg", title = "An Honest Mistake", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/an_unwavering_will.ogg", title = "An Unwavering Will", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/b1_66er.ogg", title = "B1-66ER", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/cathedral.ogg", title = "Cathedral", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/disconnected.ogg", title = "Disconnected", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/dissent.ogg", title = "Dissent", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/do_not_look_back.ogg", title = "do not look back", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/failures_of_infinity.ogg", title = "Failures of Infinity", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/hunger.ogg", title = "Hunger", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/in_the_belly_of_the_whale.ogg", title = "in the belly of the whale", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/lore.ogg", title = "Lore", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/monolithic.ogg", title = "Monolithic", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/motion_blur.ogg", title = "Motion Blur", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/send_help.ogg", title = "Send Help", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/something_meaningful.ogg", title = "Something Meaningful", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/terminant.ogg", title = "Terminant", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/violence.ogg", title = "Violence", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/wake_up_and_smell_the_ashes.ogg", title = "Wake Up And Smell The Ashes", artist = "Nihilore"},
+	{path = "res://assets/audio/music/nihilore/where_there_is_no_darkness.ogg", title = "Where there is no darkness", artist = "Nihilore"},
 ]
 
 var stations: Array[Dictionary] = STATIONS.duplicate(true)  ## tests may swap this before _ready
@@ -139,7 +145,7 @@ static func _ensure_bus() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo():
+	if event.is_echo() or TimeFlow.is_held():  # no station changes under a menu / the pause (human)
 		return
 	if event.is_action_pressed(GameInput.RADIO_NEXT):
 		switch_station(1)

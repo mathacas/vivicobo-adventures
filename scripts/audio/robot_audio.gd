@@ -13,6 +13,7 @@ const S_WAXER := preload(DIR + "sfx/robot/waxer_hum_loop.wav")
 const S_REFILL := preload(DIR + "sfx/robot/refill_loop.wav")
 const S_SONAR := preload(DIR + "sfx/robot/sonar_ping.wav")
 const S_MOWER := preload(DIR + "sfx/robot/mower_loop.wav")
+const S_EMPTY := preload(DIR + "sfx/robot/tank_empty.wav")  ## dry sputter + falling boop (synth)
 const S_GRIT: Array[AudioStream] = [
 	preload(DIR + "sfx/robot/vacuum_grit_01.wav"), preload(DIR + "sfx/robot/vacuum_grit_02.wav"),
 	preload(DIR + "sfx/robot/vacuum_grit_03.wav"), preload(DIR + "sfx/robot/vacuum_grit_04.wav"),
@@ -20,6 +21,15 @@ const S_GRIT: Array[AudioStream] = [
 const S_GRIT_LOW: Array[AudioStream] = [
 	preload(DIR + "sfx/robot/vacuum_grit_low_01.wav"), preload(DIR + "sfx/robot/vacuum_grit_low_02.wav"),
 	preload(DIR + "sfx/robot/vacuum_grit_low_03.wav"), preload(DIR + "sfx/robot/vacuum_grit_low_04.wav")]
+const S_SQUEAK: Array[AudioStream] = [  ## 01, 03 forward stroke; 02, 04 the return
+	preload(DIR + "sfx/robot/rag_squeak_01.wav"), preload(DIR + "sfx/robot/rag_squeak_02.wav"),
+	preload(DIR + "sfx/robot/rag_squeak_03.wav"), preload(DIR + "sfx/robot/rag_squeak_04.wav")]
+const S_BOING: Array[AudioStream] = [
+	preload(DIR + "sfx/robot/hop_boing_01.wav"), preload(DIR + "sfx/robot/hop_boing_02.wav"),
+	preload(DIR + "sfx/robot/hop_boing_03.wav")]
+const S_LAND: Array[AudioStream] = [
+	preload(DIR + "sfx/robot/hop_land_01.wav"), preload(DIR + "sfx/robot/hop_land_02.wav"),
+	preload(DIR + "sfx/robot/hop_land_03.wav")]
 const S_SNIP: Array[AudioStream] = [
 	preload(DIR + "sfx/robot/grass_snip_01.wav"), preload(DIR + "sfx/robot/grass_snip_02.wav"),
 	preload(DIR + "sfx/robot/grass_snip_03.wav"), preload(DIR + "sfx/robot/grass_snip_04.wav"),
@@ -53,7 +63,13 @@ const DB_MOTOR_ZOOM := 6.0  ## extra dB at the closest camera zoom (human: "no z
 const DB_WAXER := -16.0
 const DB_REFILL := -14.0  # synthesised gentle pour (human: the fizz was not cozy)
 const DB_MOWER := -18.0  ## soft blade whir (muffled like the motor)
+const DB_BLOWER := -15.0  ## Secador: soft warm whoosh (synthesised noise, muffled bus)
+const DB_SCRUB := -20.0   ## side brushes: low soft brushing swishes
+const BLOWER_SECONDS := 2.0
 const DB_SNIP := -15.0
+const DB_BOING := -14.0  ## hop take-off "pup"
+const DB_LAND := -15.0   ## hop landing thud
+const DB_SQUEAK := -17.0  ## rag "nhaque" while lifting a stain on a hard floor (human)
 const DB_GRIT := -12.0  ## dust ticking up the tube (human: a bit louder, only on dirty floor)
 const GRIT_LOW := true  ## experiment (human): ~1 in 3 grit clicks is a lower "toc" pebble; false = old dry ticks only
 const DB_SWISH := -16.0  # water scrub, quieter (human: "pode ser um pouquinho mais baixo")
@@ -65,6 +81,8 @@ const DB_BUMP := -20.0
 const DB_PROP := -22.0
 const DB_UI := -20.0
 const DB_JINGLE := -16.0
+const DB_EMPTY := -14.0  ## tank empty with the button held (human: one cue for every liquid)
+const EMPTY_RUMBLE := true  ## a light pad buzz with the empty cue
 const SILENT := -60.0
 
 var robot: Robot
@@ -81,7 +99,17 @@ var _motor_db := SILENT
 var _waxer_db := SILENT
 var _refill_db := SILENT
 var _mower_db := SILENT
+var _blower: AudioStreamPlayer
+var _blower_db := SILENT
+var _scrub_in := 0.0
+var _dry_was := false  ## tank empty with its button held, last frame (cue on the rising edge)
+var _lifting := false  ## a stain under the robot is coming off this frame
 var _snip_in := 0.0
+var _hop_was := -1.0  ## Robot._hop_t last frame (< 0 = on the ground)
+var _squeak_in := 0.0
+var _squeak_back := false
+var _stain_seen := {}  ## FloorPatch -> its stain left (_k_left.y) last frame
+var _mowed_seen := {}  ## FloorPatch -> its mowed_total last frame
 var _grit_in := 0.0
 var _grit_pool: Array[AudioStreamPlayer] = []  ## own players: frequent ticks never cut longer sounds
 var _grit_i := 0
@@ -118,6 +146,8 @@ func _ready() -> void:
 	_refill = _loop(S_REFILL)
 	_mower = _loop(S_MOWER)
 	_mower.bus = _motor.bus
+	_blower = _loop(blower_stream())
+	_blower.bus = _motor.bus
 	for i in 4:
 		var gp := AudioStreamPlayer.new()
 		add_child(gp)
@@ -177,18 +207,28 @@ func _physics_process(delta: float) -> void:
 	_jingle_cd -= delta
 	var speed := Vector2(robot.velocity.x, robot.velocity.z).length()
 	var k := clampf(speed / maxf(robot.max_speed, 0.01), 0.0, 1.6)  # > 1 while running
-	var wax := robot.mopping and robot.product == &"cera"
+	var wax: bool = (robot.mopping and robot.product == &"cera") or robot.get(&"polishing") == true  # the polisher hums too
+	var suck: bool = robot.get(&"suctioning") == true  # Aspirar: the motor strains higher and louder
+	var strain: float = float(robot.get(&"scrub_strain")) if robot.get(&"scrubbing") == true else 0.0  # Esfregar on a bare floor: it labours
 	var wet := robot.mopping and not wax
+	var dry := _tank_dry()
+	if dry and not _dry_was:
+		_shot(S_EMPTY, DB_EMPTY, _rng.randf_range(0.97, 1.03))
+		if EMPTY_RUMBLE:
+			Input.start_joy_vibration(0, 0.25, 0.0, 0.12)
+	_dry_was = dry
 
 	# vacuum motor: always on; idles low, rises in pitch and level with speed
-	_motor_db = _ease_db(_motor_db, lerpf(-6.0, 0.0, minf(k, 1.0)) + DB_MOTOR + _zoom_db(), delta, 3.0)
+	_motor_db = _ease_db(_motor_db, (4.0 if suck else lerpf(-6.0, 0.0, minf(k, 1.0)) + 3.0 * strain) + DB_MOTOR + _zoom_db(), delta, 3.0)
 	_motor.volume_db = _motor_db
-	_motor.pitch_scale = lerpf(_motor.pitch_scale, 0.85 + 0.08 * k, 1.0 - exp(-5.0 * delta))
+	_motor.pitch_scale = lerpf(_motor.pitch_scale, (1.25 if suck else (0.85 + 0.08 * k) * (1.0 - 0.16 * strain)), 1.0 - exp(-(3.0 if suck else 5.0) * delta))
 
 	# waxer hum while waxing (eases in/out, a little higher when moving)
-	_waxer_db = _ease_db(_waxer_db, (DB_WAXER + lerpf(-4.0, 0.0, minf(k, 1.0))) if wax else SILENT, delta, 5.0)
+	# dragging carried wax off the waxed area: the hum thins out (softer, a touch higher) as the pad runs dry
+	var dry_pad: float = 1.0 - float(robot.get(&"wax_carry")) if robot.get(&"wax_dragging") == true else 0.0
+	_waxer_db = _ease_db(_waxer_db, (DB_WAXER + lerpf(-4.0, 0.0, minf(k, 1.0)) - 6.0 * dry_pad) if wax else SILENT, delta, 5.0)
 	_waxer.volume_db = _waxer_db
-	_waxer.pitch_scale = lerpf(_waxer.pitch_scale, 0.95 + 0.12 * minf(k, 1.0), 1.0 - exp(-4.0 * delta))
+	_waxer.pitch_scale = lerpf(_waxer.pitch_scale, 0.95 + 0.12 * minf(k, 1.0) + 0.1 * dry_pad, 1.0 - exp(-4.0 * delta))
 
 	# mop swish: a soft water gesture every so often while it moves, faster when faster
 	if wet and k > 0.08:
@@ -208,6 +248,8 @@ func _physics_process(delta: float) -> void:
 
 	_grit(delta, k)
 	_mow(delta, k)
+	_blow_and_scrub(delta, k)
+	_hop_tick()
 	_paint(delta, k)
 	_refill_tick(delta)
 	_sonar_tick()
@@ -227,7 +269,8 @@ func _grit(delta: float, k: float) -> void:
 		var ahead := robot.global_position + fwd.normalized() * Robot.RADIUS * 1.05
 		if robot.patch_here.contains(ahead):
 			dust = maxf(dust, robot.patch_here.sample(ahead, FloorPatch.clock()).x)
-	if dust < 0.04 or k < 0.06 or robot.mowing:
+	# on a rug the brushes ride above the floor (Robot skips cleaning there): the dust under it is not sucked
+	if dust < 0.04 or k < 0.06 or robot.mowing or robot.get(&"rug_here") != null:
 		_grit_in = minf(_grit_in, 0.05)
 		return
 	_grit_in -= delta * dust * (0.3 + minf(k, 1.2)) * 22.0
@@ -245,25 +288,31 @@ func _grit(delta: float, k: float) -> void:
 
 
 ## Mower (Cortador): a soft whir while the blade spins; on tall grass the blade bogs down a little
-## (pitch dips) and crisp little snips sprinkle on top, denser on taller grass and at speed.
+## (pitch dips) and snips sprinkle on top. The snips follow the grass REALLY cut this frame
+## (FloorPatch.mowed_total diffs): any cut at all ticks, sparse for a leftover tuft, dense and louder
+## for tall grass at speed; nothing cut, no ticks (human).
 func _mow(delta: float, k: float) -> void:
 	var on: bool = robot.get(&"mowing") == true
-	var tall := 0.0
-	if on and robot.patch_here and robot.patch_here.grass:
-		var fwd := Vector3(robot.velocity.x, 0.0, robot.velocity.z)
-		fwd = fwd.normalized() if fwd.length() > 0.05 else -robot.global_basis.z
-		for o: float in [0.0, 0.6]:
-			tall = maxf(tall, robot.patch_here.grass_height(robot.global_position + fwd * Robot.RADIUS * o))
-	var cutting := tall > FloorPatch.GRASS_CUT + 0.01  # any tuft above the cut height snips, even short ones (human)
-	_mower_db = _ease_db(_mower_db, (DB_MOWER + (1.5 if cutting else 0.0)) if on else SILENT, delta, 5.0)
+	var cut := 0.0
+	for p: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
+		if p.grass:
+			var m: float = p.mowed_total
+			cut += maxf(m - float(_mowed_seen.get(p, m)), 0.0)
+			_mowed_seen[p] = m
+	var rate := cut / maxf(delta, 1e-4)        # m² x height per second
+	var cutting := rate > 1e-6
+	var amount := sqrt(clampf(rate / 0.25, 0.0, 1.0))  # 0 = a last tuft, 1 = tall grass at full speed
+	_mower_db = _ease_db(_mower_db, (DB_MOWER + 1.5 * amount) if on else SILENT, delta, 5.0)
 	_mower.volume_db = _mower_db
-	var want_pitch := (0.95 + 0.1 * minf(k, 1.0)) * (0.93 if cutting else 1.0)
+	var want_pitch := (0.95 + 0.1 * minf(k, 1.0)) * (1.0 - 0.07 * amount)
 	_mower.pitch_scale = lerpf(_mower.pitch_scale, want_pitch, 1.0 - exp(-4.0 * delta))
-	if cutting:
-		_snip_in -= delta * (0.4 + minf(k, 1.0)) * (0.5 + tall)
-		if _snip_in <= 0.0:
-			_snip_in = _rng.randf_range(0.05, 0.14)
-			_shot(S_SNIP[_rng.randi() % S_SNIP.size()], DB_SNIP + lerpf(-6.0, 0.0, clampf(tall * 2.0, 0.0, 1.0)) + _rng.randf_range(-3.0, 0.0), _rng.randf_range(0.85, 1.2))
+	if not cutting:
+		_snip_in = minf(_snip_in, 0.04)  # the first blade that touches grass ticks at once
+		return
+	_snip_in -= delta * lerpf(4.0, 16.0, amount)  # ticks per second
+	if _snip_in <= 0.0:
+		_snip_in = _rng.randf_range(0.7, 1.3)
+		_shot(S_SNIP[_rng.randi() % S_SNIP.size()], DB_SNIP + lerpf(-8.0, 0.0, amount) + _rng.randf_range(-3.0, 0.0), _rng.randf_range(0.85, 1.2))
 
 
 ## Paint on the wheels: a tacky peel when it loads, then sticky ticks while it rolls the track out.
@@ -427,3 +476,125 @@ func _zoom_db() -> float:
 		return 0.0
 	var t := inverse_lerp(5.4, cam.min_distance, cam.distance)
 	return DB_MOTOR_ZOOM * clampf(t, 0.0, 1.0)
+
+
+## Secador blower (eases in with a spin-up pitch, coasts down) and the side brushes' soft swishes.
+func _blow_and_scrub(delta: float, k: float) -> void:
+	var on: bool = robot.get(&"drying") == true or robot.get(&"blowing") == true  # dryer and Soprador share the air
+	_blower_db = _ease_db(_blower_db, (DB_BLOWER + lerpf(-1.5, 0.0, minf(k, 1.0))) if on else SILENT, delta, 4.0 if on else 2.5)
+	_blower.volume_db = _blower_db
+	_blower.pitch_scale = lerpf(_blower.pitch_scale, 1.0 if on else 0.7, 1.0 - exp(-(3.0 if on else 1.2) * delta))
+	_lifting = _stain_lifting()
+	# brushes, the foam fizzing off, and (human) a still-wet stain coming off under the wheels after
+	# MOP is let go: the scrub follows "wet floor being cleaned", the water swish only the held button
+	var wet_lift := _lifting  # a stain only comes off a wet floor (dry vacuuming never lifts it)
+	var brushing: bool = robot.get(&"scrubbing") == true and not _soap_dry()
+	if brushing or robot.get(&"rinsing_foam") == true or wet_lift:
+		_scrub_in -= delta * (0.7 + minf(k, 1.0))
+		if _scrub_in <= 0.0:
+			_scrub_in = _rng.randf_range(0.22, 0.4)
+			_shot(S_SWISH[_rng.randi() % S_SWISH.size()], DB_SCRUB + _rng.randf_range(-3.0, 0.0), _rng.randf_range(0.6, 0.78))
+	else:
+		_scrub_in = minf(_scrub_in, 0.05)
+	_rag_squeak(delta, k)
+
+
+## A soft blower loop made in code (no file): pinkish noise through a gentle low-pass, a slow airy
+## swell and a faint motor hum; the ends crossfade so the loop has no seam.
+static func blower_stream() -> AudioStreamWAV:
+	const RATE := 22050
+	var n := int(BLOWER_SECONDS * RATE)
+	var fade := int(0.25 * RATE)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var raw := PackedFloat32Array()
+	raw.resize(n + fade)
+	var lp := 0.0
+	var lp2 := 0.0
+	for i in n + fade:
+		var t := float(i) / RATE
+		var w := rng.randf_range(-1.0, 1.0)
+		lp += (w - lp) * 0.18
+		lp2 += (lp - lp2) * 0.35
+		var swell := 0.85 + 0.15 * sin(t * TAU * 0.5) + 0.05 * sin(t * TAU * 3.0)
+		raw[i] = lp2 * 2.2 * swell + sin(t * TAU * 150.0) * 0.04 + sin(t * TAU * 300.0) * 0.015
+	var data := PackedByteArray()
+	data.resize(n * 2)
+	for i in n:
+		var v := raw[i]
+		if i < fade:
+			var a := float(i) / fade  # crossfade with the tail past the loop end
+			v = raw[i] * a + raw[n + i] * (1.0 - a)
+		data.encode_s16(i * 2, int(clampf(v * 0.5, -1.0, 1.0) * 32767.0))
+	var s := AudioStreamWAV.new()
+	s.format = AudioStreamWAV.FORMAT_16_BITS
+	s.mix_rate = RATE
+	s.data = data
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_end = n
+	return s
+
+
+## Rag squeak, "nhaque, nhaque" (human): back-and-forth cloth strokes layered over the water scrub,
+## only while a stain is REALLY coming off (the patch's stain left drops this frame) on a smooth
+## hard floor (no rug, low porosity, not grass). Strokes alternate forward / return; faster at speed.
+func _rag_squeak(delta: float, k: float) -> void:
+	var p := robot.patch_here
+	var lifting := _lifting
+	var hard := p != null and not p.grass and p.porosity < 0.6 and robot.get(&"rug_here") == null
+	if not (lifting and hard):
+		_squeak_in = minf(_squeak_in, 0.08)
+		return
+	_squeak_in -= delta * lerpf(1.0, 1.6, minf(k, 1.0))
+	if _squeak_in > 0.0:
+		return
+	_squeak_in = _rng.randf_range(0.3, 0.4)
+	var i := (2 if _rng.randf() < 0.5 else 0) + (1 if _squeak_back else 0)
+	_shot(S_SQUEAK[i], DB_SQUEAK + _rng.randf_range(-3.0, 0.0), _rng.randf_range(0.93, 1.08))
+	_squeak_back = not _squeak_back
+
+
+## Hop: a springy "pup" when the wheels leave the floor (end of the crouch), a soft thud on landing.
+## Each hop pitches a little at random; chained hops (Robot._hop_boost) climb a bit higher.
+func _hop_tick() -> void:
+	var h: Variant = robot.get(&"_hop_t")
+	if h == null:
+		return
+	var t := float(h)
+	var boost: float = float(robot.get(&"_hop_boost")) if robot.get(&"_hop_boost") != null else 0.0
+	var chain := 1.0 + boost * 2.2  # +0.09 max boost -> ~+20 % pitch
+	if t >= Robot.HOP_ANTIC and _hop_was < Robot.HOP_ANTIC:
+		_shot(S_BOING[_rng.randi() % S_BOING.size()], DB_BOING + _rng.randf_range(-2.0, 0.0), _rng.randf_range(0.94, 1.06) * chain)
+	elif t < 0.0 and _hop_was >= 0.0:
+		_shot(S_LAND[_rng.randi() % S_LAND.size()], DB_LAND + _rng.randf_range(-2.0, 0.0), _rng.randf_range(0.92, 1.08) * (1.0 + boost))
+	_hop_was = t
+
+
+## The stain under the robot is coming off this frame (the patch's stain left drops), whatever does it.
+func _stain_lifting() -> bool:
+	var p := robot.patch_here
+	if p == null:
+		return false
+	var left: Variant = p.get(&"_k_left")
+	if not left is Vector3:
+		return false
+	var s: float = (left as Vector3).y
+	var lifting := s < float(_stain_seen.get(p, s)) - 1e-4
+	_stain_seen[p] = s
+	return lifting
+
+
+## A liquid ran out with its button still held: MOP with an empty tank (Robot._empty_t), or Sabão
+## SQUARE with the soap tank empty and no soap left under the brushes to work into foam.
+func _tank_dry() -> bool:
+	return float(robot.get(&"_empty_t")) > 0.0 or _soap_dry()
+
+
+func _soap_dry() -> bool:
+	if robot.get(&"scrubbing") != true or robot.product != &"desengordurante":
+		return false
+	if float(robot.tanks.get(&"desengordurante", 0.0)) > 0.0 or robot.get(&"rug_here") != null:
+		return false
+	var b: Variant = robot.get(&"brushes")
+	var out: bool = b != null and float(b.call(&"amount")) > 0.3  # brushes down: no false cue while they unfold
+	return out and robot.get(&"_foaming") != true and float(robot.get(&"soap_carry")) <= 0.05
