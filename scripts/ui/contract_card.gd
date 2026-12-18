@@ -91,6 +91,9 @@ func _build() -> void:
 	hint.max_lines_visible = 2
 	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(hint)
+	var warn := DSMolds.missing_note(contract)
+	if warn:
+		col.add_child(warn)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

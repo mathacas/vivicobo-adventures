@@ -20,6 +20,8 @@ func _initialize() -> void:
 	await _pause_pages()
 	await _pause_focus()
 	await _contract_overlay()
+	await _missing_warning()
+	await _battery_badge()
 	await _contratos_long()
 	await _finish_flow()
 	if _fails.is_empty():
@@ -371,3 +373,46 @@ func _contract_overlay() -> void:
 	await process_frame
 	_check(not TimeFlow.is_held(ContractOverlay.REASON), "fechar o overlay solta o tempo")
 	E.active_contract = was
+
+
+## Missing-tools warning (shared by every contract card) + the keycap for a key the prompt set lacks.
+func _missing_warning() -> void:
+	var c := ContractCatalog.generate(3, {"size": "M", "owned_tools": [&"aspirador"]})
+	var n := DSMolds.lacking_count(c)
+	var note := DSMolds.missing_note(c)
+	_check((n > 0) == (note != null), "aviso de ferramenta faltando existe só quando falta algo (%d)" % n)
+	if note:
+		var txt := ""
+		for l in note.find_children("*", "Label", true, false):
+			txt += (l as Label).text + "|"
+		_check(txt.contains("Você não tem:") and (txt.contains("não chega a 100%") or txt.contains("bônus indisponível") or txt.contains("Sabão Plus")), "o aviso diz o que falta e o que custa: %s" % txt)
+	var row := DSMolds.contract_row(c, false, false)
+	root.add_child(row)
+	await process_frame
+	_check(n == 0 or not row.find_children("*", "TextureRect", true, false).is_empty(), "a linha da lista mostra o cadeado compacto")
+	row.queue_free()
+	var hb := HintBar.new()
+	hb.has_contract = true
+	root.add_child(hb)
+	await process_frame
+	_check(not hb.find_children("*", "Control", true, false).filter(func(x: Node) -> bool: return x is HintBar.KeyCap).is_empty(), "tecla K sem glifo: cai no keycap desenhado")
+	hb.queue_free()
+
+
+## Flashlight battery badge: hidden when off and full, shows once lit or draining, shakes when empty.
+func _battery_badge() -> void:
+	var b := BatteryBadge.new()
+	root.add_child(b)
+	for i in 30:
+		await process_frame
+	_check(not b.visible, "bateria some com a lanterna apagada e cheia")
+	b.lit = true
+	b.on_battery(40.0, 45.0)
+	for i in 30:
+		await process_frame
+	_check(b.visible and b.modulate.a > 0.9, "bateria aparece com a lanterna acesa")
+	b.on_battery(0.0, 45.0)
+	b.on_empty()
+	await process_frame
+	_check(b._shake > 0.0 and b.value == 0.0, "bateria vazia treme")
+	b.queue_free()

@@ -181,6 +181,14 @@ func _ready() -> void:
 	add_child(customizer)
 	_scan_card = ScanCard.new()
 	add_child(_scan_card)
+	_battery = BatteryBadge.new()  # bottom-left, above the tool badge (flashlight battery)
+	_battery.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_battery.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_battery.offset_left = HudStyle.SAFE
+	_battery.offset_right = HudStyle.SAFE + BatteryBadge.W
+	_battery.offset_bottom = -(HudStyle.SAFE + 84.0 + 14.0)
+	_battery.offset_top = _battery.offset_bottom - BatteryBadge.H
+	add_child(_battery)
 
 
 ## Scanner speech bubble over result.point. Stays a few seconds or until the next scan.
@@ -214,7 +222,25 @@ func _input(event: InputEvent) -> void:
 		hint_bar.use_keys()
 
 
+var _battery: BatteryBadge
+var _lights_hooked := false
+
+
+## The flashlight battery lives in the robot's RobotLights: hook its signals once the model exists.
+func _hook_battery() -> void:
+	if _lights_hooked or robot == null or robot.model() == null or robot.model().lights == null:
+		return
+	var lt: RobotLights = robot.model().lights
+	_lights_hooked = true
+	lt.battery_changed.connect(_battery.on_battery)
+	lt.battery_empty.connect(_battery.on_empty)
+	_battery.on_battery(lt.battery, lt.battery_max)
+
+
 func _process(delta: float) -> void:
+	_hook_battery()
+	if _lights_hooked:
+		_battery.lit = robot.model().lights.flashlight_on()
 	if robot == null:
 		return
 	if hint_bar:
@@ -459,7 +485,7 @@ func _update_goal(rooms: Dictionary) -> void:
 
 
 const RULE_TEXT := {
-	&"alergico": "Sem sabão: cliente alérgico",
+	&"alergico": "Precisa do Sabão Plus",
 	&"noite": "À noite, sem luz: use a lanterna",
 	&"frageis": "Objetos frágeis: não derrube nada",
 	&"capricho": "Exigente: 5 estrelas pagam mais",

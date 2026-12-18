@@ -74,6 +74,7 @@ func _ready() -> void:
 		_set_text(str(_eco.coins))
 		_eco.coins_changed.connect(_on_coins)
 		_eco.earned.connect(_on_earned)
+		_eco.previewed.connect(_on_earned)  # a contract piece: the "+N" pops, the number waits for delivery
 
 
 func _process(delta: float) -> void:

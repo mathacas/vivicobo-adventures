@@ -156,6 +156,7 @@ func _gacha() -> void:
 	_check(E.coins == 900, "a Caixinha custa 100 (%d)" % E.coins)
 	_check(g.items.size() == 3 and E.owned.size() == owned_before + 3, "3 itens novos ganhos e guardados")
 	_check(g.stage == GachaReveal.Stage.OPENING, "a caixa abre com animação")
+	_check(g._parcel is BoxStage and (g._parcel as BoxStage).lid != null, "a abertura usa a caixa 3D com a tampa (Lid)")
 	for i in 90:
 		await process_frame
 	_check(g.stage == GachaReveal.Stage.REVEAL, "depois da animação mostra o item (%d)" % g.stage)
@@ -196,7 +197,30 @@ func _gacha() -> void:
 	g.press()  # confirm = skip
 	await _frames(8)
 	_check(g.stage == GachaReveal.Stage.REVEAL, "confirmar pula a animação")
+	_check(g._reveal_card.find_child("Counter", true, false) != null or g.items.size() == 1, "caixa com vários itens mostra o contador 1/N")
 	g.queue_free()
+	await _frames(2)
+	# a box with nothing new left: every slot gets its own refund card (never vanishes), the counter runs 1/3 .. 3/3
+	for it: Dictionary in BoxTable.items():
+		E.grant(StringName(it.key))
+	var g2: GachaReveal = load("res://scenes/ui/gacha_reveal.tscn").instantiate()
+	g2.speed = 40.0
+	root.add_child(g2)
+	await _frames(6)
+	E.earn("shop_check", &"seed2", 1000, &"test")
+	g2.sel = 0
+	_check(g2.open_selected(), "abre a Caixinha com tudo já ganho")
+	_check(g2.items.is_empty() and g2.refund_slots == 3, "3 espaços devolvidos (%d)" % g2.refund_slots)
+	g2.press()
+	await _frames(8)
+	for n in 3:
+		_check(g2.stage == GachaReveal.Stage.REVEAL and g2._is_refund_card(), "cartão de devolução %d/3 aparece" % (n + 1))
+		var cnt := g2._reveal_card.find_child("Counter", true, false)
+		_check(cnt != null, "o cartão de devolução mostra o contador")
+		g2.press()
+		await _frames(8)
+	_check(g2.stage == GachaReveal.Stage.PICK, "depois dos 3 cartões volta às caixas")
+	g2.queue_free()
 	await _frames(2)
 
 

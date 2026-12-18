@@ -99,6 +99,14 @@ func _focus_and_buttons() -> Control:
 	g.add_child(DSMolds.RobotGlyph.new(48.0, HudStyle.PURPLE, HudStyle.PAPER))
 	g.add_child(DSMolds.HalfGlyph.new(32.0, HudStyle.PURPLE))
 	col.add_child(g)
+	var bats := HudStyle.stack(true, 8)  # the flashlight battery badge: full, low (coral + pulse), empty
+	for v in [0.9, 0.15, 0.0]:
+		var bb := BatteryBadge.new()
+		bb.showcase = true
+		bb.lit = true
+		bb.value = v
+		bats.add_child(bb)
+	col.add_child(bats)
 	return c[0]
 
 

@@ -57,7 +57,7 @@ func build() -> void:
 	_owned = owned_tools()
 	if contracts.is_empty():
 		for i in COUNT:
-			contracts.append(ContractCatalog.generate(1000 * int(eco.slot) + i * 7 + 1, {"size": ["P", "P", "M", "M", "G", "G"][i], "owned_tools": _owned}))
+			contracts.append(ContractCatalog.generate(1000 * int(eco.slot) + i * 7 + 1, {"size": ["PP", "P", "M", "M", "G", "GG" if eco.done_pct() >= ContractCatalog.GG_FROM * 100.0 else "G"][i], "owned_tools": _owned}))
 		var back: Dictionary = eco.returning_offer(1000 * int(eco.slot) + 500, _owned)  # a past client calls again (Economy client book)
 		if not back.is_empty():
 			contracts[1] = back
@@ -166,12 +166,9 @@ func _detail() -> void:
 	mc.add_child(em)
 	col.add_child(mail)
 	# tools you lack
-	var lack := missing(c)
-	if not lack.is_empty():
-		var names := PackedStringArray()
-		for t_id: StringName in lack:
-			names.append(TOOL_NAMES.get(t_id, str(t_id)))
-		col.add_child(DSMolds.locked_note("Faltam: %s" % ", ".join(names), HudStyle.PEACH.darkened(0.35), 20))
+	var warn := DSMolds.missing_note(c)  # the shared missing-tools warning (+ what it costs)
+	if warn:
+		col.add_child(warn)
 	col.add_child(HudStyle.body("TAREFAS", 16, HudStyle.INK_SOFT, 700))
 	# the task list: a scroll box of fixed height (it takes what is left of the card)
 	_scroll = ScrollContainer.new()

@@ -37,7 +37,10 @@ var _stage_box: Control   ## everything of the current stage; rebuilt on every s
 var _hints: PauseMenu.MenuHints
 var _msg: Label
 var _seq: Tween
-var _parcel: ParcelBox
+var _parcel: Control      ## the 3D box (BoxStage) during the opening
+var refund_slots := 0     ## box slots with nothing new left: each one gets its own refund card after the items
+var refund_each := 0
+var _fly: Array[Control] = []
 var _preview: ItemPreview
 var _reveal_card: PanelContainer
 var _repeat_t := 0.0
@@ -261,18 +264,19 @@ func open_selected() -> bool:
 	var res := _roll(t)
 	items = res.items
 	last_refund = int(res.get("refund", 0))
+	refund_each = int(box.price) / int(box.count)
+	refund_slots = int(box.count) - items.size() if last_refund > 0 else 0
 	if last_refund > 0:
 		eco.earn("gacha", StringName("refund_%d" % Time.get_ticks_msec()), last_refund, &"refund")
 	UiSfx.play(&"purchase")
 	opened.emit(items)
-	if items.is_empty():  # nothing left to win: the Tokens came back
-		_msg.text = "Você já tem tudo desta caixa! Tokens devolvidos."
-		return true
-	_play(t)
+	_play(t)  # a fully refunded box opens too: its slots show as refund cards (never vanish)
 	return true
 
 
-## The opening: drop, squash, anticipation wobble with light leaking, pop open + burst, then the first reveal.
+## The opening, in beats (Disney): 1 the box drops and lands squashed; 2 anticipation: it shakes, stronger per tier, light leaking
+## from the seam; 3 it crouches (squash); 4 the lid pops up and spins with overshoot while the box stretches; light burst +
+## confetti + sparkles scaled by the best rarity drawn; 5 the items fly out; then the first card.
 func _play(t: StringName) -> void:
 	_clear_stage()
 	stage = Stage.OPENING
@@ -281,39 +285,44 @@ func _play(t: StringName) -> void:
 		if BoxTable.rarity_index(it.rarity) > BoxTable.rarity_index(best):
 			best = it.rarity
 	var color: Color = HudStyle.RARITY[best]
-	_parcel = ParcelBox.new()
-	_parcel.size = Vector2(300, 250)
-	_parcel.custom_minimum_size = _parcel.size
-	_parcel.tint = color
-	_parcel.tape = [HudStyle.PAPER, HudStyle.PURPLE, HudStyle.RARITY[&"lendario"]][BoxTable.ORDER.find(t)]
-	var rest := Vector2(960.0 - 150.0, 560.0 - 125.0)
-	_parcel.position = Vector2(rest.x, -320.0)
-	_parcel.pivot_offset = Vector2(150, 250)  # squash from the base
-	_stage_box.add_child(_parcel)
+	var ti := maxi(BoxTable.ORDER.find(t), 0)
+	var k := 1.0 + ti * 0.5  # shake strength per tier
+	var bx := BoxStage.new(t)
+	_parcel = bx
+	var rest := Vector2(960.0 - BoxStage.SIZE.x * 0.5, 540.0 - BoxStage.SIZE.y * 0.5)
+	bx.position = Vector2(rest.x, -BoxStage.SIZE.y - 40.0)
+	_stage_box.add_child(bx)
 	var d := 1.0 / speed
 	UiSfx.play(&"gacha_shake")
 	_seq = create_tween()
-	# drop (ease-in: gravity), then the landing squash and its rebound
-	_seq.tween_property(_parcel, ^"position:y", rest.y, 0.38 * d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_seq.tween_property(_parcel, ^"scale", Vector2(1.3, 0.7), 0.07 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_seq.tween_property(_parcel, ^"scale", Vector2(0.92, 1.12), 0.1 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_seq.tween_property(_parcel, ^"scale", Vector2.ONE, 0.14 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_seq.tween_interval(0.12 * d)
-	# anticipation: it wobbles three times, bigger each time, light leaking through the seam
-	var amp := [0.07, -0.1, 0.13, -0.16, 0.0]
-	for i in amp.size():
-		_seq.tween_property(_parcel, ^"rotation", amp[i], 0.12 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		if i < 4:
-			_seq.parallel().tween_property(_parcel, ^"glow", 0.25 + 0.2 * i, 0.12 * d)
-	# crouch, then pop: the flaps open with overshoot, the box stretches, the burst goes off
-	_seq.tween_property(_parcel, ^"scale", Vector2(1.14, 0.84), 0.1 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# 1: drop (ease-in: gravity), land squashed, rebound
+	_seq.tween_property(bx, ^"position:y", rest.y, 0.36 * d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_seq.tween_property(bx, ^"squash", Vector2(1.28, 0.72), 0.07 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_seq.tween_property(bx, ^"squash", Vector2(0.93, 1.1), 0.1 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_seq.tween_property(bx, ^"squash", Vector2.ONE, 0.14 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_seq.tween_interval(0.1 * d)
+	# 2: anticipation: the shake builds (ease-in), the seam glows
+	_seq.tween_property(bx, ^"shake", k, 0.55 * d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_seq.parallel().tween_property(bx, ^"glow", 0.6 + 0.2 * ti, 0.55 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_seq.tween_callback(UiSfx.play.bind(&"gacha_shake"))
+	# 3: crouch
+	_seq.tween_property(bx, ^"shake", 0.0, 0.08 * d)
+	_seq.parallel().tween_property(bx, ^"squash", Vector2(1.16, 0.82), 0.1 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# 4: the pop
 	_seq.tween_callback(_pop.bind(color, best))
-	_seq.tween_property(_parcel, ^"scale", Vector2(0.9, 1.16), 0.08 * d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_seq.parallel().tween_property(_parcel, ^"open", 1.0, 0.3 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_seq.parallel().tween_property(_parcel, ^"glow", 1.0, 0.2 * d)
-	_seq.tween_property(_parcel, ^"scale", Vector2.ONE, 0.2 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_seq.tween_interval(0.35 * d)
+	_seq.tween_property(bx, ^"squash", Vector2(0.9, 1.18), 0.08 * d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_seq.parallel().tween_property(bx, ^"lid_lift", 1.0, 0.36 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_seq.parallel().tween_property(bx, ^"lid_spin", TAU * 1.5, 0.5 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_seq.tween_property(bx, ^"squash", Vector2.ONE, 0.2 * d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_seq.tween_property(bx, ^"lid_lift", 1.25, 0.3 * d).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# 5: the items fly out of the open box
+	_seq.tween_callback(_fly_out.bind(color, best))
+	_seq.tween_interval(0.7 * d)
 	_seq.tween_callback(_show_reveal.bind(0, true))
+
+
+func _box_center() -> Vector2:
+	return _parcel.position + BoxStage.SIZE * Vector2(0.5, 0.42) if _parcel else Vector2(960.0, 500.0)
 
 
 func _pop(color: Color, rarity: StringName) -> void:
@@ -321,13 +330,73 @@ func _pop(color: Color, rarity: StringName) -> void:
 		return
 	UiSfx.play(&"gacha_open")
 	UiSfx.rarity(BoxTable.rarity_index(rarity))
-	var at := _parcel.position + Vector2(150.0, 70.0)
-	ShopFx.burst(_stage_box, at, [color, HudStyle.PAPER, color.lightened(0.4), HudStyle.PEACH], BURST_COUNT[rarity], 320.0)
+	var n: int = BURST_COUNT[rarity]
+	(_parcel as BoxStage).burst(color, n)  # 3D light flash + confetti
+	_flash(_box_center(), color, 0.5 + 0.25 * BoxTable.rarity_index(rarity))  # the 2D light burst
+	ShopFx.burst(_stage_box, _box_center(), [color, HudStyle.PAPER, color.lightened(0.4), HudStyle.PEACH], n, 340.0)
+
+
+## A soft radial flash (additive) that blooms out of the box and fades: bigger for rarer draws.
+func _flash(at: Vector2, color: Color, strength: float) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(color.lightened(0.5), 1.0))
+	g.set_color(1, Color(color, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 256
+	gt.height = 256
+	var r := TextureRect.new()
+	r.texture = gt
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var px := 720.0 * strength + 240.0
+	r.size = Vector2(px, px)
+	r.pivot_offset = r.size * 0.5
+	r.position = at - r.size * 0.5
+	r.scale = Vector2(0.3, 0.3)
+	r.modulate.a = 0.95
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	r.material = mat
+	_stage_box.add_child(r)
+	_stage_box.move_child(r, 0)  # behind the box: the glow halos it instead of washing it out
+	var tw := r.create_tween().set_parallel(true)
+	tw.tween_property(r, ^"scale", Vector2(1.25, 1.25), 0.45 / speed).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tw.tween_property(r, ^"modulate:a", 0.0, 0.5 / speed).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(r.queue_free)
+
+
+## The prizes leave the box as glowing stars (one per card, rarity colour) on high arcs and fade into the reveal.
+func _fly_out(color: Color, _rarity: StringName) -> void:
+	var from := _box_center()
+	var n := items.size() + refund_slots
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in n:
+		var col: Color = HudStyle.RARITY[items[i].rarity] if i < items.size() else HudStyle.RARITY[&"comum"]
+		var s := DSMolds.icon(ShopFx.SPARK, 64.0, col)
+		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		s.pivot_offset = s.custom_minimum_size * 0.5
+		s.position = from - s.custom_minimum_size * 0.5
+		s.scale = Vector2(0.2, 0.2)
+		_stage_box.add_child(s)
+		var side := (float(i) - (n - 1) * 0.5) * 150.0
+		var apex := from + Vector2(side + rng.randf_range(-30.0, 30.0), -230.0 - rng.randf_range(0.0, 60.0)) - s.custom_minimum_size * 0.5
+		var t := s.create_tween()
+		t.tween_property(s, ^"scale", Vector2(1.3, 1.3), 0.1 / speed).set_delay(0.08 * i / speed).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(s, ^"position", apex, 0.5 / speed).set_delay(0.08 * i / speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.parallel().tween_property(s, ^"rotation", rng.randf_range(-1.5, 1.5), 0.5 / speed).set_delay(0.08 * i / speed)
+		t.tween_property(s, ^"modulate:a", 0.0, 0.2 / speed)
+		t.tween_callback(s.queue_free)
 
 
 ## Shows item `i`: rarity chip, "NOVO", the mini robot wearing it, its name and the two buttons.
 func _show_reveal(i: int, after_box := false) -> void:
-	if i >= items.size():
+	var total := items.size() + refund_slots
+	if i >= total:
 		_show_pick()
 		return
 	var box_node := _parcel
@@ -344,7 +413,8 @@ func _show_reveal(i: int, after_box := false) -> void:
 	stage = Stage.REVEAL
 	item_i = i
 	reveal_sel = 0
-	var it: Dictionary = items[i]
+	var is_refund := i >= items.size()
+	var it: Dictionary = items[i] if not is_refund else {}
 	var card := DSMolds.card(CARD_W, CARD_H)
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -358,9 +428,20 @@ func _show_reveal(i: int, after_box := false) -> void:
 	card.resized.connect(func() -> void: card.pivot_offset = card.size * 0.5)
 	var col := HudStyle.stack(true, 6)
 	card.add_child(col)
-	var cap := HudStyle.body("Você ganhou" if items.size() == 1 else "Você ganhou · %d de %d" % [i + 1, items.size()], 24, HudStyle.INK_SOFT, 600)
+	var head := HudStyle.stack(false, 8)
+	var cap := HudStyle.body("Você ganhou", 24, HudStyle.INK_SOFT, 600)
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(cap)
+	cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(cap)
+	if total > 1:  # "1/3, 2/3, 3/3" while a multi-item box opens
+		var cnt := DSMolds.chip("%d/%d" % [i + 1, total], HudStyle.LAVENDER, HudStyle.PURPLE_DEEP)
+		cnt.name = "Counter"
+		head.add_child(cnt)
+	col.add_child(head)
+	if is_refund:
+		_fill_refund_card(col)
+		_pop_card(card, i)
+		return
 	var name_l := HudStyle.title("%s!" % it.name, 46, HudStyle.INK)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
@@ -387,21 +468,61 @@ func _show_reveal(i: int, after_box := false) -> void:
 		b.gui_input.connect(_reveal_input.bind(k))
 		b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
 		col.add_child(b)
-	# the card pops in: anticipation dip, overshoot, settle
+	_pop_card(card, i)
+	if not after_box:
+		ShopFx.burst(_stage_box, Vector2(960.0, 330.0), [HudStyle.RARITY[it.rarity], HudStyle.PAPER], BURST_COUNT[it.rarity], 260.0)
+
+
+## The card pops in: anticipation dip, overshoot, settle.
+func _pop_card(card: Control, _i: int) -> void:
 	card.modulate.a = 0.0
 	card.scale = Vector2(0.6, 0.6)
 	var t := card.create_tween()
 	t.tween_property(card, ^"modulate:a", 1.0, 0.1 / speed)
 	t.parallel().tween_property(card, ^"scale", Vector2(1.08, 1.08), 0.16 / speed).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(card, ^"scale", Vector2.ONE, 0.2 / speed).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if not after_box:
-		ShopFx.burst(_stage_box, Vector2(960.0, 330.0), [HudStyle.RARITY[it.rarity], HudStyle.PAPER], BURST_COUNT[it.rarity], 260.0)
+
+
+## A slot with nothing new left: its own card (never vanishes): "Já tem tudo dessa raridade" and the Tokens that came back.
+func _fill_refund_card(col: VBoxContainer) -> void:
+	var fill := Control.new()
+	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(fill)
+	var big := DSMolds.token_icon(150)
+	big.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(big)
+	var t := HudStyle.title("Já tem tudo dessa raridade", 34, HudStyle.INK)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(t)
+	var amt := HudStyle.stack(false, 8)
+	amt.alignment = BoxContainer.ALIGNMENT_CENTER
+	amt.add_child(HudStyle.title("+%d" % refund_each, 56, HudStyle.PURPLE_DEEP))
+	amt.add_child(DSMolds.token_icon(48))
+	col.add_child(amt)
+	var fill2 := Control.new()
+	fill2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(fill2)
+	var b := DSMolds.menu_button("OK", true)
+	b.name = "Btn0"
+	b.mouse_filter = Control.MOUSE_FILTER_STOP
+	b.gui_input.connect(_reveal_input.bind(0))
+	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
+	col.add_child(b)
+	UiSfx.play(&"token")
+	ShopFx.burst(_stage_box, Vector2(960.0, 330.0), [HudStyle.RARITY[&"lendario"], HudStyle.PAPER], 18, 240.0)
+
+
+func _is_refund_card() -> bool:
+	return stage == Stage.REVEAL and item_i >= items.size()
 
 
 func _repaint_reveal() -> void:
 	if _reveal_card == null:
 		return
 	var col := _reveal_card.get_child(0)
+	if _is_refund_card():
+		return  # one OK button, always selected
 	for k in 2:
 		var old := col.get_node("Btn%d" % k)
 		old.name = "old%d" % k  # free the name FIRST: a clash made the new button "@Btn0@n", so every repaint added more (human: buttons kept spawning)
@@ -423,6 +544,8 @@ func move(d: int) -> void:
 		sel = wrapi(sel + d, 0, BoxTable.ORDER.size())
 		_show_pick()
 	elif stage == Stage.REVEAL:
+		if _is_refund_card():
+			return
 		reveal_sel = wrapi(reveal_sel + d, 0, 2)
 		_repaint_reveal()
 
@@ -438,7 +561,7 @@ func press() -> void:
 			if _seq:
 				_seq.custom_step(30.0)  # skip: every remaining step and callback runs at once
 		Stage.REVEAL:
-			if reveal_sel == 0:
+			if reveal_sel == 0 and not _is_refund_card():
 				equip_requested.emit(items[item_i])
 			_show_reveal(item_i + 1)
 

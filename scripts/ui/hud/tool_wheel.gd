@@ -301,6 +301,8 @@ func _icon(id: StringName, p: Vector2, color: Color, k: float, at := -1.0) -> vo
 func _draw_pill(view: Vector2) -> void:
 	var info: Array = DirtKinds.PRODUCTS[robot.product]
 	var name: String = info[0]
+	if robot.product == &"desengordurante" and robot.get(&"soap_kind") == &"plus":
+		name = "Sabão Plus"  # the antiallergic soap is the one in the tank
 	var col: Color = info[1]
 	var fs := 30
 	var tw := HudStyle.TITLE_FONT.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

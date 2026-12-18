@@ -7,9 +7,11 @@ extends RefCounted
 
 ## Contract size -> the level it is played in (until HouseGen builds one per contract, Casa gerada takes the big ones).
 const LEVEL_BY_SIZE := {
+	"PP": "res://scenes/levels/kitnet.tscn",
 	"P": "res://scenes/levels/kitnet.tscn",
 	"M": "res://scenes/levels/fase1.tscn",
 	"G": "res://scenes/levels/casa_gerada.tscn",
+	"GG": "res://scenes/levels/casa_gerada.tscn",
 }
 ## The same level with the lights off (contracts with the "noite" twist) where one exists.
 const DARK_VARIANT := {

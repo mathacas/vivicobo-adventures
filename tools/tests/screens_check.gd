@@ -98,7 +98,7 @@ func _contratos() -> void:
 		_check(all.contains(str(k.title)) and all.contains(str(k.client)), "o cartão mostra título e cliente (%d)" % i)
 		_check(all.contains("—") or all.contains(str(k.client)), "o cartão mostra o e-mail do cliente (%d)" % i)
 		if not c.missing(k).is_empty():
-			_check(all.contains("Faltam:"), "ferramenta que falta aparece na nota 'Faltam: …' (%d)" % i)
+			_check(all.contains("Você não tem:"), "ferramenta que falta aparece no aviso 'Você não tem: …' (%d)" % i)
 			found_lock = true
 	_check(found_lock, "algum contrato mostra a ferramenta que falta")
 	_check(c.new_seeds.has(c.contracts[0].seed), "o primeiro contrato de um jogo novo é NOVO")

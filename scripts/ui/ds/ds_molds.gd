@@ -329,6 +329,13 @@ static func contract_row(c: Dictionary, selected: bool, is_new: bool) -> PanelCo
 	cl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(cl)
 	h.add_child(chip(str(c.size), HudStyle.PAPER if selected else HudStyle.LAVENDER, HudStyle.PURPLE_DEEP))
+	var nmiss := lacking_count(c)
+	if nmiss > 0:  # compact warning: a padlock + how many tools are missing
+		var lk := HudStyle.stack(false, 2)
+		lk.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lk.add_child(icon("lock", 20, ink if selected else HudStyle.PEACH.darkened(0.45)))
+		lk.add_child(HudStyle.title(str(nmiss), 20, ink if selected else HudStyle.PEACH.darkened(0.45)))
+		h.add_child(lk)
 	h.add_child(price_tag(int(c.base_pay), true, selected))
 	return row
 
@@ -367,6 +374,78 @@ static func task_row(opts: Dictionary) -> PanelContainer:
 		else:
 			h.add_child(HalfGlyph.new(26.0, HudStyle.INK_SOFT, false))
 	return row
+
+
+const TOOL_NAMES := {&"aspirador": "Aspirador", &"agua": "Água", &"desengordurante": "Sabão", &"cera": "Cera", &"thinner": "Thinner",
+	&"cortador": "Cortador", &"secador": "Secador"}
+
+
+## What the player lacks for a contract: {tools: [ids], required: bool (a required task is locked), bonus: bool, soap: bool (needs Sabão Plus)}.
+static func lacking(c: Dictionary) -> Dictionary:
+	var out := {"tools": [], "required": false, "bonus": false, "soap": false}
+	for t: Dictionary in c.get("tasks", []):
+		if t.get("locked", false):
+			if not t.tool in out.tools and str(t.tool) != "":
+				out.tools.append(t.tool)
+			if t.required:
+				out.required = true
+			else:
+				out.bonus = true
+	var eco := (Engine.get_main_loop() as SceneTree).root.get_node_or_null(^"Economy")
+	if eco and eco.has_method(&"contract_requires"):
+		var rq: Dictionary = eco.contract_requires(c)
+		out.soap = not rq.is_empty() and not rq.get("owned", true)
+	return out
+
+
+static func lacking_count(c: Dictionary) -> int:
+	var l := lacking(c)
+	return (l.tools as Array).size() + (1 if l.soap else 0)
+
+
+## THE missing-tools warning of the contract card (list detail, pause, overlay, base): "Você não tem: Cera, Cortador" with the
+## locked tool icons (faded + padlock), then what it costs. null when nothing is missing.
+static func missing_note(c: Dictionary) -> Control:
+	var l := lacking(c)
+	var names := PackedStringArray()
+	for t_id: StringName in l.tools:
+		names.append(TOOL_NAMES.get(t_id, str(t_id)))
+	if l.soap:
+		names.append("Sabão Plus (loja)")
+	if names.is_empty():
+		return null
+	var box := HudStyle.stack(true, 2)
+	var tint: Color = HudStyle.PEACH.darkened(0.45)
+	var h := HudStyle.stack(false, 6)
+	h.add_child(icon("lock", 22, tint))
+	for t_id: StringName in l.tools:
+		var path := "res://assets/ui/icons/%s.svg" % t_id
+		if ResourceLoader.exists(path):
+			var ic := icon(path, 24, Color.WHITE)
+			ic.modulate.a = HudStyle.LOCKED_ALPHA * 1.4
+			h.add_child(ic)
+	var lab := HudStyle.body("Você não tem: %s" % ", ".join(names), 17, tint, 700)
+	lab.clip_text = true
+	lab.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(lab)
+	box.add_child(h)
+	var costs: Array[String] = []
+	if l.required:
+		costs.append("sem isso não chega a 100%")
+	if l.bonus:
+		costs.append("tarefa bônus indisponível")
+	if l.soap:
+		costs.append("sem o Sabão Plus o pagamento perde pontos")
+	for cs in costs:
+		var cl := HudStyle.body(cs, 15, HudStyle.INK_SOFT, 600)
+		cl.clip_text = true
+		cl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		var pad := MarginContainer.new()
+		pad.add_theme_constant_override(&"margin_left", 28)
+		pad.add_child(cl)
+		box.add_child(pad)
+	return box
 
 
 ## A contract tag chip: the first tag (Cliente novo / de volta) MINT, the twists PEACH: the same colours on every screen.

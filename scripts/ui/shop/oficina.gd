@@ -19,19 +19,23 @@ const REPEAT_EVERY := 0.12
 const TABS := [
 	{"name": "Ferramentas", "ids": [&"tool_thinner"]},
 	{"name": "Tanques", "ids": [&"tank_agua", &"tank_desengordurante", &"tank_cera", &"tank_thinner"]},
-	{"name": "Melhorias", "ids": [&"agua_plus", &"sabao_plus", &"cortador_plus", &"thinner_plus", &"secador_turbo", &"politriz"]},
+	{"name": "Melhorias", "ids": [&"agua_plus", &"sabao_plus", &"cera_plus", &"cortador_plus", &"thinner_plus", &"secador_turbo", &"politriz", &"lanterna_plus", &"bateria_plus"]},
 ]
 const ICONS := {&"tool_thinner": "thinner", &"tank_agua": "agua", &"tank_desengordurante": "desengordurante", &"tank_cera": "cera",
-	&"tank_thinner": "thinner", &"agua_plus": "agua", &"sabao_plus": "desengordurante", &"cortador_plus": "cortador",
-	&"thinner_plus": "thinner", &"secador_turbo": "secador", &"politriz": "pano"}
+	&"tank_thinner": "thinner", &"agua_plus": "agua", &"sabao_plus": "desengordurante", &"cera_plus": "cera", &"cortador_plus": "cortador",
+	&"thinner_plus": "thinner", &"secador_turbo": "secador", &"politriz": "pano",
+	&"lanterna_plus": "res://assets/skins/hd/icons/lightbulb.svg", &"bateria_plus": "res://assets/skins/hd/icons/lightbulb.svg"}
 const DETAIL := {
 	&"tool_thinner": "Dissolve tinta seca e raspa com a espátula",
 	&"agua_plus": "A mancha comum sai em 1 passada do pano molhado",
-	&"sabao_plus": "A mancha encardida sai em 1 passada",
-	&"cortador_plus": "O corte pega uma área maior e fica mais limpo",
+	&"sabao_plus": "Gasta 40% menos, óleo sai em 1 passada, antialérgico",
+	&"cera_plus": "Gasta 40% menos cera",
+	&"cortador_plus": "Corte mais limpo, +10% de alcance",
 	&"thinner_plus": "Dissolve a tinta seca em 1 passada",
 	&"secador_turbo": "Esquenta com o uso e seca em volta e à frente",
-	&"politriz": "A boina da politriz cresce a cada nível",
+	&"politriz": "Polimento mais limpo, +10% de alcance",
+	&"lanterna_plus": "Mais forte, ilumina longe, sem piscar",
+	&"bateria_plus": "Dura 120 s em vez de 45 s",
 }
 const NEEDS_NAMES := {&"tool:thinner": "Precisa do Thinner"}
 
@@ -121,7 +125,8 @@ func entry(id: StringName) -> Dictionary:
 		note = NEEDS_NAMES.get(e.get("needs", &""), "Bloqueado")
 	elif eco.coins < price:
 		state = "poor"
-	return {"icon": "res://assets/ui/icons/%s.svg" % ICONS.get(id, "agua"), "name": e.name, "detail": detail, "state": state, "price": price, "note": note}
+	var ic: String = ICONS.get(id, "agua")
+	return {"icon": ic if ic.begins_with("res://") else "res://assets/ui/icons/%s.svg" % ic, "name": e.name, "detail": detail, "state": state, "price": price, "note": note}
 
 
 func current_id() -> StringName:

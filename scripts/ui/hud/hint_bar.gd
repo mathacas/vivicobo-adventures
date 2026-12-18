@@ -9,6 +9,24 @@ enum Device { KEYS, XBOX, PS }
 const ICON_PATH := "res://assets/ui/prompts/%s.svg"
 const ICON := 36.0
 
+
+## A generic keycap (rounded key + the letter) for any key missing from the prompt set (no download needed).
+class KeyCap extends Control:
+	var letter := ""
+
+	func _init(l: String) -> void:
+		letter = l
+		custom_minimum_size = Vector2(ICON, ICON)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(2, 2), size - Vector2(4, 4))
+		draw_style_box(HudStyle.box(HudStyle.INK_SOFT, 8), Rect2(r.position + Vector2(0, 3), r.size))  # the key's lower edge
+		draw_style_box(HudStyle.box(HudStyle.PAPER, 8), Rect2(r.position, r.size - Vector2(0, 3)))
+		var fs := 22
+		var w := HudStyle.TITLE_FONT.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		draw_string(HudStyle.TITLE_FONT, Vector2((size.x - w) * 0.5, size.y * 0.5 + 7.0), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, HudStyle.INK)
+
 ## Show the "Escanear" entry.
 var has_scan := false:
 	set(value):
@@ -137,8 +155,8 @@ func _entries() -> Array:
 				e[0] = [["keyboard_t"] if keys else (["playstation_button_triangle"] if ps else ["xbox_button_y"])][0]
 	if not has_scan:
 		out = out.filter(func(e: Array) -> bool: return e[1] != "Escanear")
-	if has_contract and not keys:
-		out.append([["playstation_stick_l" if ps else "xbox_stick_l_press"], "Contrato"])
+	if has_contract:
+		out.append([["keyboard_k"] if keys else ["playstation_stick_l" if ps else "xbox_stick_l_press"], "Contrato"])
 	return out
 
 
@@ -187,6 +205,9 @@ func _fill(row: BoxContainer, entries: Array) -> void:
 	for entry: Array in entries:
 		var group := HudStyle.stack(false, 2)
 		for icon_name: String in entry[0]:
+			if not ResourceLoader.exists(ICON_PATH % icon_name) and icon_name.begins_with("keyboard_"):
+				group.add_child(KeyCap.new(icon_name.trim_prefix("keyboard_").to_upper()))  # a key the prompt set lacks: drawn in code
+				continue
 			var icon := TextureRect.new()
 			icon.texture = load(ICON_PATH % icon_name)
 			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
