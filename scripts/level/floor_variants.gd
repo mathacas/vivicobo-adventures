@@ -101,6 +101,14 @@ const INFO := {
 	"marmore_preto": ["Mármore preto", 2.0, 0.05],
 	"marmore_xadrez": ["Mármore xadrez", 2.0, 0.05],
 	"vinilico": ["Vinílico", 1.6, 0.25],
+	"epoxi_oficina": ["Epóxi de oficina", 2.4, 0.03],
+	"epoxi_oficina_ralo": ["Epóxi com ralo linear", 2.4, 0.03],
+	# ---- stylised CC0 photo sets (tools/gen/stylize_photo_floors.gd) ----
+	"taco_foto": ["Taco (foto)", 1.6, 0.55],
+	"cimento_queimado_foto": ["Cimento queimado (foto)", 2.5, 0.25],
+	"terracota_foto": ["Terracota (foto)", 2.0, 0.6],
+	"marmore_foto": ["Mármore (foto)", 1.6, 0.05],
+	"vinil_foto": ["Vinil (foto)", 1.6, 0.25],
 }
 
 

@@ -13,6 +13,7 @@ const N := 1024
 var o_c := Color.WHITE
 var o_r := 0.5
 var o_h := 1.0
+var o_a := 1.0  # ambient occlusion (only saved when _render(..., true))
 var _noise_data := PackedByteArray()
 var _noise2_data := PackedByteArray()
 
@@ -38,11 +39,13 @@ func _initialize() -> void:
 		"ladrilho_verde": _ladrilho.bind(Color(0.14, 0.45, 0.32), Color(0.96, 0.91, 0.72), Color(0.90, 0.70, 0.20)),
 		"pedra_portuguesa": _pedra_portuguesa,
 		"tatame_eva": _tatame,
+		"epoxi_oficina": _epoxi.bind(false),
+		"epoxi_oficina_ralo": _epoxi.bind(true),
 	}
 	for id: String in jobs:
 		if not want.is_empty() and id not in want:
 			continue
-		_render("floors/" + id, jobs[id], 1.4)
+		_render("floors/" + id, jobs[id], 1.4, id.begins_with("epoxi"))
 	if want.is_empty() or "azulejo_portugues" in want:
 		_render("walls/azulejo_portugues", _azulejo_portugues, 1.6)
 		_render("walls/azulejo_portugues_verde", _azulejo_portugues.bind(Color(0.13, 0.42, 0.30), Color(0.97, 0.95, 0.88)), 1.6)
@@ -77,17 +80,20 @@ func _hash(a: int, b: int) -> float:
 
 
 ## Runs fn(x, y) for every texel (it fills o_c, o_r, o_h) and saves the three maps.
-func _render(rel: String, fn: Callable, normal_strength: float) -> void:
+func _render(rel: String, fn: Callable, normal_strength: float, with_ao := false) -> void:
 	var dir := ProjectSettings.globalize_path("res://assets/textures/" + rel + "/")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var hs := PackedFloat32Array()
 	hs.resize(N * N)
 	var ab := PackedByteArray()
 	ab.resize(N * N * 3)
+	var aob := PackedByteArray()
+	aob.resize(N * N)
 	var rb := PackedByteArray()
 	rb.resize(N * N)
 	for y in N:
 		for x in N:
+			o_a = 1.0
 			fn.call(x, y)
 			var i := y * N + x
 			hs[i] = o_h
@@ -95,6 +101,7 @@ func _render(rel: String, fn: Callable, normal_strength: float) -> void:
 			ab[i * 3 + 1] = int(clampf(o_c.g, 0.0, 1.0) * 255.0)
 			ab[i * 3 + 2] = int(clampf(o_c.b, 0.0, 1.0) * 255.0)
 			rb[i] = int(clampf(o_r, 0.0, 1.0) * 255.0)
+			aob[i] = int(clampf(o_a, 0.0, 1.0) * 255.0)
 	var nb := PackedByteArray()
 	nb.resize(N * N * 3)
 	for y in N:
@@ -111,6 +118,8 @@ func _render(rel: String, fn: Callable, normal_strength: float) -> void:
 	Image.create_from_data(N, N, false, Image.FORMAT_RGB8, ab).save_jpg(dir + "albedo.jpg", 0.97)
 	Image.create_from_data(N, N, false, Image.FORMAT_RGB8, nb).save_jpg(dir + "normal.jpg", 0.97)
 	Image.create_from_data(N, N, false, Image.FORMAT_L8, rb).save_jpg(dir + "rough.jpg", 0.97)
+	if with_ao:
+		Image.create_from_data(N, N, false, Image.FORMAT_L8, aob).save_jpg(dir + "ao.jpg", 0.97)
 	print("OK ", dir)
 
 
@@ -343,4 +352,39 @@ func _azulejo_portugues(x: int, y: int, ink := Color(0.10, 0.27, 0.60), white :=
 	c *= 1.0 + (_hash(cx, cy) - 0.5) * 0.02
 	o_c = Color(0.78, 0.78, 0.76).lerp(c, h)
 	o_r = lerpf(0.8, 0.2, h)  # glazed
+	o_h = h
+
+
+# ---------------------------------------------------------------------------------------------
+# Epoxy workshop floor: light grey, glossy, one expansion joint each way; optional linear drain grate.
+# ---------------------------------------------------------------------------------------------
+
+func _epoxi(x: int, y: int, grate: bool) -> void:
+	var base := Color(0.74, 0.76, 0.78) * (1.0 + (_nz(x, y) - 0.5) * 0.05)  # faint trowel cloudiness, no spots
+	var h := 1.0
+	var c := base
+	var r := 0.12
+	# thin saw-cut joints at the repeat edge (wraps, so they meet the neighbouring repeat)
+	var jx := minf(float(x), float(N - x))
+	var jy := minf(float(y), float(N - y))
+	var jd := minf(jx, jy)
+	var joint := 1.0 - _ss(1.0, 3.5, jd)
+	c = c.lerp(Color(0.52, 0.54, 0.57), joint * 0.8)
+	h -= joint * 0.5
+	r = lerpf(r, 0.5, joint)
+	if grate:
+		# drain strip across the middle: dark steel frame, recessed slotted grate
+		var dy := absf(y - N * 0.5)
+		var inside := 1.0 - _ss(33.0, 36.0, dy)
+		var slot_x := fposmod(x + 0.5, 28.0)
+		var slot := _ss(5.0, 7.0, slot_x) * (1.0 - _ss(19.0, 21.0, slot_x)) * (1.0 - _ss(22.0, 25.0, dy))
+		var frame := inside * (1.0 - _ss(25.0, 28.0, dy)) * 0.0 + (_ss(24.0, 26.0, dy) * inside)
+		var metal := Color(0.45, 0.47, 0.5)
+		var gc := metal.lerp(Color(0.04, 0.04, 0.05), slot)
+		c = c.lerp(gc, inside)
+		r = lerpf(r, lerpf(0.4, 0.8, slot), inside)
+		h = lerpf(h, 0.35 if slot > 0.5 else 0.55, inside)
+		o_a = 1.0 - inside * (0.55 * slot + 0.2) - frame * 0.1 * 0.0
+	o_c = c
+	o_r = r
 	o_h = h
