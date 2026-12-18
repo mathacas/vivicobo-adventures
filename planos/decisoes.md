@@ -1,5 +1,41 @@
 # Vivicobô Adventures — decisões
 
+## Fila e status (atualizado 18/12 19:00)
+Nada commitado ainda. Ideias novas vão para o backlog (seção "Contratos novos" e afins), não para a fila, a menos que você diga "agora".
+
+### ✅ Pronto (no jogo, sem commit)
+- Menu principal, 3 saves, hub, loja (Oficina + Caixinha / Caixinha Plus / Caixinha Pro Max), contratos, tela de resultado.
+- Pagamento por cômodo (✓ completo, ◐ parcial, ✗ não limpou), bônus, total; entregar sem limpar = 0; aviso antes de entregar incompleto.
+- Clientes que voltam, achados e perdidos (carregar + área de entrega), dívida dos vasos (só lógica; faltam fases).
+- Carteira única no canto direito em todas as telas; anel de foco; ícone do robô nos contratos; contrato igual em todas as telas (✓ / % / círculo vazio).
+- Pausa com o contrato ativo ao lado e "Selecionar fase"; painel de objetivo único à esquerda (direcional ↓ abre/fecha); ferramenta num círculo embaixo à esquerda; rádio embaixo à direita.
+- Paredes novas: as viradas pra câmera ficam baixas com topo sólido, as do fundo altas; só abaixa o pedaço que esconde o robô; emendas sem cintilação.
+- Base redonda (DockPad) em todas as fases.
+- Sujeira de pet conta na barra e no fim do cômodo; Encerar/Polir corrigidos (paravam em 50%).
+- Rastro molhado some suave no fim do tanque; chão claro mostra o molhado; o robô seca chão que já está secando (só água).
+- Tapetes do colecionador (7 formatos, 8 estampas, 3 alturas de pelo); thinner estraga tapete/carpete.
+- Sons: esfregar continua no chão molhado; um aviso único de tanque vazio + vibração.
+- Robô empina nos discos de esfregar; robô que cai volta pra base; botões que se multiplicavam no aviso de item corrigidos; moeda Vivico Token refeita.
+- Nome no jardim fica abaixo do robô (pedido de ontem).
+
+### 🔨 Em andamento
+- **Economia:** sabão comum (grátis) x sabão antialérgico premium (loja); escolha do sabão no robô; cliente alérgico só aceita o premium. Depois a interface faz o passo de equipar (base, antes do contrato, no meio do serviço na base).
+- **Interface:** animação 3D de abrir caixa (tremida, tampa pulando, confete por raridade, "1/3"); depois: linha de tarefa com ✓ verde, nome do cliente com tags embaixo, rádio travado no pause (→ vai pro contrato), painel de objetivo final, L3 abre o contrato (skin só na base).
+- **Paredes/fases:** coifa some quando tapa o robô; depois sombra e topo das paredes baixas (abinha sai só se o topo ficar limpo, sem ver por dentro); depois janelas variadas.
+
+### 📋 Fila (ordem de prioridade)
+1. Pendentes antigos da Fase 1: tela cinza ao trocar de fase pelo pause, nomes longos nas passagens, metade escura da garagem, cada sujeira com origem que faça sentido.
+2. Dicas do robô (balão de pensamento quando tenta algo que não dá).
+3. Gerador de casas: itens perdidos e iscas, layout dos tapetes, luz na entrada, mobília mínima.
+4. Contratos novos, nesta ordem: achados e perdidos (fase) → colecionador de tapetes → colecionador de vasos → cena do crime + antes da polícia → artista → dominó.
+
+### ❓ Esperando você
+- Confirmar AQUI no chat do coordenador (pedido de segurança: aprovação de commit, apagar e baixar não vale por recado de outra sessão): apagar os 2 saves de teste, baixar pisos de foto, fazer o commit de tudo.
+- Decididos hoje: tom da cena do crime (noir aconchegante, sem gore), tags de uma palavra, cliente alérgico (sabão premium).
+
+---
+
+
 ## Decidido (2026-12-16)
 - Nome: **Vivicobô Adventures** (o Vivico virou um robô aspirador). Pasta `vivicobo/`.
 - Foco do 1º protótipo: a sensação de limpar. Aspirar sempre ligado, segurar botão = pano (gasta água), molhado seca sozinho, estação de água, HUD com reservatório e % limpo.
@@ -77,3 +113,212 @@ Refs: `planos/refs/vivicobo_render.webp`, `planos/refs/vivico_render.webp`.
 - **Pendentes da Fase 1** (detalhes em `.gpc/internal/handoff/fase1.md`): tela cinza ao trocar de fase pelo menu de pausa (não reproduzida), marcas de pneu com largura e caminho de carro de verdade, revisão para cada sujeira ter uma origem que faça sentido, metade escura da garagem.
 - **Nomes nas passagens:** nomes longos (ex.: "Cantinho da cera") não cabem na abertura e ficam ilegíveis. Ajustar o tamanho do texto à largura da passagem.
 - **Nome no jardim/deck:** o nome sobre a grama é desenhado por cima de tudo (`no_depth_test`) e aparece por cima do robô. Ele tem que ficar acima da grama e abaixo do robô. Ideia: deixar a grama aparada sob a área do nome, como um capacho, e voltar a usar o teste de profundidade.
+
+## Rodada 18/12/2026: modelagem e tapetes (ideias do Matheus)
+- **Robô no Blender:** remodelar com mais detalhe e linhas de painel (seams, para parecer feito de peças), materiais pintados ou assados no Blender e usados no material padrão do Godot, rig com squash & stretch cartunesco no estilo Disney, exportado em glTF.
+- **Base:** está parecendo um forninho. Fazer mais alta, com cara de dock de robô aspirador, e o piso redondo para mostrar onde parar.
+- **Props redondinhos e fofos** (refs Animal Crossing e Pokopia), no lugar dos chibi low-poly de faces duras: cama, criado-mudo, abajur aceso, sofá, rack com TV, caixas de mudança, tapetes (redondo, retangular e passadeira de corredor).
+- **Tapete como portão:** o robô bate no tapete e não sobe até comprar o upgrade de suspensão.
+- **Ciclo de limpeza de tapete** (proposta): sabão no tapete -> esfregar faz espuma branca -> água tira a espuma -> secador seca. O tapete molhado deixa rastro e atrasa o robô até secar.
+- **Texturas:** procurar pacotes CC0 de máscaras preto e branco (noise, voronoi, grunge) para sujeira e materiais. Melhorar os materiais e o visual das sujeiras atuais. Nada é baixado sem OK.
+- **Esfregão forte no quadrado (para testar):** o botão de usar (bolinha/R2) aplica a ferramenta selecionada. Segurar o QUADRADO abre dois disquinhos brancos que saem um pouco para fora da frente do robô, como as escovas laterais de um Roomba, e esfregam forte. O robô anda um pouco mais devagar. Servem para:
+  - sujeira teimosa;
+  - os cantos e a beira das paredes, onde o corpo redondo não alcança;
+  - fazer espuma no tapete.
+  Com o sabão equipado, a esfregada já solta um pouco de sabão e gasta mais que aplicar direto.
+- **Ciclo do tapete (para testar):**
+  1. sabão no tapete (molhado de detergente);
+  2. esfregar no quadrado faz a espuma branca, que leva a sujeira;
+  3. a água tira a espuma e deixa o tapete encharcado;
+  4. o SECADOR (ferramenta nova, a 6ª da roda) seca.
+  Tapete molhado: o robô deixa rastro e anda mais devagar. O secador também seca chão molhado rápido e sopra folhas. Primeiro um protótipo de tapete na casa de teste para sentir como fica.
+
+## Rodada 18/12/2026 (tarde): quadrado = segunda ação de cada ferramenta
+
+- Cada ferramenta tem 2 ações: bolinha/R2 = ação principal; quadrado = segunda ação. O menu radial mostra as duas de cada ferramenta (ícones bolinha + quadrado).
+  - **Água + aspirador:** o quadrado aspira forte, num círculo maior em volta do robô, e a poeirinha vai sendo puxada para dentro dele.
+  - **Sabão + escova (esfregar):** tira manchas difíceis mais rápido; no tapete/carpete é obrigatório (só sabão não basta).
+  - **Cera + politriz/enceradeira:** 2 etapas com 2 barras juntas: encerar (cera leitosa com pinceladas) → polir com o quadrado (só onde tem cera, fica espelhado).
+  - **Thinner + raspador:** tira o que gruda e não dissolve (chiclete, adesivo, fita crepe, pôster/papel colado, crosta de tinta seca). Combo: o thinner amolece e o raspador tira. Ainda em aberto.
+  - **Cortador + soprador:** soprador radial em volta do robô empurra folhas de outono/papéis para um ralo ou lixeira (mini puzzle). Por enquanto NÃO empurra poeira.
+- X = botão de ação/interagir. Sem nada para interagir, dá um pulinho fofo. O pulinho é um upgrade que se libera; com ele, o robô sobe no tapete sozinho ao chegar na borda.
+- Balões de fala do robô (balão de rádio tortinho, rabinho em raio, saindo da caixinha de som): ferramenta não instalada, sem pulo, upgrade instalado, tanque vazio.
+- Som do cortador: sempre faz o tique-tique quando corta grama de verdade, mesmo restinhos.
+- Acessórios do robô (aprovado): slot de antena atrás em cima (antena simples, bola 8, patinho de borracha, estrela; balança de mola) e slot de chapéu em cima (boné, cartola, chapéu de festa, gorro de Natal, patinho sentado). Pode cobrir o ícone de LED.
+
+- **Tapete muito sujo (lavagem em etapas):** alguns tapetes precisam de 2 ou 3 lavagens. Ciclo: sabão + esfregar (a espuma sai marrom, cada vez mais clara) → enxaguar com água → repetir até a espuma sair branca → enxaguar → secar. Depois de 1 lavagem e secar, ainda marca sujo (ex.: 50%). A barra de sujeira do tapete tem marquinhas (2 lavagens = 1 marca no meio; 3 = 2 marcas). O tapete muito sujo é escuro a ponto de esconder o desenho. O robô dá dicas por balão ("Etapa completa!", "Ainda encardido… mais uma esfregada?").
+- **Recompensa de cômodo limpo:** o tapete do corredor começa tortinho. Quando o corredor fica 100% limpo, ele se endireita com um "pum" (antecipação, overshoot e settle). É a primeira "arrumação" ligada a cômodo completo. Pode virar um padrão: outros objetos se arrumam quando o cômodo termina.
+- **Móveis modulares e variados:** sofá de 1 lugar (poltrona), 2 e 3 lugares e em L; cama de solteiro, de casal e beliche; a cama fica mais alta para o robô passar por baixo. As cores são aleatórias e configuráveis por fase (paleta), para ter fases diferentes. O encosto do sofá usa almofadas quadradinhas, não ovais. A TV fica sem antena.
+- **Antena bandeirinha:** uma bandeirinha que balança quando o robô anda (com a mola ou com pano). Tem todas as cores e também bandeiras de países, Brasil incluso.
+- **Tela de customização do robô:** abre na base apertando Triângulo / Y (teclado: T). O robô gira no centro da tela e o menu fica do lado: esquerda e direita trocam de categoria (skin, antena, chapéu), cima e baixo escolhem a opção. Reaproveita a tela de seleção do Vivicos Tennis (`character_select.gd`), com o ok do humano.
+- **Mais acessórios:** óculos sobre o visor (escuros, redondos, de natação), boné com a aba para a frente, aerofólio atrás, asinhas dos lados, e 3 balões (amarelo, vermelho e azul) presos no topo como chapéu, que vão sendo puxados atrás do robô com física de corda. **Nenhum acessório tem colisão** com o cenário: eles atravessam paredes, só a base cilíndrica colide.
+- **Capacidade dos tanques:** o menu radial mostra quanto tem e quanto cabe ("300 / 500 ml"). Começa com 500 ml de água e sabão, 250 g de cera e 250 ml de thinner. Os upgrades de tanque somam +250 de cada vez (estilo Zelda).
+- **Skin = cor + acabamento + estampa:** a customização separa a **cor** do corpo, o **acabamento** (fosco, plástico, metal) e a **estampa** (lisa, bolinhas, listras, camuflado, galáxia…). A galáxia usa textura fixa no espaço da tela/mundo: o robô anda e a textura "fica parada", como uma janela para o espaço. O robô não gira sozinho na tela de customização; só gira quando o jogador gira.
+- **Estampas especiais ("super materiais"):** além das estampas comuns (lisa, bolinhas, listras, xadrez…), existem versões animadas: listras que andam, galáxia com nébula, fogo, cores que mudam (arco-íris), etc. Pede uma UV do corpo bem aberta para brincar com os materiais.
+- **Ajuste fino de acessório:** na customização, com um chapéu ou antena selecionado, o Triângulo entra no modo de edição. As setas movem o acessório em X/Y sobre o topo do robô. Segurando L1, esquerda e direita giram e cima e baixo mudam a escala. A tela mostra os valores (X, Y, giro, escala), com um botão para voltar a 0,0. Cada acessório guarda o seu ajuste.
+- **Acabamentos especiais:** vidro, água (deforma o que está atrás nas bordas), holográfico com Fresnel, geleia, espelho, neon… Cada um com nome divertido.
+
+## Em aberto: economia, caixas e oficina (18/12/2026)
+Proposta completa: `planos/economia_desbloqueio.md`.
+- Limpar dá moedas: moedinhas por quadrado, grudado e lavagem de tapete, e um prêmio grande por cômodo, tapete e fase. Um cômodo paga ~1 caixa comum, e a Fase 1 inteira ~800.
+- As moedas compram:
+  - **caixas** de visual, sorteadas, com animação de abrir;
+  - na **Oficina**, por preço fixo: ferramentas (Thinner), tanques maiores e as versões plus (Água plus, Sabão plus, Cortador plus, Secador turbo).
+
+Para o Matheus escolher:
+1. **Nome da moeda:** Brilhos ✨ (sugestão), Parafusos 🔩 ou Vivicoins.
+2. **Repetir a fase paga?** 0 (sugestão: cada coisa paga uma vez por save) ou ~20%.
+3. **Item repetido na caixa:** sempre item novo (sugestão) ou a repetida vira moedas.
+4. **Onde compra:** abas Visual / Caixas / Oficina na tela da base (sugestão, para começar) ou caixinha de correio + bancada ao lado da base.
+5. **Ferramentas compradas:** o Thinner é comprado. E o **Cortador**, é comprado ou achado? E a **Cera plus**: só tanques (sugestão) ou encerar mais largo?
+6. **Item trancado:** dá para experimentar na prévia da customização (sugestão) ou só ver o cadeado?
+
+Também validar a tabela de raridade de cada item e os preços (caixas 100 / 250 / 600; oficina na seção 4 da proposta).
+
+## Em aberto: puxar com sucção (18/12/2026)
+O robô **puxa** coisas para perto com a sucção, o contrário do soprador: tira folhas do canto e reboca objetos empurráveis (almofada, patinho, chinelo) para limpar atrás deles. Enquanto segura, o objeto vem atrás preso numa mola macia, com atraso, para parecer rebocado e não colado. Ao soltar a sucção, o objeto fica exatamente onde está naquele momento: sem arremesso e sem voltar. Nas folhas é a mesma força do soprador com o sinal trocado, num cone curto.
+
+**Decidido:** Quadrado com a Água selecionada (a sucção forte que já existe também puxa folhas e objetos).
+
+Para o Matheus escolher:
+1. **Já vem com o robô** ou é uma ferramenta/upgrade comprado na Oficina?
+
+## Ideias grandes (18/12/2026, ainda não decididas)
+1. **Base como hub:** customização da skin, **loja** (upgrades de ferramenta, melhorias do robô, caixas "gacha"), **seleção de fase** e talvez **seleção de modo**. A loja é para onde o dinheiro vai.
+2. **Modo "Serviços":**
+   - Aceitar trabalhos de faxina em casas P / M / G, talvez procedurais. Casa grande paga um bônus maior, mas várias pequenas podem ser mais divertidas.
+   - Os pedidos crescem com as ferramentas que você já tem: mais ferramentas, mais tarefas e mais pagamento.
+   - **Extras opcionais** pagam bônus (ex.: "só o chão, mas encerar a madeira é bônus"). Alguns clientes exigem cera.
+   - Sua estação fica em algum lugar da casa, com "Entregar casa / Finalizar serviço", que avalia o trabalho:
+     - casa toda = bônus;
+     - parcial = porcentagem;
+     - nota do cliente de 1 a 5 estrelas;
+     - serviço extra não pedido = bônus.
+   - **Decidido (18/12):** o refil básico de sabão e cera é **de graça** na estação. Os **produtos premium** (ex.: cera premium que paga bônus) são comprados, e o refil deles é pago.
+3. **Outros lugares além de casas:** escola, fábrica, oficina, garagem, hospital.
+   - Uma casa "cena do crime" de brincadeira: manchas de sangue, contorno de giz, cones, plaquinhas amarelas de evidência, faca e arma no chão.
+   - **Decidido (18/12):** tom noir e aconchegante, cartunesco, nunca gore (manchas vermelhas estilizadas).
+4. **Escalada estranha / paranormal** (começa aconchegante e vai ficando esquisito):
+   - **Casa com porta trancada no fim do corredor.** Ao limpar tudo, ela destranca e abre rangendo, e surge o objetivo no centro do topo: "Limpe o último quarto". Ao limpar, a luz apaga, começam barulhos estranhos e você volta à estação só com uma lanterna.
+   - **Hospital:** o gerador cai e entram as luzes vermelhas de emergência pulsando. É preciso achar o gerador e religar.
+5. **HUD:** repensar o painel de tarefas da esquerda para mostrar **todas** as tarefas da fase (ver como outros jogos de limpeza listam). O objetivo fica no **canto superior direito**. O rádio vai para o **canto inferior direito**; o contador de Vivico Tokens fica no canto superior direito, acima do objetivo. **[DECIDIDO 18/12/2026]** (prints em `planos/prints/telas/hud_cantos_*.png`).
+
+## Em aberto: Quadrado do Secador (18/12/2026)
+Toda ferramenta agora tem uma versão **plus** (Água, Sabão, Cera, Cortador, Thinner, Secador). O Secador é a única sem segunda ação no Quadrado. Opções:
+1. **Vapor** (sugestão): amolece chiclete e adesivo, que saem numa passada só.
+2. **Rajada quente:** seca um círculo grande de uma vez, com tempo de recarga.
+3. **Jato frio:** empurra poças e poeira.
+
+## [PROVISÓRIO] Economia: padrões usados para construir à noite (18/12/2026)
+Construído com as sugestões da proposta, para o Matheus confirmar ou trocar:
+- Moeda: **Vivico Tokens** (por enquanto; ícone = moeda com os olhinhos do visor do robô).
+- Limpar de novo / repetir fase: **paga 0**.
+- Caixa: **sempre item novo**.
+- **Thinner é comprado** na Oficina.
+- Hub: uma **base pequena onde se anda** (garagem/estação de recarga), em vez de menu:
+  - **terminal** = contratos e seleção de fase;
+  - **bancada** = loja/Oficina;
+  - **espelho/armário** = skins;
+  - **máquina de gacha** = caixas.
+- Para onde vai o dinheiro, além das caixas e da Oficina:
+  - decorar o hub;
+  - níveis da lanterna e da bateria;
+  - cores do LED;
+  - produtos premium;
+  - tanques maiores.
+
+## Loop do jogo (Matheus, 18/12/2026)
+1. **Menu principal:** Começar / Continuar, depois a escolha do **slot de save**.
+2. **Hub, primeiro como menu:**
+   - **Loja** (gastar Vivico Tokens, upgrades);
+   - **Contratos** (seleção de fase).
+   - Os dois também abrem na estação da base dentro da fase, e dá para comprar um produto que falta no meio da fase.
+3. **Fim de contrato:** "Finalizar contrato" na estação abre uma tela de resultado:
+   - o que você fez, linha a linha;
+   - pagamento;
+   - bônus e ônus;
+   - nota de 1 a 5 estrelas.
+   - Depois volta para os contratos, com os novos liberados em destaque.
+4. **Cartão do contrato:**
+   - quem contrata (família ou pessoa) e um parágrafo na voz dela, como um e-mail ("Vi seu anúncio no jornal…");
+   - as ferramentas pedidas;
+   - aceita mesmo faltando ferramenta: algumas tarefas são opcionais (ex.: encerar e polir dá bônus). Sem ela não chega a 100%, e o cartão diz qual falta.
+5. **Ferramenta trancada:** aparece no menu radial com cadeado até ser comprada.
+6. **Tipos de contrato** (módulo de dados da sessão do Blender):
+   - normal;
+   - mudança (casa vazia);
+   - casa abandonada (teias e poeira pesada);
+   - tapete persa;
+   - cliente que volta;
+   - contra o relógio ("o dono chega em N min").
+
+## Dicas do robô (ideia do humano, 18/12) — PRÓXIMA na fila
+O robô "pensa alto" quando você tenta algo que não funciona. Ex.: encerar madeira suja → "Acho que eu deveria limpar todo o chão antes de encerar."
+- Balão de pensamento acima do robô (pop com overshoot) + visor com cara de "pensando".
+- Encerar chão que não leva cera (azulejo da cozinha etc.) → "Esse chão não parece precisar de cera."
+- Gatilhos: encerar chão sujo, óleo sem desengordurante, tanque vazio segurando Água, cortar grama sem cortador, empurrar portão bloqueado, escanear sujeira sem a ferramenta.
+- Sem encher o saco: cada dica tem cooldown (1x por cômodo ou depois de N tentativas).
+- Depois o mesmo sistema serve para o tutorial.
+- Sistema novo: passa pela arquitetura antes; entra quando a fila atual de UI/paredes/pagamento terminar.
+
+## Cliente alérgico — DECIDIDO (18/12)
+**Decisão:** o sabão comum é de graça e vem com o robô; o **sabão antialérgico (premium)** é comprado na loja. O cliente alérgico só aceita o premium ("Só aceita o sabão antialérgico (premium). O sabão comum dá alergia.").
+Precisa de uma ESCOLHA de equipamento: qual sabão vai no robô. Dá para trocar no menu da base, antes de começar o contrato (passo de "equipar") e no meio do serviço, na base. Bem claro na interface: regra no cartão do contrato, no equipar e no HUD.
+Histórico da discussão:
+Na partida nada avisa "sem sabão". Mínimo agora: um cartãozinho de regras embaixo do objetivo ("🚫 Sabão: cliente alérgico").
+Opções do humano para depois:
+- A) Só as regras na partida (cartão de regras do contrato).
+- B) Tipos de sabão: o cliente pede "sabão neutro" ou "sabão com cheirinho"; o de cheirinho faz florzinhas brotarem depois de lavar.
+"A gente só tem que ver como é que faz isso."
+
+## Mais tags de contrato — DECIDIDO (18/12)
+**Decisão:** ficam as tags curtas de uma palavra do cliente (Novo, Voltou, Exigente, Alérgico, Sem luz, Frágil, Perdeu coisas), com a explicação no balão. As tags de serviço abaixo ficam como ideia no backlog.
+Além dos traços do cliente, tags de serviço/casa: Urgente, Pós-festa, Pós-obra, Mudança, Pets, Área externa, Piso delicado, Noturno. Ideia: categorias (Cliente / Serviço) com chips curtos e dica no balão. Nada decidido.
+Também em aberto: um tipo de serviço só "Aspirar" (casa sem manchas). Hoje toda tarefa é "Limpar <cômodo>".
+
+## Contratos novos (dados prontos no ContractCatalog, 18/12)
+### A) Colecionador de tapetes (`colecao_tapetes`)
+Uma tarefa por tapete ("Lavar o tapete persa redondo"). Tipos persa/indiano/inglês/patinho/banheiro/felpudo/pano/kilim; formatos retangular/quadrado/redondo/oval/S/nuvem/estrela; pelo fino/alto/fofo.
+Visitas de volta sorteiam: "mais" (5-8), "nova coleção" (10-14 pequenininhos), "gigante" (um de 4,5 m + 1-2 pequenos).
+Falta: tapetes com formatos/estampas/pelo novos (tapete), layout numa sala grande (house-gen).
+### B) Cena do crime (`cena_crime`) — tom noir, aconchegante, nunca sangue
+Sujeira: pegadas de bota, pó de digital, contorno de giz, fita policial.
+Minigame: 4 objetos suspeitos na cena (faca, taco, frigideira, castiçal, guarda-chuva, vaso), cada um com uma pista (a da arma certa é a mais forte). Limpar o cômodo guarda os objetos no lugar → quem limpa sem olhar perde as provas. Na entrega: "Qual foi a arma do crime?" (4 opções). Acertou = bônus; errou = pequeno ônus.
+Falta: arquitetura ("objetos voltam pro lugar ao limpar"), house-gen (cena + objetos), UI (pergunta na entrega), sujeiras novas.
+### C) Antes da polícia chegar (`antes_da_policia`, cliente "anônimo") — o lado criminoso
+Cliente suspeito paga para limpar a cena ANTES da polícia. Com tempo (180-300 s × tamanho), paga ×1,6.
+A casa toda está bagunçada, mas só a PROVA conta (tarefas por tipo, "evidence": true): manchas vermelhas (cartunescas, nunca gore; desengordurante), cartuchos no chão (aspirar, tipo os pelos do pet), digitais nos móveis, pegadas de bota. O jogador decide o que importa e pula o resto. E-mail noir, sem simpatia.
+Provas (atualizado): mancha vermelha, cartuchos, pegadas de bota, marcas de mão no chão ("Limpar as marcas de mão"; digitais de verdade não apareceriam na câmera), vidro quebrado (aspirar). Marca de pneu: talvez, ainda não entrou.
+Falta: house-gen (provas no meio da bagunça), sujeiras novas (mancha_vermelha, cartuchos, marcas de mão, vidro), pagamento só por prova, UI com contagem regressiva da polícia.
+
+### D) Achados e perdidos (modificador "achados", 15%) — aprovado
+O P.S. do e-mail descreve 1-2 itens perdidos (anel, chave, brinco, botão; ex. "anel de joia verde em forma de coração"); na casa há 2-4 iscas parecidas por item, diferentes em um detalhe.
+O robô aspira o item e ele gruda com brilho; uma área de entrega ao LADO da base solta o que ele carrega; aspirar de volta tira de lá.
+Na entrega, revelação com suspense: cada item ✓ certo / ✗ não pedido. Completo = bônus, parcial = bônus menor, item não pedido = penalidade.
+Falta: área de entrega (blender-robo-2, dono do DockPad), carregar/soltar (mower-tool, sucção), revelação (UI), itens e iscas na casa (house-gen).
+
+### E) Colecionador de vasos (`colecao_vasos`, "Sala dos vasos")
+Mesas variadas (alta/baixa, 3 ou 4 pés, tampo grande/pequeno, estável/instável) com vasos: baixinho (escorrega pra borda e cai por física), alto (balança muito), bojudo (pesado, balança pouco), fino (alto e o mais frágil).
+Bater na mesa faz os vasos balançarem (força × instabilidade). Animação roteirizada com suspense: "tum tum tum", inclina devagar, cai e quebra ou volta. Vaso quebrado deixa cacos (aspirar, contam como sujeira) e desconta o valor dele.
+DÍVIDA: quebrar muito pode deixar o contrato NEGATIVO; aí você fica devendo ao cliente e 10-20% de cada pagamento seguinte vai para a dívida até quitar ("Dívida com Dona Porcelana: −120 🪙", na carteira e no extrato). Exceção à regra "total nunca abaixo de 0": só os vasos quebrados geram dívida.
+Falta: Economy com dívida (mower-tool), mecânica das mesas/vasos, layout (house-gen), modelos de mesas e vasos (blender-robo).
+
+### F) Celeiro ("limpar o celeiro") — só ideia, fora da fila
+Celeiro com baias e coxos, muito feno no chão. Verbo novo: EMPURRAR o feno para um monte no canto (onda de empurrão, como os tufos do pet mas em volume), em vez de aspirar. Mais lama e ração/milho derramados.
+Ideias descartadas pelo humano: aquário, plantas, tênis, pets. Ainda abertas: artista, confeiteira, vinil, dominó, Lego, gatil.
+
+### G) Artista (`atelie`, Caio Pincel / Lua Aquarela / Beto Guache) — o humano adorou
+A carreira cresce a cada visita de volta (precisa de past_client.visits): quarto na casa dos pais (tinta pingada no CARPETE) → kitnet → casinha → ateliê → grande ateliê (famoso, muitas telas). Um e-mail por fase.
+Sujeira: tinta molhada (Água; gruda nas rodas e espalha, então o jogador planeja a volta) e tinta seca (Thinner).
+Perigo: baldes de tinta. Esbarrou, o balde pula, gira, cai e faz uma poça nova (animação, não física).
+A tinta nas rodas JÁ EXISTE (Robot._paint_trail / FloorPatch.fresh_paint): reaproveitar, sem sistema novo. Falta: baldes, tinta no carpete (tapete), as fases da carreira (house-gen).
+
+### H) Labirinto de dominó (`labirinto_domino`, Seu Dominguinhos)
+Um dominó de campeonato serpenteia pela casa como um LABIRINTO (corredor 0,5-0,75 m, 3-6 curvas, 1-3 correntes). O robô passa pelos corredores até a cozinha suja e volta; o modo precisão ajuda.
+Encostou numa peça: a corrente cai (cascata com "clac clac"), o cliente fica furioso, ônus grande. Tarefas: "Limpar a cozinha" + "Não derrubar o dominó".
+Falta: labirinto da base até o alvo (house-gen), peças em MultiMesh com cascata, detectar o esbarrão do robô.
+
+### Regra aprovada: THINNER ESTRAGA CARPETE E TAPETE
+Thinner em carpete ou tapete deixa uma mancha desbotada permanente (não sai). Penalidade proporcional à área estragada, na linha do cômodo no extrato. Combina com o colecionador de tapetes e o carpete do artista (lá tinta é serviço de sabão). Dica do robô opcional: "Hmm, thinner não combina com carpete".
+
+Ordem sugerida: depois das paredes, do resultado e das dicas do robô.
