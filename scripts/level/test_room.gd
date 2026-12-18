@@ -45,9 +45,10 @@ const BATH_PUDDLES := [Vector3(-4.0, -0.45, 0.24), Vector3(-4.25, 0.75, 0.28), V
 const RESTYLE := {
 	"cimento_queimado": ["Concrete034", Color(0.74, 0.76, 0.78), 0.32, 0.12],
 	# the bathroom tiles bleached white (human: "bem branquinho")
-	"azulejo_branco": ["Tiles141", Color(1.38, 1.38, 1.4), 0.8, 0.0],
+	"azulejo_branco": ["banheiro_azulejo", Color(1.2, 1.2, 1.22), 0.8, 0.0],  # clean generated set (tools/gen/gen_clean_tiles.gd)
 	# the same tiles twice the size, black and white checkerboard (human: for a kitchen)
-	"azulejo_xadrez": ["Tiles141", Color(1.2, 1.2, 1.22), 0.7, 0.05],
+	# clean generated set (tools/gen/gen_clean_tiles.gd): Tiles141 has baked-in stains, wrong for a clean kitchen
+	"azulejo_xadrez": ["cozinha_azulejo", Color(1.08, 1.08, 1.1), 0.8, 0.05],
 }
 ## Restyled floors drawn as a checkerboard: tiles per texture repeat (Tiles141 has 6 x 6).
 const CHECKER := {"azulejo_xadrez": 6.0}
@@ -136,10 +137,11 @@ func _spawn_player(station: Node3D) -> void:
 	wheel.name = "ToolWheel"
 	wheel.robot = robot
 	hud.add_child(wheel)
-	hud.add_child(NowPlaying.new())  # radio now-playing card, top right
+	hud.add_child(NowPlaying.new())  # radio now-playing card, bottom right
 	add_child(PauseMenu.new())  # Esc / Start: pause, pick a level (scripts/ui/pause_menu.gd)
 	FloorMirror.attach(self, camera, robot)  # robot reflection on mirror-waxed floors
 	PropTidy.attach(self)  # pushed props hop back home when their floor is finished (human)
+	CleanRewards.attach(self)  # cleaning pays Vivico Tokens (Economy; only in Levels.LIST levels)
 	RobotAudio.attach(self, robot)  # robot sounds (scripts/audio/robot_audio.gd)
 	Radio.attach(self)  # music stations (scripts/audio/radio.gd)
 	RobotHaptics.attach(self, robot)  # gamepad rumble (scripts/robot/robot_haptics.gd)
@@ -332,6 +334,45 @@ func _block(pos: Vector3, size: Vector3, mat: Material) -> StaticBody3D:
 	return body
 
 
+## Blender furniture (assets/models/furniture/<id>.glb, robot.blend text `vivi_furn`): soft, rounded toy
+## pieces. Every surface gets prop_pbr_detail with the glb's colour (so it cuts the see-through hole
+## around the robot like the other props); glowing parts (lamp shade, bulb, dock lights) keep their
+## own emissive material. shapes: [[size, centre], ...] boxes in the piece's space. Group xray.
+const FURNITURE := "res://assets/models/furniture/"
+
+
+func _furniture(id: String, pos: Vector3, yaw_deg: float, shapes: Array, parent: Node = null) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "Furniture_" + id
+	body.position = pos
+	body.rotation.y = deg_to_rad(yaw_deg)
+	var model := (load(FURNITURE + id + ".glb") as PackedScene).instantiate() as Node3D
+	body.add_child(model)
+	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var src := m.get_active_material(0) as BaseMaterial3D
+		if src == null or src.emission_enabled:
+			continue
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://assets/shaders/prop_pbr_detail.gdshader")
+		mat.set_shader_parameter(&"tint", src.albedo_color)
+		mat.set_shader_parameter(&"use_detail", false)
+		mat.set_shader_parameter(&"roughness", src.roughness)
+		mat.set_shader_parameter(&"clearcoat", src.clearcoat if src.clearcoat_enabled else 0.0)
+		mat.set_shader_parameter(&"specular", 0.0 if src.metallic < 0.5 else 0.5)
+		m.material_override = mat
+	for s: Array in shapes:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = s[0]
+		cs.shape = bs
+		cs.position = s[1]
+		body.add_child(cs)
+	(parent if parent else self).add_child(body)
+	body.add_to_group(&"xray")
+	Furniture.fit.call_deferred(body, StringName(id))  # no dead gaps: raised (sofa, bed) or on a plinth (after the level scales it)
+	return body
+
+
 func _water_station(pos: Vector3) -> Node3D:
 	# A charging dock like a real robot vacuum's, made a little garage (human): the robot parks on the
 	# pad (pos = refill point) with its nose under the roof. Dock space +X = back (against the wall),
@@ -341,42 +382,23 @@ func _water_station(pos: Vector3) -> Node3D:
 	st.position = pos
 	st.add_to_group(&"water_station")
 	add_child(st)
-	var shell := (load("res://assets/materials/plastico_brilhante.tres") as Material).duplicate() as BaseMaterial3D
-	shell.albedo_color = Color(0.96, 0.94, 1.0)
-	var dark := (load("res://assets/materials/plastico_macio.tres") as Material).duplicate() as BaseMaterial3D
-	dark.albedo_color = Color(0.32, 0.26, 0.52)
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color(0.45, 0.75, 1.0)
-	glow.emission_enabled = true
-	glow.emission = Color(0.45, 0.75, 1.0)
-	glow.emission_energy_multiplier = 1.6
+	# the Blender dock (base.glb): tall rounded tower, cheeks, a roof over the nose, and a round pad
+	# with a glowing ring that shows where to stop (centred on pos, the refill point)
+	st.add_child((load(FURNITURE + "base.glb") as PackedScene).instantiate())
 	var body := StaticBody3D.new()
 	st.add_child(body)
-	# [size, centre (dock space: +X = back), material, solid]
-	var parts := [
-		[Vector3(0.56, 0.008, 0.5), Vector3(0.04, 0.004, 0), dark, false],         # pad (the robot drives on it)
-		[Vector3(0.09, 0.22, 0.5), Vector3(0.33, 0.11, 0), shell, true],          # back tower (tank)
-		[Vector3(0.2, 0.13, 0.04), Vector3(0.21, 0.065, 0.23), shell, true],      # side cheeks
-		[Vector3(0.2, 0.13, 0.04), Vector3(0.21, 0.065, -0.23), shell, true],
-		[Vector3(0.24, 0.03, 0.5), Vector3(0.19, 0.135, 0), shell, false],        # roof over the nose
-		[Vector3(0.012, 0.012, 0.42), Vector3(0.07, 0.125, 0), glow, false],     # light strip under the roof edge
-		[Vector3(0.012, 0.1, 0.3), Vector3(0.284, 0.13, 0), glow, false],       # water window on the tower
-	]
-	for p: Array in parts:
-		var m := MeshInstance3D.new()
-		var b := BoxMesh.new()
-		b.size = p[0]
-		m.mesh = b
-		m.material_override = p[2]
-		m.position = p[1]
-		st.add_child(m)
-		if p[3]:
-			var cs := CollisionShape3D.new()
-			var bs := BoxShape3D.new()
-			bs.size = p[0]
-			cs.shape = bs
-			cs.position = p[1]
-			body.add_child(cs)
+	# solid parts [size, centre] (dock space: +X = back); the pad and the roof do not block
+	for p: Array in [
+		[Vector3(0.13, 0.36, 0.5), Vector3(0.33, 0.18, 0)],      # back tower (tank)
+		[Vector3(0.2, 0.32, 0.045), Vector3(0.27, 0.16, 0.235)],  # side cheeks
+		[Vector3(0.2, 0.32, 0.045), Vector3(0.27, 0.16, -0.235)],
+	]:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = p[0]
+		cs.shape = bs
+		cs.position = p[1]
+		body.add_child(cs)
 	# name on the roof, in the game's title font (Kanit, like the HUD)
 	var l := Label3D.new()
 	l.text = "Base"
@@ -387,9 +409,10 @@ func _water_station(pos: Vector3) -> Node3D:
 	l.modulate = Color(0.2, 0.2, 0.23)  # charcoal (human)
 	l.shaded = false
 	l.double_sided = false
-	l.position = Vector3(0.19, 0.152, 0)
+	l.position = Vector3(0.27, 0.362, 0)
 	l.rotation = Vector3(-PI * 0.5, PI * 0.5, 0)  # reads upright from the camera
 	st.add_child(l)
+	DockPad.attach(st)  # the round pad replaces the garage (human, 18/12): no solids, the node and its group stay
 	return st
 
 
@@ -410,14 +433,16 @@ func _add_floor_label(text: String, patch: FloorPatch, dark: bool) -> void:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	l.double_sided = false
 	l.shaded = false
-	if patch.grass:
-		l.no_depth_test = true
 	# text runs along -Z (up-right on screen), letter tops toward the -X edge: parallel to that wall
 	l.basis = Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var inset := 0.07
 	l.position = patch.position + Vector3(-patch.size.x * 0.5 + inset, 0.004, patch.size.y * 0.5 - inset)
 	add_child(l)
+	if patch.grass:  # trimmed lawn under the name: depth tested, above the grass, under the robot
+		var sz := l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size) * l.pixel_size
+		var p := l.position
+		patch.clear_grass_rect.call_deferred(Rect2(p.x - 0.05, p.z - sz.x - 0.08, sz.y + 0.1, sz.x + 0.16))
 
 
 func _add_label(text: String, pos: Vector3) -> void:
@@ -440,6 +465,9 @@ func _add_label(text: String, pos: Vector3) -> void:
 # judge the low-poly props next to the PBR floors. KayKit scale: 1 unit ~ 0.5 m here (chibi).
 const TT := "res://assets/models/tiny_treats/"
 const TT_SCALE := 0.5  # chibi props: smaller than real life so the robot reads bigger (human)
+## Per-level multiplier on TT_SCALE (Fase 1: furniture 20% smaller, human). A prop row may carry a 4th
+## element, its own extra multiplier (the Fase 1 bathroom sink).
+var prop_scale := 1.0
 ## [path, position, yaw (deg)]
 const TT_PROPS := [
 	["kitchen/countertop_straight_A", Vector3(-3.6, 0, -2.62), 0.0],
@@ -499,6 +527,7 @@ const TT_DYNAMIC := {
 	"bathroom/towel_pink": 0.06,
 	"bathroom/towel_yellow": 0.06,
 	"bathroom/toilet_roll_stack": 0.1,
+	"bathroom/toilet_roll": 0.04,
 }
 
 
@@ -532,7 +561,7 @@ func _build_tiny_treats(props: Array = TT_PROPS) -> void:
 			continue
 		n.position = e[1]
 		n.rotation_degrees.y = e[2]
-		n.scale = Vector3.ONE * TT_SCALE
+		n.scale = Vector3.ONE * _tt_scale(e)
 		holder.add_child(n)
 		_tt_nodes.append([n, e[0]])
 		_tt_look(n, e[0])
@@ -546,6 +575,10 @@ func _build_tiny_treats(props: Array = TT_PROPS) -> void:
 			var w := PropWobble.new()
 			w.name = "Wobble"
 			n.add_child(w)
+
+
+func _tt_scale(e: Array) -> float:
+	return TT_SCALE * prop_scale * (float(e[3]) if e.size() > 3 else 1.0)
 
 
 func _tt_look(n: Node3D, id: String) -> void:
@@ -624,8 +657,8 @@ func _tt_dynamic(holder: Node3D, n: Node3D, e: Array) -> void:
 	# own layer (3): the robot does not collide with it (no stop-and-go); Robot._push_props carries it
 	body.collision_layer = 4
 	body.collision_mask = 1 | 4
-	holder.add_child(body)
-	n.scale = Vector3.ONE * TT_SCALE
+	holder.add_child(body, true)  # readable unique names (three toilet_roll bodies)
+	n.scale = Vector3.ONE * _tt_scale(e)
 	body.add_child(n)
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		var cs := CollisionShape3D.new()
@@ -640,11 +673,17 @@ func _tt_dynamic(holder: Node3D, n: Node3D, e: Array) -> void:
 ## any dirt left is surely reachable). Every patch drops the dirt outside it.
 func _clear_unreachable_dirt() -> void:
 	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
 	await get_tree().physics_frame
+	# the level may be gone by now (level switch / reload right after loading): nothing to map
+	if not is_inside_tree() or not is_instance_valid(robot):
+		return
 	const STEP := 0.04
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	var patches := get_tree().get_nodes_in_group(&"floor_patch")
+	# only this level's patches (during a switch the next level may already be in the tree)
+	var patches := get_tree().get_nodes_in_group(&"floor_patch").filter(func(p: Node) -> bool: return is_ancestor_of(p))
 	for p: FloorPatch in patches:
 		var c := Vector2(p.global_position.x, p.global_position.z)
 		lo = lo.min(c - p.size * 0.5)
@@ -711,7 +750,7 @@ func _clear_unreachable_dirt() -> void:
 	# no dirt under the dock (human: the last bits hid under it): its footprint is off the map
 	var no_dirt: Array[Rect2] = []
 	for st: Node3D in get_tree().get_nodes_in_group(&"water_station"):
-		no_dirt.append(Rect2(st.global_position.x - 0.32, st.global_position.z - 0.32, 0.76, 0.64))
+		no_dirt.append(Rect2(st.global_position.x - DockPad.PAD_R, st.global_position.z - DockPad.PAD_R, DockPad.PAD_R * 2.0, DockPad.PAD_R * 2.0))
 	var reach := func(w: Vector2) -> bool:
 		for r: Rect2 in no_dirt:
 			if r.has_point(w):

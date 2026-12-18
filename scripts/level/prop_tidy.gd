@@ -25,6 +25,22 @@ func _ready() -> void:
 			b.set_meta(&"home", (b as RigidBody3D).global_transform)
 	for p: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
 		p.completed.connect(_on_completed)
+		p.completed.connect(_on_room_progress.unbind(1))
+	for r: Rug in get_tree().get_nodes_in_group(Rug.GROUP):
+		r.completed.connect(_on_room_progress.unbind(1))
+	# Pet mess gates rooms too: re-check when a piece is cleaned (PetMess may be attached later).
+	for pm: Node in get_tree().get_nodes_in_group(PetMess.GROUP):
+		_hook_pet(pm)
+	get_tree().node_added.connect(_hook_pet)
+
+
+func _hook_pet(n: Node) -> void:
+	var pm := n as PetMess
+	if pm == null or pm.has_meta(&"tidy_hooked"):
+		return
+	pm.set_meta(&"tidy_hooked", true)
+	pm.item_gone.connect(_on_room_progress.unbind(1))
+	pm.cleared.connect(_on_room_progress)
 
 
 func _on_completed(patch: FloorPatch) -> void:
@@ -80,3 +96,47 @@ func _hop(rb: RigidBody3D, delay: float) -> void:
 		rb.global_transform = home
 		rb.freeze = false
 		rb.sleeping = true)
+
+
+## Room-complete hook (docs/arquitetura.md "Tidy on room complete"): when every floor of a room (the
+## FloorPatches sharing a display_name) and every rug lying on them are done, each node in group
+## TIDY_GROUP standing in that room gets on_room_complete() once. Driven by the same completed signals
+## the room % uses (no polling).
+## Every floor of a room (same display_name) and its rugs are done. May repeat: listeners dedupe (CleanRewards).
+signal room_completed(room_name: String, patches: Array)
+
+const TIDY_GROUP := &"tidy_on_complete"
+
+
+func _on_room_progress() -> void:
+	var rooms := {}
+	for p: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
+		if p.display_name != "":
+			rooms.get_or_add(p.display_name, []).append(p)
+	for room_name: String in rooms:
+		var patches: Array = rooms[room_name]
+		if not _room_done(patches):
+			continue
+		room_completed.emit(room_name, patches)
+		for n: Node in get_tree().get_nodes_in_group(TIDY_GROUP):
+			var n3 := n as Node3D
+			if n3 == null or n3.get_meta(&"tidied", false) or not n.has_method(&"on_room_complete"):
+				continue
+			for p: FloorPatch in patches:
+				if p.contains(n3.global_position):
+					n3.set_meta(&"tidied", true)
+					n.call(&"on_room_complete")
+					break
+
+
+func _room_done(patches: Array) -> bool:
+	for p: FloorPatch in patches:
+		if not p.done:
+			return false
+	for r: Rug in get_tree().get_nodes_in_group(Rug.GROUP):
+		if r.done:
+			continue
+		for p: FloorPatch in patches:
+			if p.contains(r.global_position):
+				return false
+	return PetMess.left_in_patches(get_tree(), patches) == 0

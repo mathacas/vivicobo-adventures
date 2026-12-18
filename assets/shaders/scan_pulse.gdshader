@@ -3,11 +3,19 @@ shader_type spatial;
 // A front sweeps out to `reach`; behind it a grid. Everything is crisp and intense at the robot
 // and goes softer (blurrier lines) and dimmer with distance, and the grid blends into the cone's
 // side lines. Plane mesh in the robot's frame (-Z = forward), additive and unshaded.
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;  // drawn over rugs, the dock pad... (human)
+// No hardware depth test (it would hide the light under rugs and the dock pad, which are a few cm
+// tall): walls and props occlude it by comparing against the depth buffer with a tolerance instead.
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
 
 // "Light" blend: the floor under the slice is read back and lit by the laser colour (so its
 // texture shows through, like real light), plus a little pure glow on the lines.
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
+
+const int CLIP_N = 33;
+uniform float clip_r[CLIP_N];      // m: how far the light gets along each angle across the cone (wall/prop hit)
+uniform float occlude_from = 0.03; // m: scene this much in front of the slice hides it...
+uniform float occlude_to = 0.09;   // ...fully hidden from here (rugs are lower than this)
 
 uniform vec3 color : source_color = vec3(0.45, 1.0, 0.2);
 uniform float progress = 0.0;      // 0..1 over the pulse
@@ -23,6 +31,12 @@ uniform float grid_polar = 1.0;   // 1 = curved grid that follows the slice (rin
 uniform float spokes = 8.0;       // cells across the visor angle (curved grid)
 
 varying vec2 v_local;
+
+float clip_at(float ang) {
+	float u = clamp(ang / half_angle * 0.5 + 0.5, 0.0, 1.0) * float(CLIP_N - 1);
+	int i = int(floor(u));
+	return min(clip_r[i], clip_r[min(i + 1, CLIP_N - 1)]);
+}
 
 void vertex() {
 	v_local = VERTEX.xz;
@@ -74,6 +88,11 @@ void fragment() {
 	float glow_cone = smoothstep(-gw, 0.0, min(side, in_side));
 	float a = swept * fade * (cone * (slice + grid * (0.45 + 0.7 * near) + rim * (0.7 + 1.0 * near) + band * 0.6 * near) + glow_cone * halo * (0.4 + 0.8 * near));
 	a *= 1.0 - smoothstep(reach * 0.35, reach, r);        // long soft fade to the far end
+	a *= 1.0 - smoothstep(clip_at(ang) - 0.04, clip_at(ang), r);   // the light stops at walls and props
+	// in front of the slice (wall, box, robot): hidden. Rugs and the dock pad sit within the tolerance.
+	vec4 scene = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_tex, SCREEN_UV).r, 1.0);
+	float ahead = (-VERTEX.z) - (-scene.z / scene.w);
+	a *= 1.0 - smoothstep(occlude_from, occlude_to, ahead);
 	vec3 under = texture(screen_tex, SCREEN_UV).rgb;
 	ALBEDO = under * (1.0 + color * energy * 1.3 * a) + color * energy * 0.7 * a;
 	ALPHA = clamp(a * 6.0, 0.0, 1.0);

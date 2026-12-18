@@ -2,8 +2,8 @@ class_name HouseLevel
 extends TestRoom
 ## The first house (human: "um mapa diferente, ambientes maiores"): kitchen, hallway and bathroom at the
 ## back, living room and the paint corner at the front, decorated with the Tiny Treats kitchen and
-## bathroom packs. Same diorama look as the test room: tall back walls (-Z, -X) with windows, low
-## cut-away walls at the front and between rooms (a dollhouse the camera sees into).
+## bathroom packs. Same diorama look as the test room: tall outer walls with windows, cut down to low
+## on the sides facing the camera (WallOcclusion), low walls between rooms (a dollhouse the camera sees into).
 ## One FloorPatch per room (or half room), so "room done" is the patch completing.
 
 const HOUSE_W := 10.0  # x -5..5
@@ -11,6 +11,7 @@ const HOUSE_D := 8.0   # z -4..4 indoors; the yard runs on to z = 8
 const YARD_D := 4.0
 const PART_H := 0.3    # low partition walls (cut-away: the camera sees over them)
 const DOOR_W := 0.9
+const DOOR_TOP := 1.95  # lintel over the doors in the tall front wall
 
 ## Rooms: [floor id, name (pt-BR), rect (x0, z0, x1, z1), texture repeat (m), speed mult, porosity, extras]
 const ROOMS := [
@@ -109,7 +110,28 @@ var props: Array = HOUSE_PROPS
 var puddles: Array = HOUSE_PUDDLES
 var back_windows: Array = [-1.95, 4.2]  # window centres along the -Z wall (x)
 var left_windows: Array = [-2.0, 2.0]   # along the -X wall (z)
+## The window family (WallLayout.window: shape, mullions, frame); house-gen sets it by the style. Empty: classic.
+var window_style: Dictionary = {}
 var toy_spots: Array = [Vector3(3.8, 0, 0.9), Vector3(2.2, 0, 3.3), Vector3(-0.6, 0, 1.2)]  # all clear of the walls
+## Rugs (Rug, prototype): [centre, size (m; round: diameter = x), round, yaw deg, base, accent, border, wash passes, crooked].
+## A robot-wide gap (>= 0.45 m) to walls and props, or flush: the rug edge blocks without suspension.
+var rugs: Array = [
+	# living room, in the open between the dining table and the hallway
+	[Vector3(0.0, 0, 2.55), Vector2(1.4, 1.4), true, 0.0, Color(1.0, 1.0, 0.97), Color(0.2, 0.4, 0.75), Color(0.16, 0.3, 0.6), 3],  # white with blue (human); 3 wash passes
+	# hallway runner: centred, 45 cm free on both sides
+	[Vector3(0.75, 0, -1.6), Vector2(0.48, 2.2), false, 0.0, Color(0.78, 0.42, 0.38), Color(0.96, 0.86, 0.7), Color(0.42, 0.2, 0.24), 2, true],  # 2 wash passes; starts crooked, straightens when the Corredor is done
+	# 1-pass rugs. Kitchen runner by the hallway door: 54 cm off the chair, 59 off the wall, 65 off the counters
+	[Vector3(-0.9, 0, -1.8), Vector2(0.5, 1.6), false, 0.0, Color(0.95, 0.83, 0.55), Color(0.99, 0.96, 0.86), Color(0.72, 0.5, 0.28)],
+	# bathroom: in front of the sink, 48 cm off the toilet, 49 off the hallway wall, 50 off the bath mat
+	[Vector3(2.4, 0, -2.6), Vector2(0.7, 0.5), false, 0.0, Color(0.62, 0.82, 0.86), Color(0.96, 0.98, 0.98), Color(0.36, 0.6, 0.68)],
+	# paint corner: the kids' play rug, 54 cm off the bathroom wall, 60 off the toy block
+	[Vector3(2.4, 0, 1.0), Vector2(1.2, 0.8), false, 0.0, Color(0.98, 0.78, 0.62), Color(0.72, 0.86, 0.7), Color(0.62, 0.52, 0.86)],
+]
+## Stuck things for Raspar (StuckSpot, test spots in the Garagem, next to the dried paint): [kind, pos, yaw].
+var stuck_spots: Array = [
+	[&"chiclete", Vector3(2.0, 0, 5.2)], [&"chiclete", Vector3(3.3, 0, 5.0)],
+	[&"adesivo", Vector3(2.6, 0, 6.7), 0.4], [&"fita", Vector3(4.2, 0, 6.6), 0.5],
+]
 var dock_pos := Vector3(HOUSE_W * 0.5 - 0.5, 0.0, HOUSE_D * 0.5 - 0.31)  # flush in the corner, opening -X
 
 
@@ -131,8 +153,19 @@ func _ready() -> void:
 	_build_door_signs()
 	_build_house_toys()
 	_build_tiny_treats(props)
-	_clear_unreachable_dirt.call_deferred()
+	_build_rugs()
+	_unstick_props()  # props flush to a wall sit a hair off its face (no z-fighting)
+	var wo := get_node_or_null(^"WallOcclusion") as WallOcclusion
+	if wo and get_node_or_null(^"TinyTreats"):
+		wo.add_hung_props(get_node(^"TinyTreats"))  # range hood, wall cabinet, shelf: fade when the robot hides behind
+	GardenLeaves.attach(self)  # autumn leaves + a test drain in the Horta (Soprador mini puzzle)
+	StuckSpot.place_all(self, stuck_spots)  # gum, sticker, tape: Raspar (Thinner + SQUARE)
+	_clear_unreachable_dirt.call_deferred()  # the rug slabs count as blocked: no floor dirt under a rug
 	_spawn_player(_water_station(dock_pos))  # dock flush in the corner
+	var dock_menu := DockMenu.new()  # at the dock: Customizar, Loja, Contratos, Finalizar contrato (scripts/ui/dock_menu.gd)
+	dock_menu.robot = robot
+	add_child(dock_menu)
+	StationUi.attach(self)  # Loja / Contratos / Finalizar contrato screens over the level (scripts/ui/station_ui.gd)
 	# one fixed orthogonal shadow map over the whole house: same resolution at every zoom, so window
 	# light and wall shadows never shift (human: "a faixa de luz se mexe quando dou zoom")
 	camera.fit_shadows = false
@@ -140,6 +173,86 @@ func _ready() -> void:
 	if sun:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 		sun.directional_shadow_max_distance = camera.max_distance + 16.0
+
+
+## Props flush against a wall (memory rule: flush or a robot-wide gap) shared the wall's plane, so their
+## backs z-fought it, and some sat a few mm inside it. Any furniture or Tiny Treats prop whose box
+## touches a wall box or is inside it by up to UNSTICK_MAX is moved out to UNSTICK_GAP off its face.
+## Deeper overlaps are left alone (plant leaves brushing a wall are meant).
+const UNSTICK_MAX := 0.02
+const UNSTICK_GAP := 0.004
+
+
+func _unstick_props() -> void:
+	var walls: Array[AABB] = []
+	for b: Node in get_tree().get_nodes_in_group(&"wall"):
+		for cs: Node in b.get_children():
+			if cs is CollisionShape3D and (cs as CollisionShape3D).shape is BoxShape3D:
+				var s: Vector3 = ((cs as CollisionShape3D).shape as BoxShape3D).size
+				if s.y < 0.1:
+					continue  # sills, cap trims, baseboards: a ledge over a counter is meant
+				walls.append(AABB((cs as Node3D).global_position - s * 0.5, s))
+	var props: Array[Node3D] = []
+	var tt := get_node_or_null(^"TinyTreats")
+	if tt:
+		for c in tt.get_children():
+			if c is Node3D and not c is RigidBody3D:
+				props.append(c)
+	for c in get_children():
+		if c is Node3D and String(c.name).begins_with("Furniture_"):
+			props.append(c)
+	for p in props:
+		var a := _visual_box(p)
+		if a.size == Vector3.ZERO:
+			continue
+		for w in walls:
+			if a.position.y >= w.end.y or not a.grow(0.002).intersects(w):
+				continue
+			var ox := minf(a.end.x, w.end.x) - maxf(a.position.x, w.position.x)
+			var oz := minf(a.end.z, w.end.z) - maxf(a.position.z, w.position.z)
+			var on_x := ox < oz
+			var pen := ox if on_x else oz
+			if pen > UNSTICK_MAX:
+				continue
+			var step := Vector3.ZERO
+			if on_x:
+				step.x = (pen + UNSTICK_GAP) * signf(a.get_center().x - w.get_center().x)
+			else:
+				step.z = (pen + UNSTICK_GAP) * signf(a.get_center().z - w.get_center().z)
+			p.global_position += step
+			a.position += step
+
+
+## World box of what a prop draws (meshes; no lights or labels).
+static func _visual_box(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for v: Node in n.find_children("*", "GeometryInstance3D", true, false):
+		var g := v as GeometryInstance3D
+		if g is Label3D or not g.visible or g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var b := g.global_transform * g.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
+
+
+func _build_rugs() -> void:
+	for i in rugs.size():
+		var d: Array = rugs[i]
+		var rug := Rug.new()
+		rug.name = "Rug_%d" % i
+		rug.size = d[1]
+		rug.round_rug = d[2]
+		rug.base_color = d[4]
+		rug.accent_color = d[5]
+		rug.border_color = d[6]
+		rug.dirt_seed = i * 17 + 3
+		rug.wash_passes = d[7] if d.size() > 7 else 1
+		rug.crooked = d.size() > 8 and d[8] == true
+		rug.position = d[0]
+		rug.rotation.y = deg_to_rad(d[3])
+		add_child(rug)
 
 
 func _room_patch(r: Array, i: int) -> void:
@@ -161,6 +274,7 @@ func _room_patch(r: Array, i: int) -> void:
 		patch.rough_mult = rs[2]
 		patch.saturation = rs[3]
 	patch.checker_n = CHECKER.get(r[0], 0.0)
+	FloorVariants.apply(patch, r[0])  # variant ids (scale, rotation, colours) override the above
 	if r[0] == "azulejo_branco":
 		patch.film_max = 0.75  # wet white tiles looked dirtier at 1.0, invisible at 0.45 (human)
 	patch.normal_depth = 0.75
@@ -170,7 +284,12 @@ func _room_patch(r: Array, i: int) -> void:
 	patch.grass = extra.get("grass", false)
 	patch.dusty = not extra.get("soil", false)
 	patch.tire_marks = extra.get("tires", false)
-	patch.waxable = r[0] in WOOD_FLOORS
+	if patch.tire_marks:  # one car manoeuvre across every tyre floor (no seam): their union, the door on its +z side
+		for q: Array in rooms:
+			if q.size() > 6 and (q[6] as Dictionary).get("tires", false):
+				patch.tire_area = q[2] if patch.tire_area.size == Vector2.ZERO else patch.tire_area.merge(q[2])
+		patch.tire_door = extra.get("tire_door", Vector2.INF)
+	patch.waxable = r[0] in WOOD_FLOORS or FloorVariants.is_wood(r[0])
 	patch.start_clean = extra.get("clean", false)
 	if patch.waxable:
 		# every waxed wood reflects (human: "no cantinho da cera não vejo o reflexo"); parquet the most
@@ -196,42 +315,36 @@ func _room_patch(r: Array, i: int) -> void:
 
 
 func _build_house_walls() -> void:
-	var wall := _mat(WALL, 0.85)
-	var trim := _mat(TRIM, 0.6)
-	# low walls see-through around the robot when it hides behind one (wall_xray.gdshader)
-	var low_wall := _xray_mat(WALL, 0.85)
-	var low_trim := _xray_mat(TRIM, 0.6)
 	var w := house_w
 	var d := house_d
-	# tall back walls with windows: over the sink and the bath (-Z), kitchen and living room (-X)
-	_wall_with_windows(Vector3(0, 0, -d * 0.5 - WALL_T * 0.5), w + 2 * WALL_T, Vector3.RIGHT, back_windows, wall, trim)
-	_wall_with_windows(Vector3(-w * 0.5 - WALL_T * 0.5, 0, 0), d, Vector3.BACK, left_windows, wall, trim)
-	# low cut-away outer wall on the right (+X), house and yard; the front ones are PARTITIONS
-	var low := 0.22
-	var zc := yard_d * 0.5
-	_block(Vector3(w * 0.5 + WALL_T * 0.5, low * 0.5, zc), Vector3(WALL_T, low, d + yard_d), low_wall).add_to_group(&"low_wall")
-	_block(Vector3(w * 0.5 + WALL_T * 0.5, low + 0.015, zc), Vector3(WALL_T + 0.03, 0.03, d + yard_d), low_trim).add_to_group(&"low_wall")
-	# low partitions between rooms, with door gaps
+	var t := WALL_T
+	# Walls (docs/arquitetura.md "Wall occlusion"): this only declares the lines; WallLayout applies the joint
+	# rule, WallOcclusion builds them and cuts per segment (outer sides facing the camera low, far sides tall,
+	# partitions low; a segment between the camera and the robot drops). The house's n / w / e walls stand
+	# outside the house line, the front wall is centred on it (its doors get lintels).
+	var lines: Array = [
+		WallLayout.line(Vector2(-w * 0.5, -d * 0.5), Vector2(w * 0.5, -d * 0.5), &"outer", &"n", Vector2(0, -t * 0.5), [], back_windows),
+		WallLayout.line(Vector2(-w * 0.5, -d * 0.5), Vector2(-w * 0.5, d * 0.5), &"outer", &"w", Vector2(-t * 0.5, 0), [], left_windows),
+		WallLayout.line(Vector2(w * 0.5, -d * 0.5), Vector2(w * 0.5, d * 0.5), &"outer", &"e", Vector2(t * 0.5, 0)),
+	]
+	var fenced_e := false
 	for p: Array in partitions:
 		var a: Vector2 = p[0]
 		var b: Vector2 = p[1]
-		var along := (b - a).normalized()
-		var length := a.distance_to(b)
-		var cuts: Array = [0.0]
-		for c: float in p[2]:
-			var t := _along(a, along, c)
-			cuts.append(t - DOOR_W * 0.5)
-			cuts.append(t + DOOR_W * 0.5)
-		cuts.append(length)
-		for k in range(0, cuts.size(), 2):
-			var t0: float = cuts[k]
-			var t1: float = cuts[k + 1]
-			if t1 - t0 < 0.05:
-				continue
-			var mid := a + along * (t0 + t1) * 0.5
-			var size := Vector3(absf(along.x) * (t1 - t0) + absf(along.y) * WALL_T, PART_H, absf(along.y) * (t1 - t0) + absf(along.x) * WALL_T)
-			_block(Vector3(mid.x, PART_H * 0.5, mid.y), size, low_wall).add_to_group(&"low_wall")
-			_block(Vector3(mid.x, PART_H + 0.015, mid.y), size + Vector3(0.03, 0.03 - PART_H, 0.03), low_trim).add_to_group(&"low_wall")
+		if absf(a.y - d * 0.5) < 0.01 and absf(b.y - d * 0.5) < 0.01:
+			lines.append(WallLayout.line(a, b, &"outer", &"s", Vector2.ZERO, p[2], [], true))
+			continue
+		# a yard fence on the house's side line stands outside it, in line with the side wall
+		var shift := Vector2.ZERO
+		if absf(a.x - b.x) < 0.01 and absf(absf(a.x) - w * 0.5) < 0.01:
+			shift = Vector2(signf(a.x) * t * 0.5, 0)
+			fenced_e = fenced_e or a.x > 0.0
+		lines.append(WallLayout.line(a, b, &"part", &"", shift, p[2]))
+	if yard_d > 0.0 and not fenced_e:  # the yard stays fenced on the +X side
+		lines.append(WallLayout.line(Vector2(w * 0.5, d * 0.5), Vector2(w * 0.5, d * 0.5 + yard_d), &"part", &"", Vector2(t * 0.5, 0)))
+	# colours through _mat: a level may restyle them (casa_gerada)
+	WallOcclusion.build(self, lines, _mat(WALL, 0.85).albedo_color, _mat(TRIM, 0.6).albedo_color,
+			{"wall_t": t, "wall_h": WALL_H, "part_h": PART_H, "door_w": DOOR_W, "door_top": DOOR_TOP, "window": window_style})
 	# invisible roof over the house (shadows only): the low sun came in over the wall tops as a
 	# bright band across the living room (human); now the rooms are lit through the windows only,
 	# the yard stays sunny
@@ -251,19 +364,6 @@ func _build_house_walls() -> void:
 	shape.position = Vector3(0, -0.1, yard_d * 0.5)
 	body.add_child(shape)
 	add_child(body)
-
-
-func _xray_mat(c: Color, rough: float) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = load("res://assets/shaders/wall_xray.gdshader")
-	m.set_shader_parameter(&"albedo", c)
-	m.set_shader_parameter(&"roughness", rough)
-	return m
-
-
-## Distance along a partition from `a` to the world coordinate `c` (x for walls along X, z for walls along Z).
-func _along(a: Vector2, along: Vector2, c: float) -> float:
-	return (c - a.x) if absf(along.x) > 0.5 else (c - a.y)
 
 
 ## Toy blocks in the paint corner (the kids' corner: what spilt the paint) and one in the living room.

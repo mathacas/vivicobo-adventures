@@ -3,7 +3,7 @@ shader_type spatial;
 // space. UV must be length-proportional (Robot._bent_band / _lid_arc); size_m is the band's
 // real size in meters so the corner radius stays round. Edge is anti-aliased (alpha to coverage
 // with MSAA).
-render_mode cull_disabled;
+render_mode cull_back;  // back faces showed through the glass skins (human: a purple gauge and eyes inside)
 
 uniform vec3 color : source_color = vec3(0.16);
 uniform float emission = 0.0;        // 0 = plain plastic

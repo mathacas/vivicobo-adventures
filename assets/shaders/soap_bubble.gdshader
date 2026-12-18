@@ -3,7 +3,8 @@ shader_type spatial;
 // rainbow ring with anti-aliased edges (fwidth: no shimmer at any size), a faint film inside and two
 // small window highlights. Additive and depth-free: no sorting flicker, nothing for SSR / DOF to smear.
 // INSTANCE_CUSTOM.r = pop 0..1 (fades), .g = seed, .b = fade-in 0..1.
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
+#include "res://assets/shaders/floor_fx.gdshaderinc"
 
 varying float v_pop;
 varying float v_seed;
@@ -15,8 +16,9 @@ void vertex() {
 	v_in = INSTANCE_CUSTOM.b;
 	// billboard: keep the instance position and scale, face the camera
 	float s = length(MODEL_MATRIX[0].xyz);
-	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
-	VERTEX = vec3(VERTEX.xy * s, 0.0);
+	mat4 mv = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	// the floor-FX rule: lifted in depth so a rug edge never covers it
+	VERTEX = floor_fx_lift((mv * vec4(VERTEX.xy * s, 0.0, 1.0)).xyz, PROJECTION_MATRIX);
 }
 
 void fragment() {

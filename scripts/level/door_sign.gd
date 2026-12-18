@@ -178,11 +178,14 @@ func _make_label(text: String, _side: float, spot: Vector3, grass: bool) -> Labe
 	# points away from the camera (yaw 45: away = -X-Z), so it never reads upside down
 	var up := _normal if _normal.dot(Vector3(-1, 0, -1)) > 0.0 else -_normal
 	l.basis = Basis(up.cross(Vector3.UP), up, Vector3.UP)
-	l.no_depth_test = grass  # tall grass would hide it
+	# on the lawn the grass is trimmed under the name (a doormat), so it can stay depth tested:
+	# above the grass, under the robot (human)
 	# on the floor of the room it names, just past the opening (or where the room data puts it)
 	l.position = spot + Vector3(0, 0.004, 0)
 	l.visible = false
 	add_child(l)
+	if grass:
+		_trim_grass_under.call_deferred(l)
 	return l
 
 
@@ -265,3 +268,18 @@ func _hide(s: int, delay: float, fade := 0.5) -> void:
 	t.tween_property(l, ^"modulate:a", 0.0, fade).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(l, ^"scale", Vector3.ONE * 0.92, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	t.tween_callback(func() -> void: l.visible = false)
+
+
+## No grass under a lawn name: its world XZ footprint (plus a margin) is cleared on the patch below.
+func _trim_grass_under(l: Label3D) -> void:
+	var sz := l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size) * l.pixel_size
+	var half := Vector2(sz.x * 0.5 + 0.2, sz.y * 0.5 + 0.16)  # blades lean in: wide margin
+	var p := l.global_position
+	var bx := l.global_basis.x.normalized() * half.x
+	var by := l.global_basis.y.normalized() * half.y
+	var r := Rect2(Vector2(p.x, p.z), Vector2.ZERO)
+	for c in [bx + by, bx - by, -bx + by, -bx - by]:
+		r = r.expand(Vector2(p.x + c.x, p.z + c.z))
+	for patch: FloorPatch in get_tree().get_nodes_in_group(FloorPatch.GROUP):
+		if patch.grass and patch.contains(p, 0.5):
+			patch.clear_grass_rect(r)

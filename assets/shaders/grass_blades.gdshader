@@ -53,6 +53,7 @@ uniform float camera_lean : hint_range(0.0, 1.0) = 0.15;
 uniform float root_blend : hint_range(0.0, 1.0) = 0.3;  // share of the blade that eases out of the ground colour
 
 // Robot sonar (same globals and ring as floor_clean.gdshader): blades still to mow glow warm yellow.
+#include "res://assets/shaders/sonar_front.gdshaderinc"
 global uniform vec3 sonar_pos;
 global uniform float sonar_age;
 uniform float sonar_speed = 2.5;
@@ -129,13 +130,13 @@ void fragment() {
 	// Sonar: the ring lights every blade still to mow (cut ones stay green), fading like dirt
 	if (sonar_age < sonar_hold + sonar_range / sonar_speed) {
 		float dd = length(v_xz - sonar_pos.xz);
-		float since = sonar_age - dd / sonar_speed;
+		float since = sonar_age - sonar_arrive(dd, sonar_range);
 		if (dd < sonar_range && since > 0.0) {
 			float lit = (1.0 - smoothstep(sonar_hold * 0.6, sonar_hold, since)) * smoothstep(0.0, 0.08, since);
 			lit *= 1.0 - smoothstep(sonar_range * 0.25, sonar_range, dd);
 			float left = smoothstep(cut_height + 0.02, cut_height + 0.15, v_tall) * lit * mix(0.35, 1.0, tip);
-			ALBEDO = mix(ALBEDO, vec3(1.0, 0.86, 0.1), left * 0.8);
-			EMISSION = vec3(1.0, 0.8, 0.05) * left * 0.6;
+			ALBEDO = mix(ALBEDO, vec3(0.45, 1.0, 0.2), left * 0.8);
+			EMISSION = vec3(0.45, 1.0, 0.2) * left * 0.6;
 		}
 	}
 	ROUGHNESS = roughness_value;

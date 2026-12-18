@@ -2,7 +2,7 @@ shader_type spatial;
 // Water gauge on top of the robot, along the back curve (Robot._lid_arc, UV.x 0..1 along the
 // arc, length-proportional UV): lit from the center out to `fill`, draining from both ends toward
 // the center; tick marks at 50%. Water blue, blinks coral when almost empty. Rounded, anti-aliased ends.
-render_mode cull_disabled;
+render_mode cull_back;  // back faces showed through the glass skins (human: a purple gauge and eyes inside)
 
 uniform float fill : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 water : source_color = vec3(0.3, 0.7, 1.0);
