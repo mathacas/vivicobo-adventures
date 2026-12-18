@@ -34,3 +34,6 @@ desktop.ini
 
 # Debug renders made by the chats (regenerate with the render scripts)
 /planos/prints/
+
+# Blender autosave backups
+*.blend1
