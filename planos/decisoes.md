@@ -1,9 +1,10 @@
 # Vivicobô Adventures — decisões
 
-## Fila e status (atualizado 18/12 19:00)
-Tudo até 18/12 ~19h está commitado em 10 commits no main (ainda sem push). Ideias novas vão para o backlog (seção "Contratos novos" e afins), não para a fila, a menos que você diga "agora".
+## Fila e status (atualizado 18/12 23:00)
+Tudo até 18/12 ~19h está commitado e no GitHub. Depois disso (Plus, caixas 3D, cartão do contrato, janelas, tapetes) ainda sem commit. Ideias novas vão para o backlog (seção "Contratos novos" e afins), não para a fila, a menos que você diga "agora".
 
 ### ✅ Pronto (no jogo, sem commit)
+- Ferramentas Plus (Sabão Plus = antialérgico, Cera, Cortador, Politriz Plus), dinheiro só na entrega do contrato, aviso de ferramentas que faltam em todo cartão, abertura 3D das caixas com "1/3", L3 abre o contrato.
 - Menu principal, 3 saves, hub, loja (Oficina + Caixinha / Caixinha Plus / Caixinha Pro Max), contratos, tela de resultado.
 - Pagamento por cômodo (✓ completo, ◐ parcial, ✗ não limpou), bônus, total; entregar sem limpar = 0; aviso antes de entregar incompleto.
 - Clientes que voltam, achados e perdidos (carregar + área de entrega), dívida dos vasos (só lógica; faltam fases).
@@ -19,19 +20,28 @@ Tudo até 18/12 ~19h está commitado em 10 commits no main (ainda sem push). Ide
 - Nome no jardim fica abaixo do robô (pedido de ontem).
 
 ### 🔨 Em andamento
-- **Economia:** sabão comum (grátis) x sabão antialérgico premium (loja); escolha do sabão no robô; cliente alérgico só aceita o premium. Depois a interface faz o passo de equipar (base, antes do contrato, no meio do serviço na base).
-- **Interface:** animação 3D de abrir caixa (tremida, tampa pulando, confete por raridade, "1/3"); depois: linha de tarefa com ✓ verde, nome do cliente com tags embaixo, rádio travado no pause (→ vai pro contrato), painel de objetivo final, L3 abre o contrato (skin só na base).
-- **Paredes/fases:** coifa some quando tapa o robô; depois sombra e topo das paredes baixas (abinha sai só se o topo ficar limpo, sem ver por dentro); depois janelas variadas.
+- **Tapetes v3:** tapetes em camadas com texturas livres (fundo + moldura + filetes + cantos, cada um opcional); variações dos antigos de que você gostou; ondas simétricas com ponta reta. Folha: planos/prints/tapetes/tapetes_v3.png.
+- **Lore:** reorganizando a Casa do Fantasma (Dona Amélia) na estrutura nova; arcos em planos/lore.md e planos/lore_v2_crime.md.
+
+### ✅ Pronto hoje (sem commit)
+- Bateria da lanterna + selo no HUD + "Lanterna melhor" / "Bateria maior" na Oficina.
+- Pisos de foto CC0 (taco, cimento queimado, terracota, mármore, vinil) e epóxi da oficina com ralo.
+- Casas: tamanhos Kitnet e Enorme (também nos contratos), oficina de lavar tapetes com mosaico.
+- Planos: tutorial e clareza (planos/ux.md), lore (planos/lore.md + lore_v2_crime.md), kit de móveis 3D e paredes curvas (planos/kit_props.md).
 
 ### 📋 Fila (ordem de prioridade)
-1. Pendentes antigos da Fase 1: tela cinza ao trocar de fase pelo pause, nomes longos nas passagens, metade escura da garagem, cada sujeira com origem que faça sentido.
-2. Dicas do robô (balão de pensamento quando tenta algo que não dá).
-3. Gerador de casas: itens perdidos e iscas, layout dos tapetes, luz na entrada, mobília mínima.
-4. Contratos novos, nesta ordem: achados e perdidos (fase) → colecionador de tapetes → colecionador de vasos → cena do crime + antes da polícia → artista → dominó.
+1. Pendentes antigos da Fase 1: tela cinza ao trocar de fase pelo pause, nomes longos nas passagens, metade escura da garagem, origem de cada sujeira.
+2. Começo do jogo (UX top 1): Contrato 1 "Primeiro dia" na kitnet, loja toda aberta com preço dando o ritmo, contratos chegando de 3 em 3 com "Novo" de e-mail não lido.
+3. Dicas do robô (balão que mostra o botão) — arquitetura primeiro.
+4. Blender (sessão nova, cartão esperando você): caixas v3, frigobares, mesas redondas, beliche; depois o kit de móveis por ordem do kit_props.md.
+5. Contratos com história (dados do lore no catálogo): achados e perdidos espalhados → colecionador de tapetes → vasos → Famílias (máfia de mentira, contra o relógio) → fantasma → polícia (opcional).
+6. Mecânicas novas que o lore pede (arquitetura primeiro): escada/2º andar, apagão e luz de emergência, fusível e disjuntor, rádio com chiado, eventos de susto (passos, porta, bichinhos na lanterna), casa que muda, cômodos que abrem por visita, scanner lendo rótulos, perguntas na entrega (quem/arma/cômodo), luz de sirene, opção "casos policiais" no início.
+7. Plantas novas no gerador: restaurante; casa-labirinto do fantasma. Arcos sobre portas e cantos arredondados.
 
 ### ❓ Esperando você
-- Confirmar AQUI no chat do coordenador (aprovação de apagar e baixar não vale por recado de outra sessão): apagar os 2 saves de teste, baixar pisos de foto. Push dos commits?
-- Decididos hoje: tom da cena do crime (noir aconchegante, sem gore), tags de uma palavra, cliente alérgico (sabão premium).
+- (decidido) Cidade: Ribeirão das Bolhas, provisório.
+- (feito) Sessão nova do Blender aberta.
+- Commit do que está pronto hoje.
 
 ---
 
@@ -262,6 +272,7 @@ O robô "pensa alto" quando você tenta algo que não funciona. Ex.: encerar mad
 - Sistema novo: passa pela arquitetura antes; entra quando a fila atual de UI/paredes/pagamento terminar.
 
 ## Cliente alérgico — DECIDIDO (18/12)
+**Atualizado (18/12, noite):** substituído: o Sabão Plus é o antialérgico (ver "Melhorias de ferramenta").
 **Decisão:** o sabão comum é de graça e vem com o robô; o **sabão antialérgico (premium)** é comprado na loja. O cliente alérgico só aceita o premium ("Só aceita o sabão antialérgico (premium). O sabão comum dá alergia.").
 Precisa de uma ESCOLHA de equipamento: qual sabão vai no robô. Dá para trocar no menu da base, antes de começar o contrato (passo de "equipar") e no meio do serviço, na base. Bem claro na interface: regra no cartão do contrato, no equipar e no HUD.
 Histórico da discussão:
@@ -278,13 +289,58 @@ Também em aberto: um tipo de serviço só "Aspirar" (casa sem manchas). Hoje to
 
 ## Contratos novos (dados prontos no ContractCatalog, 18/12)
 ### A) Colecionador de tapetes (`colecao_tapetes`)
-Uma tarefa por tapete ("Lavar o tapete persa redondo"). Tipos persa/indiano/inglês/patinho/banheiro/felpudo/pano/kilim; formatos retangular/quadrado/redondo/oval/S/nuvem/estrela; pelo fino/alto/fofo.
+Pedido extra: formatos ORGÂNICOS (passadeira serpenteando como spline, 2-4 curvas; passadeira em zigue-zague; outros formatos malucos). A sala do colecionador arruma os tapetes em MOSAICO com espaços iguais e bonitos (house-gen).Uma tarefa por tapete ("Lavar o tapete persa redondo"). Tipos persa/indiano/inglês/patinho/banheiro/felpudo/pano/kilim; formatos retangular/quadrado/redondo/oval/S/nuvem/estrela; pelo fino/alto/fofo.
 Visitas de volta sorteiam: "mais" (5-8), "nova coleção" (10-14 pequenininhos), "gigante" (um de 4,5 m + 1-2 pequenos).
 Falta: tapetes com formatos/estampas/pelo novos (tapete), layout numa sala grande (house-gen).
 ### B) Cena do crime (`cena_crime`) — tom noir, aconchegante, nunca sangue
 Sujeira: pegadas de bota, pó de digital, contorno de giz, fita policial.
 Minigame: 4 objetos suspeitos na cena (faca, taco, frigideira, castiçal, guarda-chuva, vaso), cada um com uma pista (a da arma certa é a mais forte). Limpar o cômodo guarda os objetos no lugar → quem limpa sem olhar perde as provas. Na entrega: "Qual foi a arma do crime?" (4 opções). Acertou = bônus; errou = pequeno ônus.
 Falta: arquitetura ("objetos voltam pro lugar ao limpar"), house-gen (cena + objetos), UI (pergunta na entrega), sujeiras novas.
+## Progressão e "novo" (decidido 18/12)
+- Loja: tudo à venda desde o começo, preços calibrados; dá para comprar qualquer ferramenta a qualquer hora. A progressão vem do preço (o que queremos ensinar depois custa mais).
+- Contratos liberados aos poucos: começa com UM; ao terminar, aparecem mais 3, e assim por diante. Contratos podem pedir ferramentas que você ainda não tem (o cartão avisa).
+- "Novo" como e-mail não lido: o contrato fica com a tag "Novo" até você abrir; depois deixa de ser novo. O hub mostra quantos não lidos ("2 novos"). A loja ganha selo quando tem novidade.
+
+## Lore: linhas de história (decidido 18/12)
+- O Vivico É um robô aspirador (nunca foi gente).
+- Caso do ladrão: quem te contrata é um "detetive" que no fim é uma CRIANÇA (ou a zeladora); o ladrão era um gato. Sem minigame de culpado aqui.
+- Polícia é polícia de verdade (Divisão Lupa, linha opcional). Minigame: o scanner na pista mostra um fato (sapato 44, salto alto, marca de pneu); o e-mail conta quem esteve lá no dia anterior; você cruza de cabeça (sem caderno). Na entrega: quem foi, qual a arma (lista com armas que nem estavam na cena ou já guardadas) e em qual cômodo.
+- Cantinas: os dois restaurantes rivais te contratam (sabotagens com tempo, achar e "roubar" um vinho pelo scanner); parece máfia; no fim eram irmãos, fazem as pazes e abrem um restaurante juntos.
+- Máfia de verdade SAIU. A "máfia" é só a briga das cantinas: arco longo (6-8 visitas), é a linha de time attack, parece máfia e sangue o tempo todo; no fim era pizzaria x cantina de massa, molho, irmãos que fazem as pazes. Cenários: casas, armazém, adega, clube; restaurantes só perto da revelação.
+- Polícia (Lupa): sequência de crimes sem "escolher lado"; missões de noite, casa bem iluminada, luz de sirene vermelha/azul piscando pelas janelas (só o reflexo).
+- Achados e perdidos espalhados por vários clientes; Seu Benjamim é o esquecido.
+- Versões salvas: planos/lore_v1_sem_crime.md, planos/lore_v2_crime.md.
+
+## Melhorias: dois tipos por ferramenta (decidido 18/12)
+Cada ferramenta tem o Plus (qualidade, compra única) e um segundo eixo (capacidade ou alcance).
+- Água: capacidade + raio do aspirador (começa colado, ~5-10%, sobe até ~15%).
+- Sabão: Plus gasta menos (antialérgico) + capacidade. A esfregada não melhora.
+- Cera: um Plus só (gasta menos) + capacidade. Politriz: disco maior.
+- Cortador: Plus corta sem falhas + lâmina com alcance maior; assopra mais longe.
+- Secador: Plus seca mais rápido + alcance; parado esquenta em volta com fade, andando deixa um gradiente quente.
+- Thinner: capacidade + Plus tira tinta seca numa passada e já inclui a espátula melhor (raspa bem menos).
+- Lanterna: melhor + bateria maior.
+- Suspense: Seu Benjamim libera ao comprar a lanterna; Dona Amélia depois de 10 contratos.
+- Vivico sem origem; lema "faxina com capricho, sem fazer perguntas". Seu Orlando em ordem fixa, lore leve, com a passadeira gigante.
+
+## Lanterna com bateria e melhorias (decidido 18/12)
+A lanterna tem bateria: gasta enquanto está ligada e recarrega na base. Ícone de bateria no canto inferior esquerdo do HUD, que aparece quando liga e vai diminuindo. Começa ruinzinha (fraca, ilumina pouco, pisca um pouco). Melhorias na loja: lanterna melhor (mais forte, sem piscar) e bateria maior (dura mais).
+
+## Agentes novos (18/12)
+- 🧭 UX (`.claude/agents/ux.md`): tutorial, ensinar a jogar, progressão aos poucos, revisão de clareza/coerência de painéis, textos, menus e mecânicas. Entrega em `planos/ux.md`.
+- 📖 Lore (`.claude/agents/lore.md`): mundo, clientes, histórias dos contratos, arcos que evoluem a cada visita (o pedido segue a história). Tom: aconchegante e engraçado, com suspense (polícia, terror, casa escura com lanterna). Entrega em `planos/lore.md`.
+
+## Dinheiro só na entrega (decidido 18/12)
+Durante um contrato a carteira NÃO mexe enquanto você limpa. O "+N" de cada pedaço limpo pode aparecer como prévia, mas vai para uma conta pendente; a carteira só muda em "Finalizar contrato", pelo extrato.
+
+## Melhorias de ferramenta (design do humano, 18/12) — APROVADO
+Simplificação: NÃO existe sabão antialérgico separado. O SABÃO PLUS já é antialérgico. Cliente alérgico EXIGE Sabão Plus ("Precisa do Sabão Plus"; na loja o item diz "antialérgico"; mesmo texto no cartão de regras). O robô usa sempre o melhor sabão que tem.
+- Nada de consumível: melhorias PERMANENTES. Cada ferramenta tem versão normal e PLUS (compra uma vez) + aumentos de tanque nas que têm tanque.
+- Sabão Plus: mais econômico e manchas simples (óleo, sabão que pedia 2ª passada) saem em UMA passada.
+- Cera Plus: mais econômica.
+- Cortador Plus: corte mais limpo (sem tufos sobrando) e ~10% mais alcance; o mesmo para a politriz.
+- Antialérgico: desbloqueio único, automático na casa do alérgico, soma com o Plus. Não precisa voltar à loja.
+
 ### C) Antes da polícia chegar (`antes_da_policia`, cliente "anônimo") — o lado criminoso
 Cliente suspeito paga para limpar a cena ANTES da polícia. Com tempo (180-300 s × tamanho), paga ×1,6.
 A casa toda está bagunçada, mas só a PROVA conta (tarefas por tipo, "evidence": true): manchas vermelhas (cartunescas, nunca gore; desengordurante), cartuchos no chão (aspirar, tipo os pelos do pet), digitais nos móveis, pegadas de bota. O jogador decide o que importa e pula o resto. E-mail noir, sem simpatia.
@@ -302,6 +358,7 @@ Mesas variadas (alta/baixa, 3 ou 4 pés, tampo grande/pequeno, estável/instáve
 Bater na mesa faz os vasos balançarem (força × instabilidade). Animação roteirizada com suspense: "tum tum tum", inclina devagar, cai e quebra ou volta. Vaso quebrado deixa cacos (aspirar, contam como sujeira) e desconta o valor dele.
 DÍVIDA: quebrar muito pode deixar o contrato NEGATIVO; aí você fica devendo ao cliente e 10-20% de cada pagamento seguinte vai para a dívida até quitar ("Dívida com Dona Porcelana: −120 🪙", na carteira e no extrato). Exceção à regra "total nunca abaixo de 0": só os vasos quebrados geram dívida.
 Falta: Economy com dívida (mower-tool), mecânica das mesas/vasos, layout (house-gen), modelos de mesas e vasos (blender-robo).
+Plano dos vasos: modelados no BLENDER como família paramétrica (silhuetas + estampas) e PRÉ-FRATURADOS no Blender (Cell Fracture, 6-10 pedaços) num segundo glb. Ao quebrar: troca o vaso inteiro pelos cacos (corpos rígidos com um empurrãozinho) + poeira + som de quebra; os cacos assentam e viram sujeira de aspirar. O balanço/queda continua roteirizado.
 
 ### F) Celeiro ("limpar o celeiro") — só ideia, fora da fila
 Celeiro com baias e coxos, muito feno no chão. Verbo novo: EMPURRAR o feno para um monte no canto (onda de empurrão, como os tufos do pet mas em volume), em vez de aspirar. Mais lama e ração/milho derramados.
